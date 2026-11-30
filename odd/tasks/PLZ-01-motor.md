@@ -120,3 +120,21 @@ calendario sea real:
 4. Cuando los dos ámbitos declaran inhábil el mismo día con motivos distintos, se conserva el del
    interesado y se pierde el del órgano. Anotado para la entrega C, donde el 30.6 se ejercita más.
 
+### L4 — Entrega B verificada (2026-11-30)
+
+Nueve casos más en verde (plz07–plz14, plz25): **32 de 33**, y el único que faltaba era la errata de
+`plz10`. El verificador recalculó los nueve con su propio script y **su aritmética, la del caso y la
+del motor coinciden**, además de cinco escenarios que no están en ningún caso —31 de enero en año
+bisiesto y no bisiesto, 29 de febrero más un año, 31 de diciembre más dos meses—. El más interesante:
+**29 de febrero de 2032 más un año da el 28 de febrero de 2033**, no el 1 de marzo que produciría
+`time.AddDate` a secas. La caída al último día del mes funciona.
+
+**Decisión del propietario registrada aquí**: `plz10` decía que el cómputo arrancaba el
+`2031-04-01` con una notificación del `2031-03-03`. Su propio razonamiento y sus casos hermanos lo
+desmentían. Corregido a `2031-03-04`, con el mismo criterio que se autorizó para `plz01`. El
+vencimiento y los saltos no se tocaron.
+
+Nota de proceso, tercera vez: el árbol de trabajo compartido cambió bajo los pies del verificador
+mientras revisaba. Desde esta ronda, la revisión y el trabajo nuevo se hacen en **worktrees separados**
+(`git worktree add`), no cambiando de rama en el árbol principal.
+
