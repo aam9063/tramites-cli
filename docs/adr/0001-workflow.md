@@ -3,14 +3,16 @@
 - **Estado**: aceptado
 - **Fecha**: 2026-11-30
 - **Tarea**: H-01
-- **Sustituye**: `docs/ARRANQUE.md` §10.4 ("`dev` es la rama por defecto"), por decisión del
-  2026-11-30
+- **Sustituye**: `docs/ARRANQUE.md` §0 paso 2, §10.4 y §14 (H-02) y `AGENTS.md` §6.1, allí donde
+dicen que `dev` es la rama por defecto, por decisión del propietario del 2026-11-30
 
 ## Contexto
 
-H-01 pide dejar por escrito el harness real con el que se trabaja, porque el arranque describe
-herramientas que cambian entre versiones. H-02 pide el repositorio con `main` y `dev` y reglas de
-protección.
+H-01 pide un ADR «con versiones y avisos» (`docs/ARRANQUE.md` §14) y §10.1 fija este archivo como
+su destino. El motivo es que las versiones de `pi`, `gentle-ai` y del propio repositorio condicionan
+el ciclo de trabajo, y una versión distinta cambia lo que el agente puede hacer; sin dejarlas
+anotadas, un cambio de harness se descubre cuando algo falla. H-02 pide el repositorio con `main` y
+`dev` y reglas de protección.
 
 El repositorio nace vacío. En su arranque hay una decisión explícita del propietario del proyecto
 que contradice el arranque: la rama por defecto es `main`, no `dev`, y las dos ramas se suben al
@@ -48,15 +50,18 @@ completo y legible desde el primer día: quien entre al repositorio ve la rama d
 Consecuencias que esta decisión asume:
 
 - **Un clon nuevo aterriza en `main`, no en `dev`.** Todo trabajo empieza con
-  `git checkout dev && git pull --ff-only`, nunca desde la rama en la que caiga el clon.
-  El primer comando del ciclo de arriba deja de ser una comodidad y pasa a ser obligatorio.
+  `git checkout dev && git pull --ff-only`, nunca desde la rama en la que caiga el clon. El primer
+  comando del ciclo de arriba deja de ser una comodidad y pasa a ser obligatorio.
 - Los enlaces por defecto del repositorio y las acciones de GitHub que asumen integración continua
   apuntan a `main`. El CI de PR no depende de la rama por defecto: dispara por evento.
 - Se puede volver atrás en cualquier momento con `gh repo edit --default-branch dev`, sin tocar el
   historial.
 
-`AGENTS.md` §6.1 sigue describiendo `dev` como rama por defecto; este ADR es la referencia vigente
-hasta que se revise el manual.
+**El manual sigue sin corregir.** `AGENTS.md` §6.1 describe `dev` como rama por defecto y no se
+toca en este PR: el cambio de `AGENTS.md` va con OPS-01, que es donde nace el esqueleto y donde el
+manual se copia y adapta entero. Hasta entonces, este ADR es la referencia vigente para las ramas y
+el desacuerdo está a la vista, no escondido. Si OPS-01 no llega, este ADR queda como única fuente y
+el desacuerdo se cierra en el primer PR que toque `AGENTS.md`.
 
 ### Reglas de protección
 
@@ -77,8 +82,10 @@ lo dice en su cuerpo. La protección se pide en la review de OPS-02, no antes.
 
 ### Idioma de los artefactos
 
-- **Documentación del proyecto** (`docs/`, `AGENTS.md`, ADR, `odd/`, README): español, porque la
-  fuente de verdad (`docs/ARRANQUE.md`) y el público objetivo son hispanohablantes.
+- **Documentación del proyecto** (`docs/`, `AGENTS.md`, ADR, `odd/`): español, porque la fuente de
+  verdad (`docs/ARRANQUE.md`) y el público objetivo son hispanohablantes.
+- **`README.md`: inglés**, como fijan `AGENTS.md` §6.4 y `docs/ARRANQUE.md` §14 (AGENT-02). No es
+  una excepción a la regla anterior: es la que se aplica al README.
 - **Código, comentarios de código, nombres de tests, mensajes de commit, mensajes de error del
   programa y claves JSON**: inglés.
 - **Salida legible de la CLI y de la TUI**: español, con hora de Madrid.
