@@ -44,6 +44,88 @@ func (d Date) Weekday() time.Weekday {
 	return time.Date(d.Year, time.Month(d.Month), d.Day, 12, 0, 0, 0, time.UTC).Weekday()
 }
 
+// After reports whether d falls later in the civil calendar than o.
+func (d Date) After(o Date) bool {
+	if d.Year != o.Year {
+		return d.Year > o.Year
+	}
+	if d.Month != o.Month {
+		return d.Month > o.Month
+	}
+	return d.Day > o.Day
+}
+
+// isZero reports whether d is the zero value, i.e. no date at all.
+func (d Date) isZero() bool {
+	return d == Date{}
+}
+
+// TimeOfDay is the civil hour and minute of an instant (art. 30.1 counts
+// "from the hour and minute" of the notification, docs/plazos.md §2.1).
+// The package works at minute precision at most: seconds, when an input
+// carries them, are truncated, never rounded.
+type TimeOfDay struct {
+	Hour   int // 0 to 23
+	Minute int // 0 to 59
+}
+
+// ParseTimeOfDay parses the "HH:MM" form the reference cases use for the
+// trigger time of an hour deadline.
+func ParseTimeOfDay(s string) (TimeOfDay, error) {
+	t, err := time.Parse("15:04", s)
+	if err != nil {
+		return TimeOfDay{}, fmt.Errorf("invalid time of day %q: %w", s, err)
+	}
+	out := TimeOfDay{Hour: t.Hour(), Minute: t.Minute()}
+	if !out.valid() {
+		return TimeOfDay{}, fmt.Errorf("invalid time of day %q", s)
+	}
+	return out, nil
+}
+
+// String renders the canonical "HH:MM" form.
+func (t TimeOfDay) String() string {
+	return fmt.Sprintf("%02d:%02d", t.Hour, t.Minute)
+}
+
+// valid reports whether t is a civil time of day (00:00 to 23:59).
+func (t TimeOfDay) valid() bool {
+	return t.Hour >= 0 && t.Hour < 24 && t.Minute >= 0 && t.Minute < 60
+}
+
+// DateTime is one civil instant at minute precision: a Date plus a
+// TimeOfDay, with no timezone attached — the same purity rule as Date, so
+// no zone conversion ever happens (art. 31.2 fixes the official date and
+// time of the electronic register; the caller supplies it as given).
+type DateTime struct {
+	On   Date
+	Time TimeOfDay
+}
+
+// ParseDateTime parses the "YYYY-MM-DDTHH:MM:SS" form the reference cases
+// use for the instant of an electronic filing. Seconds are truncated to
+// the minute (docs/plazos.md §2.1: at most minute precision).
+func ParseDateTime(s string) (DateTime, error) {
+	t, err := time.Parse("2006-01-02T15:04:05", s)
+	if err != nil {
+		return DateTime{}, fmt.Errorf("invalid date-time %q: %w", s, err)
+	}
+	out := DateTime{
+		On:   Date{Year: t.Year(), Month: int(t.Month()), Day: t.Day()},
+		Time: TimeOfDay{Hour: t.Hour(), Minute: t.Minute()},
+	}
+	if !out.Time.valid() {
+		return DateTime{}, fmt.Errorf("invalid date-time %q", s)
+	}
+	return out, nil
+}
+
+// String renders the canonical "YYYY-MM-DDTHH:MM:SS" form (the minute kept,
+// seconds at zero).
+func (dt DateTime) String() string {
+	return dt.On.String() + "T" + dt.Time.String() + ":00"
+}
+
 // daysInMonth gives the number of days of a civil month (28 to 31, and 29
 // on February of a leap year).
 func daysInMonth(year, month int) int {

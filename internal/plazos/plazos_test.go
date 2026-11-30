@@ -1,6 +1,7 @@
 package plazos
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -99,10 +100,10 @@ func TestRefusedInputs(t *testing.T) {
 		}
 	})
 
-	t.Run("unit from a later slice", func(t *testing.T) {
+	t.Run("unit the engine does not implement", func(t *testing.T) {
 		res := Compute(Input{
 			Trigger: TriggerNotification, OccurredOn: Date{Year: 2031, Month: 3, Day: 3},
-			Amount: 2, Unit: Unit("hour"), Calendar: cal,
+			Amount: 2, Unit: Unit("week"), Calendar: cal,
 		})
 		if res.Status != StatusPendingHumanDecision {
 			t.Errorf("want status %q, got %q", StatusPendingHumanDecision, res.Status)
@@ -110,7 +111,7 @@ func TestRefusedInputs(t *testing.T) {
 		if res.Deadline != nil {
 			t.Errorf("refused input must not produce a deadline, got %s", res.Deadline.String())
 		}
-		if !strings.Contains(strings.Join(res.Warnings, " "), "hour") {
+		if !strings.Contains(strings.Join(res.Warnings, " "), "week") {
 			t.Errorf("warning must name the unsupported unit, got %v", res.Warnings)
 		}
 	})
@@ -195,4 +196,87 @@ func (bodyHolidayCalendar) NonWorking(d Date) (DayVerdict, bool) {
 		return DayVerdict{NonWorking: true, Motive: MotiveHoliday, Source: "fixture"}, true
 	}
 	return weekendCalendar{}.NonWorking(d)
+}
+
+// sliceC calendar-missing guard: an hour deadline (art. 30.1) runs through
+// working days, so a calendar that cannot answer must stop it with
+// calendar_missing and no deadline, exactly as with the day units (S4,
+// never a silent deadline).
+func TestHoursNeedTheCalendarToo(t *testing.T) {
+	for name, cal := range map[string]Calendar{
+		"nil calendar":           nil,
+		"calendar cannot answer": missingCalendar{},
+	} {
+		t.Run(name, func(t *testing.T) {
+			res := Compute(Input{
+				Trigger:      TriggerNotification,
+				OccurredOn:   Date{Year: 2031, Month: 3, Day: 5},
+				OccurredTime: TimeOfDay{Hour: 10, Minute: 42},
+				Amount:       5,
+				Unit:         UnitHour,
+				Calendar:     cal,
+			})
+			if res.Status != StatusCalendarMissing {
+				t.Fatalf("want %q, got %q", StatusCalendarMissing, res.Status)
+			}
+			if res.Deadline != nil || res.DeadlineAt != nil {
+				t.Error("calendar_missing must not invent a deadline, civil date nor instant")
+			}
+			if !strings.Contains(strings.Join(res.Warnings, " "), "calendar_missing") {
+				t.Errorf("want an explanatory calendar_missing warning, got %v", res.Warnings)
+			}
+		})
+	}
+}
+
+// sliceC entry guard: a deadline in hours is never longer than one day.
+// Art. 30.1 says such periods '…no podrán tener una duración superior a
+// veinticuatro horas, en cuyo caso se expresarán en días', so the entry is
+// rejected with input_rejected and nothing is computed (case plz24 runs
+// this same rule; exactly 24 stays legal, case plz23).
+func TestHoursOver24AreRejected(t *testing.T) {
+	res := Compute(Input{
+		Trigger:      TriggerNotification,
+		OccurredOn:   Date{Year: 2031, Month: 3, Day: 5},
+		OccurredTime: TimeOfDay{Hour: 10, Minute: 42},
+		Amount:       25,
+		Unit:         UnitHour,
+		Calendar:     weekendCalendar{},
+	})
+	if res.Status != StatusInputRejected {
+		t.Errorf("want %q, got %q", StatusInputRejected, res.Status)
+	}
+	if res.Deadline != nil || res.DeadlineAt != nil || res.StartsAt != nil || res.StartsOn != (Date{}) {
+		t.Error("a rejected entry produces no start and no deadline")
+	}
+	if !strings.Contains(strings.Join(res.Warnings, " "), "24") {
+		t.Errorf("the rejection must cite the 24-hour limit of art. 30.1, got %v", res.Warnings)
+	}
+}
+
+// sliceC refusal guard: art. 31.2.b limits the relocation of a filing to
+// deadlines "fixed in working days", so an hours deadline filed on a
+// non-working day has no rule and the engine refuses (§3.2, case plz17).
+func TestHoursFiledOnNonworkingDayAreRefused(t *testing.T) {
+	filedAt, err := ParseDateTime("2031-03-08T10:00:00") // a Saturday
+	if err != nil {
+		t.Fatalf("parse filed_at: %v", err)
+	}
+	res := Compute(Input{
+		Trigger:        TriggerElectronicFiling,
+		FiledAt:        filedAt,
+		FilingDeadline: Date{Year: 2031, Month: 3, Day: 8},
+		Amount:         6,
+		Unit:           UnitHour,
+		Calendar:       weekendCalendar{},
+	})
+	if res.Status != StatusPendingHumanDecision {
+		t.Errorf("want %q, got %q", StatusPendingHumanDecision, res.Status)
+	}
+	if !slices.Contains(res.Articles, article31_2b) || !slices.Contains(res.Articles, article30_1) {
+		t.Errorf("the refusal must name arts. 31.2.b and 30.1, got %v", res.Articles)
+	}
+	if res.Deadline != nil || res.EffectiveFilingAt != nil {
+		t.Error("a refused computation produces no relocation and no deadline")
+	}
 }
