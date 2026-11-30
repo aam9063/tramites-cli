@@ -298,19 +298,34 @@ func (s *Store) Put(doc Document) error {
 			fmt.Sprintf("store: document kind %q has no external id", doc.Kind),
 			"every document needs the identifier of its source record")
 	}
-	keywords, err := json.Marshal(nonNilStrings(doc.Keywords))
-	if err != nil {
-		return fmt.Errorf("store: cannot serialise the keywords of %q: %w", doc.ExternalID, err)
-	}
 	tx, err := s.db.Begin()
 	if err != nil {
 		return fmt.Errorf("store: cannot start the write of %q: %w", doc.ExternalID, err)
 	}
 	defer tx.Rollback()
+	if err := putTx(tx, doc); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: cannot commit the write of %q: %w", doc.ExternalID, err)
+	}
+	return nil
+}
+
+// putTx is the single write path of one document: the upsert by (kind,
+// external_id) together with the rewrite of its three index rows. It runs
+// whichever transaction it is given — its own (Put) or the batch's
+// (Update) — so both paths enforce the same invariant: a reader never sees
+// the new document without its new index rows.
+func putTx(tx *sql.Tx, doc Document) error {
+	keywords, err := json.Marshal(nonNilStrings(doc.Keywords))
+	if err != nil {
+		return fmt.Errorf("store: cannot serialise the keywords of %q: %w", doc.ExternalID, err)
+	}
 	if _, err := tx.Exec(`INSERT INTO documents (kind, external_id, title, body, keywords)
 		VALUES (?, ?, ?, ?, ?)
-		ON CONFLICT(kind, external_id) DO UPDATE SET
-			title = excluded.title,
+		ON CONFLICT(kind, external_id) DO UPDATE
+		SET title = excluded.title,
 			body = excluded.body,
 			keywords = excluded.keywords`,
 		doc.Kind, doc.ExternalID, doc.Title, doc.Body, string(keywords)); err != nil {
@@ -332,9 +347,6 @@ func (s *Store) Put(doc Document) error {
 			docID, f.field, f.text); err != nil {
 			return fmt.Errorf("store: cannot index the %s of %q: %w", f.field, doc.ExternalID, err)
 		}
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("store: cannot commit the write of %q: %w", doc.ExternalID, err)
 	}
 	return nil
 }
@@ -396,10 +408,23 @@ func (s *Store) Delete(kind, externalID string) error {
 		return fmt.Errorf("store: cannot start the delete of %q: %w", externalID, err)
 	}
 	defer tx.Rollback()
+	if err := deleteTx(tx, kind, externalID); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: cannot commit the delete of %q: %w", externalID, err)
+	}
+	return nil
+}
 
+// deleteTx is the single delete path of one document and its index rows,
+// shared by the standalone Delete and the Update callback. Deleting an
+// absent document succeeds: the outcome the caller asked for already
+// holds.
+func deleteTx(tx *sql.Tx, kind, externalID string) error {
 	var docID int
-	err = tx.QueryRow(`SELECT id FROM documents WHERE kind = ? AND external_id = ?`, kind, externalID).Scan(&docID)
-	if errors.Is(err, sql.ErrNoRows) {
+	err := tx.QueryRow(`SELECT id FROM documents WHERE kind = ? AND external_id = ?`, kind, externalID).Scan(&docID)
+	if isAbsent(err) {
 		// Already absent: nothing to clean, nothing to report.
 		return nil
 	}
@@ -411,9 +436,6 @@ func (s *Store) Delete(kind, externalID string) error {
 	}
 	if _, err := tx.Exec(`DELETE FROM search_index WHERE doc_id = ?`, docID); err != nil {
 		return fmt.Errorf("store: cannot clear the index rows of %q: %w", externalID, err)
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("store: cannot commit the delete of %q: %w", externalID, err)
 	}
 	return nil
 }

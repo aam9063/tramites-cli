@@ -248,6 +248,18 @@ horarios los actualizan las propias oficinas») no quedó verificada aquí.
   sha256 de origen que SPIKE-02, `testdata/dir3/README.md` — y sus tests
   fijan las trampas: cabecera en fila 2, tres campos llamados
   `C_DNM_UD_ORGANICA` leídos por posición y celdas vacías como texto vacío.
+- El importador (SRC-02b) vive en `internal/source`: catálogo de las 17
+  distribuciones en `internal/source/dir3` (las URLs exactas de esta sección,
+  sin inventar ninguna), descarga inyectable por una interfaz `Fetcher`,
+  cliente HTTP real en `internal/source` con la cortesía de §2.5 (una petición
+  cada vez, `User-Agent` honesto, parada ante 429/403/reto) e importación en
+  una única transacción del store (upsert por `kind`+`external_id`, borrado de
+  lo que ya no está; o entra todo, o no entra nada). Quedan fuera del parseo
+  las 6 distribuciones de catálogo (comunidades, localidades, países,
+  provincias, tipos): su forma no está observada y no se inventa; se declaran
+  en el catálogo con lector `none`. La celda fusionada de UGEP se parte por el
+  vocabulario de estados registrado (11/42/44/14 y `V`); una celda sin ningún
+  es `source_changed`.
 
 ### Lo que NO está verificado (y por qué)
 

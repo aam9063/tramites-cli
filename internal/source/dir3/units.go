@@ -22,6 +22,10 @@ var (
 	// third-party error string to tell "the source changed" from "this is not
 	// an xlsx".
 	ErrUnreadableBook = errors.New("dir3: the file is not a readable DIR3 spreadsheet")
+	// ErrUnexpectedState: the fused denomination+state cell of a UGEP listing
+	// does not end with any value of the recorded state vocabulary, so the
+	// state code cannot be read without guessing (source_changed).
+	ErrUnexpectedState = errors.New("dir3: the fused denomination+state cell does not end with a known state code (source_changed)")
 )
 
 // unitsHeaderRow is the sheet row of the header in the level listings of
