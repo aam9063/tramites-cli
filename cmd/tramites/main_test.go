@@ -8,6 +8,8 @@ import (
 	"os/exec"
 	"strings"
 	"testing"
+
+	"github.com/aam9063/tramites-cli/internal/cli"
 )
 
 // exitProbeEnv marks a test subprocess that replays run() to observe the
@@ -69,7 +71,7 @@ func runProbe(t *testing.T, mode string) (code int, stdout, stderr string) {
 func runRoot(t *testing.T, args ...string) string {
 	t.Helper()
 	var buf bytes.Buffer
-	root := newRootCommand()
+	root := cli.NewRootCommand()
 	root.SetOut(&buf)
 	root.SetErr(&buf)
 	root.SetArgs(args)
@@ -103,7 +105,7 @@ func TestRootRegistersJSONFlag(t *testing.T) {
 	if !strings.Contains(out, "--json") {
 		t.Error("help must name the --json flag, got:\n" + out)
 	}
-	if root := newRootCommand(); root.PersistentFlags().Lookup("json") == nil {
+	if root := cli.NewRootCommand(); root.PersistentFlags().Lookup("json") == nil {
 		t.Error("root must register --json as a persistent flag")
 	}
 }
