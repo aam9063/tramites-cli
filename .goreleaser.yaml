@@ -1,0 +1,60 @@
+# GoReleaser configuration for tramites-cli.
+#
+# The binary is pure Go and must stay CGO-free: every target builds with
+# CGO_ENABLED=0, which is the same constraint `make check` enforces
+# (docs/ARRANQUE.md, AGENTS.md §5.1).
+#
+# No ldflags yet: there is no version symbol to inject. The `tramites
+# version` command and its ldflags injection arrive with CORE-01.
+version: 2
+
+project_name: tramites
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: tramites
+    main: ./cmd/tramites
+    binary: tramites
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - id: tramites
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    files:
+      - LICENSE
+      - README.md
+      - CHANGELOG.md
+
+checksum:
+  name_template: checksums.txt
+
+snapshot:
+  version_template: '{{ incpatch .Version }}-next'
+
+changelog:
+  sort: asc
+  use: git
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+      - '^chore:'
+      - '^style:'
+      - Merge pull request
+      - Merge branch
