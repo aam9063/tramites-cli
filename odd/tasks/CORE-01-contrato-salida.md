@@ -1,6 +1,6 @@
 # CORE-01 · Contrato de salida: sobre JSON, errores y códigos
 
-- **Estado**: abierta (se entrega en dos PR: sobre y códigos primero, salida legible después)
+- **Estado**: abierta. El sobre, los errores y los códigos ya están en `dev`; queda T6, la salida legible.
 - **Depende de**: OPS-01 (cerrada), ARCH-01 (cerrada)
 - **Criterio de aceptación**: salida legible con las reglas de §5.2 y `--json`, sobre de error, códigos y procedencia; golden a 100 y 60, con y sin color, UTF-8 y ASCII; test de ancho
 
@@ -69,3 +69,25 @@ De `docs/ARRANQUE.md` §5.2, literal:
 ### L1 — Instrucción del propietario, literal (2026-11-30)
 
 > continua. No pares hasta terminar, solo pregunta cuando sea necesario
+
+### L2 — Segunda entrega (2026-11-30)
+
+El sobre JSON, los errores y los códigos de salida están mergeados. T6 se entrega **sin comando de
+negocio**: son las piezas de la salida legible y sus goldens, listas para que CMD-01 las use. Si T6
+necesitara un comando para lucirse, sería señal de que está haciendo el trabajo de otra tarea.
+
+Alcance de T6, por lo que exige §5.2:
+
+- tablas con lipgloss, formato es-ES y hora de Madrid;
+- ancho adaptable, con diseño **vertical por debajo de 60 columnas**;
+- **ninguna línea fuera del ancho**, medido en celdas, de 40 a 140 columnas;
+- `NO_COLOR` y alternativa **ASCII**;
+- estados con texto y símbolo, paleta propia;
+- línea final de procedencia;
+- **calendario dibujado**, con día de inicio, inhábiles marcados y vencimiento resaltado;
+- golden a 100 y 60 columnas, con y sin color, en UTF-8 y en ASCII.
+
+Lenguaje y herramientas: lipgloss (está en la pila de `docs/ARRANQUE.md` §9) y `charmbracelet/x/ansi`
+para medir en celdas. El calendario se dibuja a partir de una entrada explícita —mes, días marcados y
+símbolos—, no de `internal/plazos`, que todavía no existe.
+
