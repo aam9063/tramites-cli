@@ -19,15 +19,16 @@
 > Administrativa (SIA) publicado en el Punto de Acceso General `administracion.gob.es`.
 >
 > Estoy desarrollando `tramites-cli`, una herramienta de línea de comandos de código abierto
-> (licencia MIT) que consulta **en local** información pública sobre procedimientos
-> administrativos: qué trámite es, dónde se presenta y cuándo vence su plazo. La herramienta:
+> (licencia MIT, aún en construcción) que consultará **en local** información pública sobre
+> procedimientos administrativos: qué trámite es, dónde se presenta y cuándo vence su plazo. El
+> proyecto se ha diseñado con estas reglas, que la herramienta cumplirá en todas sus salidas:
 >
 > - es de **solo lectura**: no inicia, no presenta ni modifica ningún procedimiento, y no usa
 >   certificados ni Cl@ve;
-> - es un **proyecto independiente**, sin vinculación con ninguna Administración, y así lo declara
->   en todas sus salidas, junto con la advertencia de que no constituye asesoramiento jurídico;
-> - **cita el origen** de los contenidos en cada respuesta, con la URL y la fecha de la instantánea;
-> - **no usa escudos, logotipos ni colores institucionales**, y no sugiere carácter oficial.
+> - es un **proyecto independiente**, sin vinculación con ninguna Administración, y así lo declarará
+>   en cada respuesta, junto con la advertencia de que no constituye asesoramiento jurídico;
+> - **citará el origen** de los contenidos en cada respuesta, con la URL y la fecha de la instantánea;
+> - **no usará escudos, logotipos ni colores institucionales**, y no sugerirá carácter oficial.
 >
 > La consulta es la siguiente:
 >
@@ -46,13 +47,28 @@
 >
 > Como compromiso, y aunque la respuesta fuese afirmativa, la herramienta se atendría a lo siguiente:
 > una actualización como máximo una vez al día; una petición por minuto dentro de la ventana
-> 01:00-06:45 GMT que indica el `robots.txt`; `User-Agent` honesto con la versión y la URL del
-> repositorio; y parada inmediata ante un `429`, un `403` o cualquier reto, sin reintentos ni
+> 01:00-06:45 GMT que indica el `robots.txt` del portal; `User-Agent` honesto con la versión y la URL
+> del repositorio; y parada inmediata ante un `429`, un `403` o cualquier reto, sin reintentos ni
 > elusión de límites.
 >
 > Quedo a su disposición para aclarar cualquier extremo y agradezco de antemano su tiempo.
 >
 > Un saludo,
+
+## Antes de enviar
+
+La carta describe el proyecto **por su diseño**, no por lo ejecutado: hoy no hay código, ni `LICENSE`,
+ni `README`. Si cuando se envíe ya existe binario, sustituir el tiempo verbal y comprobar cada
+afirmación contra el binario antes de firmarla. Lo que **no** se puede enviar es una promesa que el
+código no cumpla.
+
+Además, antes de pulsar enviar:
+
+1. Verificar el canal de contacto (el aviso legal solo da la dirección postal `c/ Mármol, 2 — 28071
+   Madrid` y el teléfono 060; el correo hay que confirmarlo en la sede).
+2. Re-sellar la fecha de la evidencia de `docs/legal.md`: las citas se leyeron el 2026-11-30 y su
+   validez es temporal.
+3. Guardar el acuse y abrir un PR que actualice el registro de abajo y `docs/legal.md`.
 
 ## Registro
 
