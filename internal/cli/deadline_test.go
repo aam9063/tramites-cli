@@ -86,8 +86,9 @@ func TestDeadlineServesTheReadablePage(t *testing.T) {
 }
 
 // TestDeadlineJSONServesOneEnvelopeValue pins the --json path: exactly
-// one enveloped JSON value with the CORE-01 frame and the provenance of
-// the calendars actually used.
+// one enveloped JSON value with the CORE-01 frame and, at the top level
+// beside it, the §4.3 deadline payload (REF-01): the echo of the entry,
+// the rule, the start, the deadline, the skipped days and the status.
 func TestDeadlineJSONServesOneEnvelopeValue(t *testing.T) {
 	out, err := runDeadline(t, "deadline", "--json",
 		"--from", "2026-12-18", "--amount", "10",
@@ -104,8 +105,8 @@ func TestDeadlineJSONServesOneEnvelopeValue(t *testing.T) {
 	if next := dec.More(); next {
 		t.Error("stdout must hold exactly one JSON value")
 	}
-	if env["schema_version"] != json.Number("1") {
-		t.Errorf("schema_version = %v, want 1", env["schema_version"])
+	if env["schema_version"] != json.Number("2") {
+		t.Errorf("schema_version = %v, want 2", env["schema_version"])
 	}
 	meta, ok := env["meta"].(map[string]any)
 	if !ok || meta["data_as_of"] != "2026-11-30" {
@@ -122,6 +123,59 @@ func TestDeadlineJSONServesOneEnvelopeValue(t *testing.T) {
 	warnings, _ := env["warnings"].([]any)
 	if len(warnings) == 0 {
 		t.Error("warnings must carry the orientative notice")
+	}
+	// The §4.3 payload, checked in the emitted value: top-level keys,
+	// the engine's answer and the echo of the entry as it was entered.
+	rule, _ := env["rule"].(string)
+	if !strings.Contains(rule, "30.2") {
+		t.Errorf("rule = %q, want the art. 30.2 explanation", rule)
+	}
+	if env["starts_on"] != "2026-12-19" {
+		t.Errorf("starts_on = %v, want 2026-12-19 as the engine and readable page give it", env["starts_on"])
+	}
+	if env["deadline"] != "2027-01-05" {
+		t.Errorf("deadline = %v, want 2027-01-05 (the §5.2 example)", env["deadline"])
+	}
+	if env["status"] != "computed" {
+		t.Errorf("status = %v, want computed", env["status"])
+	}
+	input, ok := env["input"].(map[string]any)
+	if !ok {
+		t.Fatalf("input = %v, want the echoed entry", env["input"])
+	}
+	if input["from"] != "2026-12-18" {
+		t.Errorf("input.from = %v, want the entered date", input["from"])
+	}
+	if input["amount"] != json.Number("10") {
+		t.Errorf("input.amount = %v, want 10", input["amount"])
+	}
+	if input["unit"] != "business_days" {
+		t.Errorf("input.unit = %v, want the CLI spelling, never the engine's", input["unit"])
+	}
+	if scopes, _ := input["scopes"].([]any); len(scopes) != 1 || scopes[0] != "state" {
+		t.Errorf("input.scopes = %v, want [state]", input["scopes"])
+	}
+	if extra, _ := input["extra_non_working"].([]any); extra == nil {
+		t.Errorf("input.extra_non_working must render as an array, never null: %v", input["extra_non_working"])
+	}
+	skipped, ok := env["skipped"].([]any)
+	if !ok || len(skipped) == 0 {
+		t.Fatalf("skipped = %v, want the skipped days of the count", env["skipped"])
+	}
+	day, _ := skipped[2].(map[string]any)
+	if day["date"] != "2026-12-25" {
+		t.Errorf("skipped[2].date = %v, want 2026-12-25", day["date"])
+	}
+	if day["source"] != "BOE-A-2025-23702" {
+		t.Errorf("skipped[2].source = %v, want the resolution identifier (§4.3)", day["source"])
+	}
+	if reason, _ := day["reason"].(string); reason == "" {
+		t.Errorf("skipped[2].reason = %q, want the transcription text", day["reason"])
+	}
+	// The frame stays the frame: no duplicated sources or warnings inside
+	// the payload (REF-01 rules).
+	if _, back := input["sources"]; back {
+		t.Error("input must not carry the frame sources")
 	}
 }
 

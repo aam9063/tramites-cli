@@ -309,6 +309,57 @@ func TestDeadlineSourcesCarryTheCitations(t *testing.T) {
 	}
 }
 
+// TestDeadlineEnvelopeCarriesThePayload pins the §4.3 payload (REF-01):
+// the engine's answer travels whole in the envelope, in the CLI's input
+// vocabulary, with civil ISO dates and the frame untouched.
+func TestDeadlineEnvelopeCarriesThePayload(t *testing.T) {
+	res, err := Deadline(exampleCase())
+	if err != nil {
+		t.Fatalf("Deadline: %v", err)
+	}
+	p := res.Envelope().DeadlinePayload
+	if p == nil {
+		t.Fatal("envelope carries no deadline payload, want the §4.3 shape")
+	}
+	if want := string(plazos.StatusComputed); p.Status != want {
+		t.Errorf("payload status = %q, want %q", p.Status, want)
+	}
+	if p.Rule != res.Rule {
+		t.Errorf("payload rule = %q, want the engine's rule verbatim", p.Rule)
+	}
+	if want := "2026-12-19"; p.StartsOn != want {
+		t.Errorf("payload starts_on = %q, want %q (Saturday does not count, art. 30.2)", p.StartsOn, want)
+	}
+	if want := "2027-01-05"; p.Deadline != want {
+		t.Errorf("payload deadline = %q, want %q", p.Deadline, want)
+	}
+	if want := "2026-12-18"; p.Input.From != want {
+		t.Errorf("payload input.from = %q, want the entered date %q", p.Input.From, want)
+	}
+	if p.Input.Amount != 10 || p.Input.Unit != "business_days" {
+		t.Errorf("payload input = %+v, want the entered units verbatim", p.Input)
+	}
+	if len(p.Input.Scopes) != 1 || p.Input.Scopes[0] != "state" {
+		t.Errorf("payload input.scopes = %v, want the entered tokens", p.Input.Scopes)
+	}
+	if p.Input.ExtraNonWorking == nil {
+		t.Error("payload input.extra_non_working = nil, want an empty array on the wire")
+	}
+	if len(p.Skipped) != len(res.Skipped) {
+		t.Fatalf("payload skipped = %d days, want the %d the engine skipped", len(p.Skipped), len(res.Skipped))
+	}
+	first := p.Skipped[0]
+	if want := "2026-12-19"; first.Date != want {
+		t.Errorf("payload skipped[0].date = %q, want %q", first.Date, want)
+	}
+	if first.Reason != "Fin de semana" {
+		t.Errorf("payload skipped[0].reason = %q, want the display reason", first.Reason)
+	}
+	if first.Source != "BOE-A-2025-23702" {
+		t.Errorf("payload skipped[0].source = %q, want the resolution identifier (§4.3)", first.Source)
+	}
+}
+
 // --- validation: a wrong entry is a usage error, never a guess ---
 
 func TestDeadlineRejectsHoursUnit(t *testing.T) {

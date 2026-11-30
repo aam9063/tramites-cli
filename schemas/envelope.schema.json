@@ -2,14 +2,14 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/aam9063/tramites-cli/schemas/envelope.schema.json",
   "title": "tramites-cli success envelope",
-  "description": "The single JSON value a tramites command prints with --json (docs/ARRANQUE.md 6.1): contract frame, provenance and warnings beside the command payload.",
+  "description": "The single JSON value a tramites command prints with --json (docs/ARRANQUE.md 6.1): contract frame, provenance and warnings beside the command payload at the top level of one object (REF-01; the 4.3 deadline payload is not nested).",
   "type": "object",
   "required": ["schema_version", "meta", "sources", "warnings"],
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "description": "Wire-contract version, matching model.SchemaVersion and docs/ARRANQUE.md 4.3.",
-      "const": 1
+      "description": "Wire-contract version, matching model.SchemaVersion. 2 since REF-01: the deadline payload travels at the top level; the error envelope of 6.3 keeps its shape and carries no version.",
+      "const": 2
     },
     "meta": {
       "type": "object",
@@ -26,6 +26,85 @@
           "const": true
         }
       }
+    },
+    "input": {
+      "description": "Echo of the deadline query as the command received it (docs/ARRANQUE.md 4.3): same spellings, nothing normalised behind the user.",
+      "type": "object",
+      "required": ["from", "amount", "unit", "scopes", "extra_non_working"],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "Civil ISO date of the trigger event (art. 30.3).",
+          "type": "string",
+          "format": "date"
+        },
+        "amount": {
+          "description": "Units counted, at least 1.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "description": "The CLI's spelling of the unit; the command refuses hours today, so it never emits one.",
+          "type": "string",
+          "enum": ["business_days", "calendar_days", "months", "years"]
+        },
+        "scopes": {
+          "description": "Territories as entered, in order: the first is the interested party's calendar, the second the organ seat's (art. 30.6).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "extra_non_working": {
+          "description": "User-added non-working dates (--extra-inhabil) as entered; an empty array when none were given, never null.",
+          "type": "array",
+          "items": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "rule": {
+      "description": "The rule the count applied, in the engine's verbatim wording.",
+      "type": "string",
+      "minLength": 1
+    },
+    "starts_on": {
+      "description": "ISO date the count starts on (art. 30.2: the day after the trigger, when it is a business day).",
+      "type": "string",
+      "format": "date"
+    },
+    "deadline": {
+      "description": "ISO date the deadline expires on; absent when the computation produced no day deadline — never a fabricated date.",
+      "type": "string",
+      "format": "date"
+    },
+    "skipped": {
+      "description": "Every day the count stepped over, in chronological order; an empty run when no day was skipped, never null.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "reason", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "description": "The skipped day, ISO.",
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "description": "The transcribed Spanish text the calendar carries for the day, or the motive's fixed wording.",
+            "type": "string"
+          },
+          "source": {
+            "description": "Provenance of the verdict: the identifier of the official resolution (the citation the BOE demands), or the --extra-inhabil marking for user-added days.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "status": {
+      "description": "The engine status of the answer; every refusal surfaces through the 6.3 error envelope instead.",
+      "type": "string",
+      "enum": ["computed", "computed_with_external_rule"]
     },
     "sources": {
       "type": "array",

@@ -163,10 +163,10 @@ Unidad: `dir3`, `name`, `level`, `parent_dir3`, `root_dir3`, `administration`, `
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "input": {"from": "2026-12-18", "amount": 10, "unit": "business_days", "scopes": ["state", "region:CV"], "extra_non_working": []},
-  "rule": "Ley 39/2015, art. 30.2 y 30.4",
-  "starts_on": "2026-12-21",
+  "rule": "art. 30.2 + art. 30.3",
+  "starts_on": "2026-12-19",
   "deadline": "2027-01-05",
   "skipped": [
     {"date": "2026-12-25", "reason": "Natividad del Señor", "source": "BOE-A-2025-23702"},
@@ -178,7 +178,12 @@ Unidad: `dir3`, `name`, `level`, `parent_dir3`, `root_dir3`, `administration`, `
 }
 ```
 
-(Fechas y días del ejemplo, ilustrativos: los reales salen de los calendarios transcritos.)
+El ejemplo es el que produce el binario para la notificación del 2026-12-18 con 10 días hábiles: `rule`
+lleva los artículos que el motor aplicó, y `starts_on` es el día siguiente a la notificación aunque sea
+sábado (el art. 30.3 no espera al primer día hábil; el primer día hábil contado aparece en `skipped`).
+Los textos de `reason` van abreviados aquí; en la salida real son los del calendario transcrito.
+
+`schema_version` es **2** desde REF-01: la versión 1 era el sobre sin la carga del plazo.
 
 `internal/plazos` es **puro** (sin red, sin disco, sin reloj: la fecha "hoy" entra como argumento) y **de riesgo alto**.
 

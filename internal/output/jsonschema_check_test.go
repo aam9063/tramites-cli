@@ -83,6 +83,31 @@ func check(value any, schema, root map[string]any, path string) error {
 			return fail("not in enum %v: got %v", enum, value)
 		}
 	}
+	// Numeric bounds. The validator only implements what the schemas use, and
+	// its own comment commits to adding a branch whenever a keyword appears:
+	// `minimum` arrived with the REF-01 payload and, until this branch existed,
+	// `input.amount: -5` validated happily while the schema forbade it.
+	if min, ok := schema["minimum"]; ok {
+		want, okWant := min.(json.Number)
+		if !okWant {
+			return fail("minimum is not a number in the schema: %v", min)
+		}
+		num, okNum := value.(json.Number)
+		if !okNum {
+			return fail("minimum %s applies to a number, got %v", want, reflect.TypeOf(value))
+		}
+		got, err := num.Float64()
+		if err != nil {
+			return fail("minimum: unparsable number %s", num)
+		}
+		floor, err := want.Float64()
+		if err != nil {
+			return fail("minimum: unparsable bound %s", want)
+		}
+		if got < floor {
+			return fail("minimum %s, got %s", want, num)
+		}
+	}
 	switch want := schema["type"]; want {
 	case "object":
 		obj, ok := value.(map[string]any)

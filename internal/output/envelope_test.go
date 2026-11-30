@@ -104,7 +104,7 @@ func TestEnvelopeStampsSchemaVersionNotAffiliatedAndArrays(t *testing.T) {
 		Sources:       nil,
 		Warnings:      nil,
 	})
-	if !strings.Contains(empty, `"schema_version":1`) {
+	if !strings.Contains(empty, `"schema_version":2`) {
 		t.Errorf("schema_version not stamped: %s", empty)
 	}
 	if !strings.Contains(empty, `"not_affiliated":true`) {

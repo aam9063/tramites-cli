@@ -2,19 +2,25 @@ package model
 
 // SchemaVersion is the version the wire contract reports in every
 // envelope; schemas/envelope.schema.json pins the same value.
-const SchemaVersion = 1
+// 2: the success envelope carries the §4.3 deadline payload at the top
+// level (REF-01); the §6.3 error envelope keeps its shape.
+const SchemaVersion = 2
 
 // Envelope is the single JSON value every command prints with --json
 // (docs/ARRANQUE.md §6.1). It carries the contract frame — version,
-// provenance and warnings — beside the command payload that arrives with
-// the first business command. Plain data: no logic, and no os, no
-// net/http, no time.Now (ARCH-01; today's date and snapshot stamps come
-// in as filled fields, never computed here).
+// provenance and warnings — beside the command payload that it embeds
+// when the command computed one: *DeadlinePayload is anonymous, so the
+// §4.3 deadline fields sit at the TOP LEVEL of the object (S1: never
+// inside a data object), in wire order after the frame's head. Plain
+// data: no logic, and no os, no net/http, no time.Now (ARCH-01; today's
+// date and snapshot stamps come in as filled fields, never computed
+// here).
 type Envelope struct {
-	SchemaVersion int       `json:"schema_version"`
-	Meta          Meta      `json:"meta"`
-	Sources       []Source  `json:"sources"`
-	Warnings      []Warning `json:"warnings"`
+	SchemaVersion int  `json:"schema_version"`
+	Meta          Meta `json:"meta"`
+	*DeadlinePayload
+	Sources  []Source  `json:"sources"`
+	Warnings []Warning `json:"warnings"`
 }
 
 // Meta carries the snapshot provenance of the data behind a result.
