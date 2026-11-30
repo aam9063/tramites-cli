@@ -15,6 +15,7 @@ los literales leídos del XLSX; nada se ha renombrado ni normalizado.
 
 | Fixture | Fichero de origen | URL exacta | Hoja | Fila |
 |---|---|---|---|---|
+| `unidades-age.xlsx`     | `Listado Unidades AGE.xlsx` (downloaded 2026-11-30 19:06 GMT) | `https://administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/Listado%20Unidades%20AGE.xlsx?idIniciativa=238&idElemento=2741` | `Unidades AGE V+T` | header 2, datos 3-5 |
 | `unidad-organica.xml`   | `Listado Unidades AGE.xlsx` (1.255.373 bytes, sha256 `33e0970fe04ea3d00aa4e991f05848f989c5f9e200edda8b2ef34e50857a81b3`) descargado el 2026-11-30 08:25 GMT | `https://administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/Listado%20Unidades%20AGE.xlsx?idIniciativa=238&idElemento=2741` | `Unidades AGE V+T` | header 2, datos 5 (`E03168302`) |
 | `ugep-unidad.xml`       | `Listado UGEP AGE.xlsx` (110.471 bytes, sha256 `afa4c548b59ed6e5cbe933d524a5bbd85d99983b97964ad05836efcd3fdcaa16`) descargado el 2026-11-30 08:32 GMT | `https://administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/Listado%20UGEP%20AGE.xlsx?idIniciativa=238&idElemento=2888` | `UGEP AGE V` | header 2, datos 3 (`GE0013742`) |
 | `oficina-servicios.xml` | `Catalogo-de-Servicios-de-Oficinas.xlsx` (9.459 bytes, sha256 `7419b33aa6724679c409a40c313c6bab31af9031148c459b1c4debe83d3b7176`) descargado el 2026-11-30 08:33 GMT | `https://administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/Catalogo-de-Servicios-de-Oficinas.xlsx?idIniciativa=238&idElemento=2835` | `Catálogo Servicios Oficina` | header 1 fila 3 (`Oficina de Registro`) |
@@ -22,6 +23,38 @@ los literales leídos del XLSX; nada se ha renombrado ni normalizado.
 Descargas con HTTP 200, `User-Agent` `tramites-cli/0.0.0-spike
 (+https://github.com/aam9063/tramites-cli)`, `Content-Type: application/octet-stream`,
 `Content-Disposition: attachment; filename="…"` y **sin** cabecera `Last-Modified`.
+
+## `unidades-age.xlsx`, el contenedor recortado de verdad (SRC-02a)
+
+- **Origen**: `Listado Unidades AGE.xlsx`, descargado **una sola vez** el
+  2026-11-30 19:06 GMT con el mismo User-Agent de cortesía y una única petición
+  (SRC-02a). Comprobado contra lo que SPIKE-02 midió el mismo día: mismo
+  tamaño (**1.255.373 bytes**) y mismo sha256
+  (**`33e0970fe04ea3d00aa4e991f05848f989c5f9e200edda8b2ef34e50857a81b3`**),
+  `Content-Type: application/octet-stream` y sin `Last-Modified`.
+- **Recorte**: las filas 1 a 5 de la hoja `Unidades AGE V+T` (fila 1 vacía,
+  fila 2 la cabecera con los quince campos, filas 3 a 5: `EA0008567`,
+  `EA0054947` y `E03168302`, que traen celdas vacías — fecha de alta oficial
+  vacía en la 3 y unidad EDP vacía — y las tres columnas con el mismo nombre
+  `C_DNM_UD_ORGANICA`). El resto de la hoja (19.914 filas más) y las hojas de
+  documentación se dejan fuera.
+- **Cómo está hecho**: la copia se extrae por posición con las mismas rutinas
+  de `github.com/xuri/excelize/v2` (v2.11.1) que usa el lector de
+  `internal/source/dir3`, y el contenedor (zip, `workbook.xml`,
+  `sharedStrings.xml`) se regenera a su forma mínima: es un contenedor OOXML
+  completo, no un recorte de XML crudo. Los valores son los del fichero
+  original, sin renombrar ni normalizar.
+- **sha256 del recorte**: `b4ed721108695532bb56f145bdf05e8531d1f6a397499f53f9aaea03d426c440`
+  (6.873 bytes). El sha256 canónico de referencia es el del fichero original,
+  no este.
+- El catálogo de servicios **no tiene contenedor recortado**: la única
+  descarga de cortesía de SRC-02a se gastó en el listado de unidades, que es
+  el que trae las trampas (cabecera en fila 2, tres campos con el mismo
+  nombre, celdas vacías). Su forma exacta (cabecera `Cod.`/`Servicio` en fila
+  1, primera fila de datos en la 3, separada por una vacía) está registrada en
+  `oficina-servicios.xml` y en los tests de `internal/source/dir3`, que
+  reproducen ese contenedor en memoria con los valores literales de
+  `docs/fuentes.md#dir3`.
 
 ## Qué no está aquí y por qué
 
