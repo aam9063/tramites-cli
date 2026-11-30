@@ -79,3 +79,22 @@ De `docs/ARRANQUE.md` §9: «**Nunca se edita un caso para que pase un test.**»
 
 Sobre las tres preguntas de `docs/plazos.md` §3: días de ampliación desde el siguiente al vencimiento;
 exceso del tope rechazado con `usage`; tope en meses o años a `pending_human_decision`.
+
+### L2 — Primer intento fallido y por qué se parte (2026-11-30)
+
+El primer worker de PLZ-01 murió sin escribir **nada**: `internal/plazos/` seguía con el `doc.go` del
+esqueleto cuando el proceso falló sin informe. El diagnóstico es el mismo que en SPIKE-03: ocho
+tareas y 33 casos de contrato en un solo ciclo de un dominio de riesgo alto, donde cada caso exige
+leer su razonamiento antes de implementar.
+
+**Replanteo: cuatro entregas, cada una con código que funciona y casos que pasan.**
+
+| Entrega | Alcance | Casos que debe dejar en verde |
+|---|---|---|
+| A | días hábiles y naturales, inicio del 30.3, prórroga del 30.5, calendario inyectado, explicación con motivo y fuente, `calendar_missing` | plz01–plz06, plz15, plz18–plz20 |
+| B | meses y años con el anclaje del 30.4 y el día inexistente | plz07–plz14, plz25 |
+| C | horas (límite de 24 y más de 24 rechazado), presentación electrónica en inhábil, acto presunto | plz16, plz17, plz21–plz24, plz26–plz28, plz31 |
+| D | ampliaciones según §3.0 | plz29, plz30, plz32, plz33 |
+
+Cada entrega es un PR y un review. La A empieza hoy.
+
