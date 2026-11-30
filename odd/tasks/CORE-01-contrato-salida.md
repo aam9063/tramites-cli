@@ -91,3 +91,17 @@ Lenguaje y herramientas: lipgloss (está en la pila de `docs/ARRANQUE.md` §9) y
 para medir en celdas. El calendario se dibuja a partir de una entrada explícita —mes, días marcados y
 símbolos—, no de `internal/plazos`, que todavía no existe.
 
+### L3 — Ronda de corrección de T6 (2026-11-30)
+
+El review gate midió los 16 goldens con su propia cuenta de celdas: ninguna línea se sale. Pero encontró
+lo que la medición de ancho no puede ver: **las columnas de la semana se desalinean dentro del mismo
+mes**. En el golden de 100 columnas, el día 7 (jueves) cae en la columna 45 y el día 14 (también jueves)
+en la 42; en diciembre el desfase llega a tres columnas. El ancho está bien; la rejilla miente.
+
+Causa: las celdas marcadas ocupan tres celdas (dígito + símbolo) y las normales dos, unidas con un
+espacio, sin colapsar el separador. El ejemplo de §5.2 lo hace al revés: `18○19·20·`, sin espacio tras
+el símbolo.
+
+Se corrige con **T7**: cada día ocupa una ranura fija, se regeneran los goldens y se añade una prueba que
+verifique la alineación por columnas, no solo el ancho.
+
