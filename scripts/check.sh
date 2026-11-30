@@ -92,10 +92,16 @@ step "arquitectura — ARCH-01 import rules as tests (internal/arch)"
 # as build inputs, so a cached PASS could hide a violation in another package.
 go test -count=1 ./internal/arch/
 
+step "golden — readable output at 100 and 60 columns, color/no-color, UTF-8/ASCII (CORE-01 T6)"
+# -count=1: the goldens pin byte-exact renders; a cached run could hide a
+# rendering change in code the cache does not track as an input.
+go test -count=1 ./internal/output/ -run TestReadableGolden
+
+step "ancho — readable output fits 40 to 140 columns in cells (CORE-01 T6)"
+go test -count=1 ./internal/output/ -run 'TestReadableOutputFitsEveryWidth|TestPiecesFitEveryWidth'
+
 step "PENDIENTE checks not implemented yet (this list is expected to shrink)"
 echo "PENDIENTE: plazos — reference cases in testdata/plazos/ vs the engine (SPIKE-04 transcribes; PLZ-* consume)."
-echo "PENDIENTE: golden — readable output golden files at 100 and 60 columns, color and ASCII (CORE-01 T6; the JSON envelope golden at testdata/render/ and schemas/ already ship as tests)."
-echo "PENDIENTE: ancho — readable output must fit 40 to 140 columns (CORE-01)."
 echo "PENDIENTE: cli-spec — docs/cli-spec.md checked against the binary (CORE-01; tramites docs spec --check)."
 
 echo "==> check: OK (green over the checks that exist; the PENDIENTE block above is not green over anything)"

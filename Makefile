@@ -16,7 +16,7 @@ help:
 	@echo "  build       build the tramites binary into ./bin"
 	@echo "  test        run the test suite"
 	@echo "  check       full quality gate (delegates to scripts/check.sh)"
-	@echo "  golden      run golden-file contract tests (JSON envelope; readable golden with CORE-01 T6)"
+	@echo "  golden      run golden-file contract tests (JSON envelope and readable output)"
 	@echo "  calendars   validate data/calendarios/ (pendiente until SPIKE-03 transcribes them)"
 	@echo "  bench       run benchmarks"
 	@echo "  fmt         format all Go sources"
@@ -34,7 +34,7 @@ test:
 check:
 	bash scripts/check.sh
 
-## golden: run golden-file contract tests (JSON envelope done; readable golden arrives with CORE-01 T6)
+## golden: run golden-file contract tests (JSON envelope + readable output, CORE-01 T6)
 golden:
 	CGO_ENABLED=0 go test ./... -run Golden
 
