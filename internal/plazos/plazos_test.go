@@ -280,3 +280,42 @@ func TestHoursFiledOnNonworkingDayAreRefused(t *testing.T) {
 		t.Error("a refused computation produces no relocation and no deadline")
 	}
 }
+
+// TestHoursFilingRefusalTellsTheTruth: an hours deadline filed electronically
+// is refused in both worlds — §3.2 only fixes the non-working case — but the
+// warning must say which one it is. The first version asserted the filing
+// "fell on a non-working day" without asking the calendar, which is a lie when
+// the filing happened on a working day.
+func TestHoursFilingRefusalTellsTheTruth(t *testing.T) {
+	base := Input{
+		Trigger:        TriggerElectronicFiling,
+		OccurredOn:     Date{Year: 2031, Month: 3, Day: 6},
+		Amount:         6,
+		Unit:           UnitHour,
+		Calendar:       weekendCalendar{},
+		FilingDeadline: Date{Year: 2031, Month: 3, Day: 10},
+	}
+
+	working := base
+	working.FiledAt = DateTime{On: Date{Year: 2031, Month: 3, Day: 7}, Time: TimeOfDay{Hour: 10}} // Friday
+	resWorking := Compute(working)
+	if resWorking.Status != StatusPendingHumanDecision {
+		t.Fatalf("working-day filing: want %q, got %q", StatusPendingHumanDecision, resWorking.Status)
+	}
+	if !warningsContain(resWorking.Warnings, "on a working day has no rule") {
+		t.Errorf("a working-day filing must not be described as a non-working one; warnings were %v", resWorking.Warnings)
+	}
+	if len(resWorking.Warnings) > 0 && warningsContain(resWorking.Warnings, "fell on a non-working day") {
+		t.Errorf("the refusal claims the filing fell on a non-working day, and it did not: %v", resWorking.Warnings)
+	}
+
+	nonWorking := base
+	nonWorking.FiledAt = DateTime{On: Date{Year: 2031, Month: 3, Day: 8}, Time: TimeOfDay{Hour: 10}} // Saturday
+	resNonWorking := Compute(nonWorking)
+	if resNonWorking.Status != StatusPendingHumanDecision {
+		t.Fatalf("non-working filing: want %q, got %q", StatusPendingHumanDecision, resNonWorking.Status)
+	}
+	if !warningsContain(resNonWorking.Warnings, "fell on a non-working day") {
+		t.Errorf("a non-working filing must say so; warnings were %v", resNonWorking.Warnings)
+	}
+}

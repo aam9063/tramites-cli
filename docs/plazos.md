@@ -493,6 +493,13 @@ y devuelve `pending_human_decision` con el texto de 31.2.b y 30.1 y el motivo ("
 plazos en días hábiles"). Es un comportamiento de producto, no una interpretación jurídica.
 **plz17** pasa a tener como resultado esperado ese error.
 
+**Pregunta añadida el 2026-11-30 (verificación de la entrega C).** El §3.2 resuelve la presentación
+en **día inhábil** con un plazo de horas. No resuelve la presentación en **día hábil** con un plazo de
+horas, que no es lo mismo: la letra b) del 31.2 no dice nada porque no hay nada que trasladar. Hoy el
+motor se niega a calcular en los dos casos, y distingue en el mensaje cuál es cuál. Si el propietario
+decide que en día hábil se cuenta desde el instante de la presentación, es un cambio de una línea y
+una ficha nueva.
+
 ### 3.3 "Primera hora" en un registro abierto 24 horas (era la 3) · resuelta por interpretación
 
 **Qué dice el texto.** 31.2.b habla de "la primera hora del primer día hábil siguiente"; 31.2.a dice que el

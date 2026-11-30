@@ -80,6 +80,11 @@ type caseDoc struct {
 		} `json:"deadline"`
 		EffectiveFilingAt string `json:"effective_filing_at"` // art. 31.2.b relocation target
 		OnTime            *bool  `json:"on_time"`
+		// Refusal-shaped cases say which legal text the explanation must
+		// carry: the ceiling wording of a rejection, and the provisions a
+		// pending decision quotes. The harness asserts they survive.
+		RejectionMessage string            `json:"rejection_message"`
+		Provisions       map[string]string `json:"provisions"`
 	} `json:"expected"`
 }
 
@@ -326,7 +331,16 @@ func compareResult(t *testing.T, doc caseDoc, res Result) {
 	switch res.Status {
 	case StatusPendingHumanDecision, StatusInputRejected, StatusNoDeadline:
 		if len(res.Warnings) == 0 {
-			t.Error("a refusa/no-deadline result must carry an explanatory warning")
+			t.Error("a refusal/no-deadline result must carry an explanatory warning")
+		}
+		// A refusal that cites a legal ceiling or a provision must actually
+		// carry that text: the warning is the only thing the user sees, so a
+		// regression that waters it down has to fail here. The case gives the
+		// wording it pins; every distinctive fragment must survive.
+		for _, want := range refusalFragments(doc) {
+			if !warningsContain(res.Warnings, want) {
+				t.Errorf("the refusal must cite %q; warnings were %v", want, res.Warnings)
+			}
 		}
 	}
 
@@ -489,4 +503,36 @@ func resultsEqual(a, b Result) bool {
 		return false
 	}
 	return slices.Equal(a.Skipped, b.Skipped)
+}
+
+// refusalFragments returns the legal text a refusal must carry. The case's
+// own message and the engine's warning are written in different languages on
+// purpose — program messages are English, the quotation of the article is not
+// translated — so what is compared is the quoted provision, not the sentence
+// around it: the fragment between typographic quotes, or the case's motive.
+func refusalFragments(doc caseDoc) []string {
+	var out []string
+	msg := doc.Expected.RejectionMessage
+	if i := strings.Index(msg, "“"); i >= 0 {
+		if j := strings.Index(msg[i:], "”"); j > 0 {
+			out = append(out, strings.TrimSpace(msg[i+3:i+j]))
+		}
+	}
+	// Provisions are quoted in the case for the human reader; the engine cites
+	// the article instead of reproducing it, and the Articles subset check
+	// already asserts that. Asserting the prose here would compare a Spanish
+	// explanation with an English program message.
+	return out
+}
+
+// warningsContain reports whether any warning carries the fragment, ignoring
+// case so a sentence that starts a warning still matches.
+func warningsContain(warnings []string, fragment string) bool {
+	needle := strings.ToLower(strings.TrimSpace(fragment))
+	for _, w := range warnings {
+		if strings.Contains(strings.ToLower(w), needle) {
+			return true
+		}
+	}
+	return false
 }
