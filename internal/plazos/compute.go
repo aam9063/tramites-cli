@@ -61,8 +61,17 @@ const (
 	// StatusInputRejected: the entry itself is not a deadline the article
 	// allows to count, rejected before any computation. Art. 30.1 forbids
 	// hour deadlines longer than 24 hours — such periods are expressed in
-	// days (case plz24, docs/plazos.md §2.1).
+	// days (case plz24, docs/plazos.md §2.1) — and art. 32.1 caps an
+	// extension at half of the deadline: a grant beyond the cap is
+	// rejected, with the maximum in the hint (docs/plazos.md §3.0
+	// decision 2).
 	StatusInputRejected Status = "input_rejected"
+	// StatusComputedWithExternalRule: a computed deadline that leaned on
+	// articles outside arts. 30-31 — the extension of art. 32 and the
+	// appeal deadlines of arts. 122.1 and 124.1 (docs/plazos.md §3.1). The
+	// result still carries the full computed explanation: rule, start,
+	// skipped days, deadline.
+	StatusComputedWithExternalRule Status = "computed_with_external_rule"
 )
 
 // Articles cited by computations. Their canonical order follows the
@@ -83,6 +92,13 @@ const (
 	// 122.1 and 124.1, outside the arts. 30-31 this project transcribes;
 	// the cases declare that external dependency (docs/plazos.md §3.1).
 	articleAppeal = "arts. 122.1 y 124.1"
+	// article32_1 and article32_3 carry the extension rules of art. 32
+	// (slice D): the cap of half the deadline with its notification (32.1)
+	// and the requirement that request and decision precede the deadline,
+	// 'un plazo vencido no se amplía' (32.3). Both live outside arts.
+	// 30-31; the cases declare that external dependency.
+	article32_1 = "art. 32.1"
+	article32_3 = "art. 32.3"
 )
 
 // Input is one deadline-computation request for the day units of art. 30.
@@ -119,19 +135,66 @@ type Input struct {
 	FilingDeadline Date
 	// DeadlineKind and ActKind carry the appeal-deadline entries that live
 	// outside arts. 30-31 (arts. 122.1 and 124.1): an express act gets a
-	// counted base deadline (slice D); a presumed act has no closed
-	// deadline (docs/plazos.md §3.1 point 5).
+	// counted base deadline; a presumed act has no closed deadline
+	// (docs/plazos.md §3.1 point 5).
 	DeadlineKind string
 	ActKind      string
+	// Extension is the explicit entry of an art. 32 extension agreement
+	// (slice D). The engine never applies an extension on its own: without
+	// an entry the deadline computed is the original one and nothing else
+	// (docs/plazos.md §3.1 point 1).
+	Extension *Extension
 }
 
-// SkippedDay is one day excluded from the count, with its motive and its
-// source (AGENTS.md §9: "días saltados con motivo y fuente").
+// Extension is the explicit entry of an extension agreement under art. 32
+// (slice D). RequestedOn alone records a request, which neither suspends
+// the deadline nor is deemed granted (art. 32.3): the engine computes the
+// original deadline and attaches the extension_not_assumed notice.
+// GrantedOn turns the entry into a granted agreement: the engine then
+// checks that the agreement was notified (art. 32.1) and that the grant
+// precedes the deadline (art. 32.3), capping the amount at half of the
+// deadline (docs/plazos.md §3.0).
+type Extension struct {
+	// RequestedOn: the day the extension was requested (art. 32.3).
+	RequestedOn Date
+	// GrantedOn: the day the extension was granted; the zero value marks
+	// an entry that carries a request only.
+	GrantedOn Date
+	// AgreementNotified: art. 32.1 'el acuerdo se notificará'. A granted
+	// agreement marked as not notified is not applied; the extension error
+	// of art. 32.3 (grant on or after the deadline) is answered first.
+	AgreementNotified bool
+	// Amount of the extension in its unit.
+	Amount int
+	// Unit the extension is measured in; it must match the unit of the
+	// deadline it extends for the cap of art. 32.1 to be computable.
+	Unit Unit
+}
+
+// SkippedDay is one day excluded from the count, with its motive, its
+// source and, in art. 32 extension computations, the period it belongs to
+// (AGENTS.md §9: "días saltados con motivo y fuente").
 type SkippedDay struct {
 	Date   Date
 	Motive Motive
 	Source string
+	// Phase marks which period the day belongs to: the original
+	// deadline's walk ("original_deadline") or the extension's count
+	// ("extension"). Set only by an art. 32 extension computation.
+	Phase string
 }
+
+// Phases of an art. 32 extension computation (slice D).
+const (
+	phaseOriginalDeadline = "original_deadline"
+	phaseExtension        = "extension"
+)
+
+// extensionNotAssumedNotice is the owner's literal wording (docs/plazos.md
+// §3.1 point 4): a request for extension does not suspend the deadline and
+// is not deemed granted. It states a fact of arts. 32.1 and 32.3, not
+// advice, and its Spanish wording is quoted, not translated.
+const extensionNotAssumedNotice = "extension_not_assumed: una solicitud de ampliación no suspende el plazo ni se entiende concedida (art. 32.1 y art. 32.3)"
 
 // Result is one deadline computation. A computed result always carries the
 // rule, the start day, the skipped days with motive and source, and the
@@ -158,15 +221,51 @@ type Result struct {
 	// deadline: the relocated instant (00:00 of the first working day)
 	// precedes the end of that same day, which is where art. 30.5 pushes
 	// the underlying deadline when the last day was non-working.
-	OnTime   bool
-	Warnings []string // extra explanations the caller must surface
+	OnTime bool
+	// OriginalDeadline is the deadline the entry produced before an art. 32
+	// extension — or the deadline a refused extension would have extended.
+	// Every extension result explains itself against it: the granted days
+	// run from the day after it (docs/plazos.md §3.0 decision 1).
+	OriginalDeadline *Date
+	// ExtensionCap is the amount art. 32.1 admits as extension of this
+	// deadline: half of it, rounded down (docs/plazos.md §3.1 point 2). It
+	// is set when a granted extension is computed and when one is rejected
+	// for exceeding the cap.
+	ExtensionCap *ExtensionCap
+	// Extension echoes the granted extension entry a result either applied
+	// (computed_with_external_rule) or refused (extension_after_deadline,
+	// input_rejected), so the refusal says exactly what it declined.
+	Extension *ExtensionRecord
+	Warnings  []string // extra explanations the caller must surface
+}
+
+// ExtensionCap is the maximum extension art. 32.1 admits for a deadline:
+// half of it, rounded down (docs/plazos.md §3.1 point 2, a marked
+// interpretation: 'no exceda' fixes a ceiling).
+type ExtensionCap struct {
+	Amount int
+	Unit   Unit
+	// Note states for the reader why the cap is what it is.
+	Note string
+}
+
+// ExtensionRecord echoes a granted extension entry of art. 32 that a
+// result either applied or refused (docs/plazos.md §3.1 points 1 and 3).
+type ExtensionRecord struct {
+	RequestedOn Date
+	GrantedOn   Date
+	Amount      int
+	Unit        Unit
+	// Applied: whether the engine counted the extension (true in a
+	// computed_with_external_rule result) or refused it.
+	Applied bool
 }
 
 // Compute resolves the deadline of in: the day and month/year units of
 // art. 30, the hour unit of art. 30.1, the placement of an electronic
-// filing (art. 31.2.b) and the appeal deadlines outside arts. 30-31. It is
-// a pure function: no os, no net/http, no time.Now, no map iteration for
-// ordering.
+// filing (art. 31.2.b), the appeal deadlines outside arts. 30-31 and the
+// extensions of art. 32 (slice D). It is a pure function: no os, no
+// net/http, no time.Now, no map iteration for ordering.
 func Compute(in Input) Result {
 	// Entries governed outside the day-count articles are resolved first:
 	// art. 31.2.b places an electronic filing in time (it repositions an
@@ -190,6 +289,18 @@ func Compute(in Input) Result {
 		return refusal(articles, "amount must be at least 1")
 	}
 
+	// An art. 32 extension entry (slice D) layers on top of the computed
+	// art. 30 deadline; without one the original deadline is all there is.
+	if in.Extension != nil {
+		return computeExtension(in, articles)
+	}
+	return computeBase(in, articles)
+}
+
+// computeBase dispatches the deadline units of art. 30: business and
+// natural days, months and years, and (art. 30.1) hours. The art. 32
+// extension flow layers on top of it.
+func computeBase(in Input, articles []string) Result {
 	// Art. 30.3: the count starts on the day after the notification,
 	// publication or administrative silence, whether or not that day is
 	// itself working (cases plz03 and plz19 skip the first counted day).
@@ -201,7 +312,7 @@ func Compute(in Input) Result {
 	case UnitNaturalDay:
 		return computeNaturalDays(in, startsOn, articles)
 	case UnitMonth, UnitYear:
-		return computeMonthsYears(in, monthsArticles(in))
+		return computeMonthsYears(in, withArticles(articles, article30_4))
 	case UnitHour:
 		return computeHours(in, articles)
 	default:
@@ -239,9 +350,14 @@ func knownTrigger(t Trigger) bool {
 
 // withArticle appends one article citation to a fresh slice.
 func withArticle(articles []string, article string) []string {
-	out := make([]string, len(articles), len(articles)+1)
-	copy(out, articles)
-	return append(out, article)
+	return withArticles(articles, article)
+}
+
+// withArticles appends article citations to a fresh slice.
+func withArticles(articles []string, more ...string) []string {
+	out := make([]string, 0, len(articles)+len(more))
+	out = append(out, articles...)
+	return append(out, more...)
 }
 
 // monthsArticles builds the article list of a month or year computation:
@@ -459,10 +575,277 @@ func computeAppeal(in Input) Result {
 			Warnings: []string{"the act is presumed (administrative silence): under arts. 122.1 and 124.1 the appeal may be filed at any time from the day after the silence takes effect — no closed deadline exists, so no one is computed (articles outside arts. 30-31; docs/plazos.md §3.1 point 5)"},
 		}
 	case in.ActKind == "express":
-		return refusal(articles, "appeal against an express act (arts. 122.1 and 124.1): computed by slice D of PLZ-01 with the extension rules of docs/plazos.md §3.0")
+		if !knownTrigger(in.Trigger) {
+			return refusal(articles, "unknown trigger "+string(in.Trigger)+": appeal deadlines compute from the notification or publication of the act (arts. 122.1 and 124.1, art. 30.3)")
+		}
+		if in.Amount < 1 {
+			return refusal(articles, "amount must be at least 1")
+		}
+		if in.Extension != nil && !in.Extension.GrantedOn.isZero() {
+			return refusal(withArticles(articles, article32_1),
+				"an appeal deadline carries a granted extension entry, but docs/plazos.md §3.1 point 4 fixes the engine's output for appeal deadlines to the base deadline of arts. 122.1 and 124.1 with the extension_not_assumed notice; applying a granted extension to an appeal deadline needs the owner's decision, so the engine declines")
+		}
+		// The base period of the express act is counted with the rules of
+		// arts. 30.3 and 30.4 (docs/plazos.md §3.1 point 4), and the notice
+		// is added always: even the explicit request record of an extension
+		// neither suspends the deadline nor is deemed granted.
+		res := computeBase(in, articles)
+		if res.Status != StatusComputed {
+			return res
+		}
+		res.Status = StatusComputedWithExternalRule
+		res.Warnings = append(res.Warnings, extensionNotAssumedNotice)
+		return res
 	default:
 		return refusal(articles, "unknown act kind "+in.ActKind+": appeal deadlines need act_kind express or presumed (arts. 122.1 and 124.1)")
 	}
+}
+
+// computeExtension layers an art. 32 extension entry on an art. 30
+// deadline (slice D, docs/plazos.md §3.0). The owner's three decisions
+// drive it:
+//
+//  1. the granted days run from the day after the original deadline — a
+//     marked interpretation, art. 32 does not fix the day they start on;
+//  2. a request beyond half of the deadline (rounded down) is refused
+//     with input_rejected and the hint states the maximum — the amount is
+//     never trimmed in silence into a date the user did not ask for;
+//  3. over a deadline of months or years the cap cannot be computed from
+//     the text — pending_human_decision.
+//
+// The extension itself is an explicit entry with the date it was granted:
+// without it the original deadline is computed and nothing else happens.
+func computeExtension(in Input, articles []string) Result {
+	ext := in.Extension
+	if ext.Amount < 1 {
+		return refusal(withArticle(articles, article32_1), "an extension entry must request at least one day (art. 32.1)")
+	}
+
+	// The grant date is what makes the entry a granted extension (art. 32,
+	// docs/plazos.md §3.1 point 1). Without it the entry records a request
+	// only: art. 32.3 says the request neither suspends the deadline nor is
+	// deemed granted, so the original deadline stands and the result says
+	// so.
+	if ext.GrantedOn.isZero() {
+		res := computeBase(in, articles)
+		if res.Status == StatusComputed {
+			res.Warnings = append(res.Warnings, extensionNotAssumedNotice)
+		}
+		return res
+	}
+
+	switch in.Unit {
+	case UnitHour:
+		return refusal(withArticles(articles, article30_1, article32_1),
+			"no reference case and no transcription covers the extension of a deadline fixed in hours (art. 30.1), and the cap of art. 32.1 cannot be applied to a 24-hour span without guessing, so the engine declines to compute (docs/plazos.md §3.0)")
+	case UnitMonth, UnitYear:
+		// The art. 32.3 gate comes first: the anchored deadline needs no
+		// calendar, so an extension granted on or after the deadline is an
+		// error whatever the unit is.
+		if r, hit := extensionAfterDeadline(in, monthsArticles(in), anchoredDeadline(in.OccurredOn, in.Amount, in.Unit)); hit {
+			return r
+		}
+		return refusal(withArticles(monthsArticles(in), article32_1),
+			"the cap of an extension over a deadline of months or years cannot be computed: the text does not say how half a month or half a year is parted (docs/plazos.md §3.0, decision 3), so the engine declines and no deadline for the extension is computed")
+	case UnitBusinessDay, UnitNaturalDay:
+		if ext.Unit != in.Unit {
+			return refusal(withArticle(articles, article32_1),
+				"the extension entry is measured in "+string(ext.Unit)+" while the deadline is measured in "+string(in.Unit)+"; art. 32.1 caps the extension at half of the deadline, so the units must match for the cap to be computable")
+		}
+		base := computeBase(in, articles)
+		if base.Status != StatusComputed {
+			// calendar_missing or a refused entry: the extension rests on a
+			// deadline that does not exist, so the base refusal stands.
+			return base
+		}
+		if r, hit := extensionAfterDeadline(in, base.Articles, *base.Deadline); hit {
+			return r
+		}
+		if !ext.AgreementNotified {
+			return refusal(withArticle(articles, article32_1),
+				"the extension entry carries a granted date but marks the agreement as not notified; art. 32.1 requires the agreement to be notified ('el acuerdo se notificará'), so the engine declines to apply it")
+		}
+		capAmount := extensionCap(in.Amount)
+		if ext.Amount > capAmount {
+			return rejectedExtension(in, base.Deadline, articles, capAmount)
+		}
+		return applyExtension(in, base, capAmount)
+	default:
+		return refusal(withArticle(articles, article32_1),
+			"unit "+string(in.Unit)+" is not implemented by this engine: PLZ-01 implements business and natural days, months, years and hours")
+	}
+}
+
+// extensionCap is the ceiling art. 32.1 sets: half of the deadline,
+// rounded down (owner decisions in docs/plazos.md §3.0; the
+// interpretation is marked in §3.1 point 2: 'no exceda' fixes a ceiling,
+// so 2.5 days of a five-day deadline admit at most 2). This is the only
+// place the cap is computed.
+func extensionCap(amount int) int {
+	return amount / 2
+}
+
+// extensionAfterDeadline answers whether a granted extension came on or
+// after the deadline it would extend (art. 32.3: 'un plazo vencido no se
+// amplía'): when it did, the engine refuses to compute any extension and
+// says why (case plz32, docs/plazos.md §3.1 point 3).
+func extensionAfterDeadline(in Input, articles []string, original Date) (Result, bool) {
+	ext := in.Extension
+	if original.After(ext.GrantedOn) {
+		return Result{}, false
+	}
+	orig := original
+	arts := withArticles(articles, article32_3)
+	return Result{
+		Status:           StatusExtensionAfterDeadline,
+		Articles:         arts,
+		Rule:             strings.Join(arts, " + "),
+		OriginalDeadline: &orig,
+		Extension: &ExtensionRecord{
+			RequestedOn: ext.RequestedOn,
+			GrantedOn:   ext.GrantedOn,
+			Amount:      ext.Amount,
+			Unit:        ext.Unit,
+		},
+		Skipped: []SkippedDay{},
+		Warnings: []string{
+			"extension_after_deadline: the extension was granted on " + ext.GrantedOn.String() +
+				", on or after the original deadline (" + orig.String() + "); art. 32.3 requires the request and the decision before the deadline and rules that 'un plazo vencido no se amplía', so no extension is computed (docs/plazos.md §3.1 point 3)",
+		},
+	}, true
+}
+
+// rejectedExtension refuses a granted extension that asks for more than
+// the cap: owner decision 2 (docs/plazos.md §3.0) rejects the entry with
+// input_rejected and states the maximum in the hint, never trimming the
+// request in silence.
+func rejectedExtension(in Input, original *Date, articles []string, capAmount int) Result {
+	ext := in.Extension
+	orig := *original
+	arts := withArticles(articles, article32_1)
+	ceiling := ExtensionCap{
+		Amount: capAmount,
+		Unit:   in.Unit,
+		Note:   "the maximum extension of art. 32.1 is half of the deadline, rounded down (interpretation marked in docs/plazos.md §3.1 point 2)",
+	}
+	return Result{
+		Status:           StatusInputRejected,
+		Articles:         arts,
+		Rule:             strings.Join(arts, " + "),
+		OriginalDeadline: &orig,
+		ExtensionCap:     &ceiling,
+		Extension: &ExtensionRecord{
+			RequestedOn: ext.RequestedOn,
+			GrantedOn:   ext.GrantedOn,
+			Amount:      ext.Amount,
+			Unit:        ext.Unit,
+		},
+		Skipped: []SkippedDay{},
+		Warnings: []string{
+			"input_rejected: the extension of " + itoa(ext.Amount) + " " + string(ext.Unit) +
+				" exceeds the cap of art. 32.1 (half of the " + itoa(in.Amount) + "-" + string(in.Unit) + " deadline, rounded down): the maximum is " + itoa(capAmount) + " " + string(in.Unit),
+		},
+	}
+}
+
+// applyExtension counts the granted extension days from the day after the
+// original deadline — the marked interpretation of owner decision 1
+// (docs/plazos.md §3.0) — over an already computed base result. The
+// skipped days of the original walk carry the phase original_deadline and
+// the ones of the extension's own count the phase extension.
+func applyExtension(in Input, base Result, capAmount int) Result {
+	ext := in.Extension
+	original := *base.Deadline
+
+	res := Result{
+		StartsOn: base.StartsOn,
+		Skipped:  []SkippedDay{},
+		Warnings: base.Warnings,
+	}
+	for _, s := range base.Skipped {
+		s.Phase = phaseOriginalDeadline
+		res.Skipped = append(res.Skipped, s)
+	}
+	res.Warnings = append(res.Warnings,
+		"interpretation (marked, docs/plazos.md §3.0 decision 1): the granted extension days run from the day after the original deadline; art. 32 does not fix the day they start on")
+	res.OriginalDeadline = &original
+	res.ExtensionCap = &ExtensionCap{
+		Amount: capAmount,
+		Unit:   in.Unit,
+		Note:   "the maximum extension of art. 32.1 is half of the deadline, rounded down (interpretation marked in docs/plazos.md §3.1 point 2)",
+	}
+	res.Extension = &ExtensionRecord{
+		RequestedOn: ext.RequestedOn,
+		GrantedOn:   ext.GrantedOn,
+		Amount:      ext.Amount,
+		Unit:        ext.Unit,
+		Applied:     true,
+	}
+
+	var deadline Date
+	var extended bool
+	if ext.Unit == UnitBusinessDay {
+		// Same walk as the base business-day count (art. 30.2): every
+		// non-working day is skipped with its motive and source, now in
+		// the extension's own phase.
+		day := original.AddDays(1)
+		counted := 0
+		for counted < ext.Amount {
+			verdict, ok := in.dayOff(day)
+			if !ok {
+				res.Articles = base.Articles
+				res.Rule = strings.Join(base.Articles, " + ")
+				return withCalendarMissing(res, "the calendar cannot say whether "+day.String()+" is working")
+			}
+			if verdict.NonWorking {
+				res.Skipped = append(res.Skipped, SkippedDay{Date: day, Motive: verdict.Motive, Source: sourceOf(verdict, "calendar"), Phase: phaseExtension})
+			} else {
+				counted++
+			}
+			day = day.AddDays(1)
+		}
+		deadline = day.AddDays(-1)
+	} else {
+		// A natural-day extension counts its whole civil days from the day
+		// after the original deadline; art. 30.5 pushes a non-working last
+		// day, as the base count did.
+		var why string
+		deadline, res, extended, why = pushToWorkingDay(in, res, original.AddDays(ext.Amount))
+		if why != "" {
+			res.Articles = base.Articles
+			res.Rule = strings.Join(base.Articles, " + ")
+			return withCalendarMissing(res, why)
+		}
+		for i := range res.Skipped {
+			if res.Skipped[i].Phase == "" {
+				res.Skipped[i].Phase = phaseExtension
+			}
+		}
+	}
+
+	arts := base.Articles
+	if extended {
+		arts = withArticle(arts, article30_5)
+	}
+	arts = withArticles(arts, article32_1)
+	res.Articles = arts
+	res.Rule = strings.Join(arts, " + ")
+	res.Deadline = &deadline
+	res.Status = StatusComputedWithExternalRule
+	return res
+}
+
+// itoa is the tiny integer formatter the refusals use.
+func itoa(n int) string {
+	if n == 0 {
+		return "0"
+	}
+	digits := []byte{}
+	for n > 0 {
+		digits = append([]byte{byte('0' + n%10)}, digits...)
+		n /= 10
+	}
+	return string(digits)
 }
 
 // dayOff consults the calendar(s) for one civil day. With a body calendar

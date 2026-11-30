@@ -14,24 +14,10 @@ import (
 
 // This test runs the reference cases of testdata/plazos/ against the engine
 // (docs/plazos.md §5: the cases are the contract, and no case is ever edited
-// to make a test pass). It covers slices A, B and C of odd/tasks/PLZ-01-motor.md
-// — days, months/years, hours (art. 30.1), the electronic filing on a
-// non-working day (art. 31.2.b) and the presumed act (arts. 122.1/124.1).
-// Cases owned by slice D are skipped explicitly with the slice that will
-// implement them:
-//
-//	slices A + B + C (this test): plz01–plz17, plz18–plz28, plz31
-//	slice D: extensions under docs/plazos.md §3.0 (plz29, plz30, plz32,
-//	         plz33)
-var sliceOfCase = map[string]struct {
-	letter string
-	what   string
-}{
-	"plz29": {"D", "extension of half the deadline (art. 32.1)"},
-	"plz30": {"D", "appeal deadlines with extension notice (arts. 122.1, 124.1)"},
-	"plz32": {"D", "extension granted after the deadline (art. 32.3)"},
-	"plz33": {"D", "extension cap: half of 5 business days (art. 32.1)"},
-}
+// to make a test pass). It covers every slice of PLZ-01:
+// days, months/years, hours (art. 30.1), the electronic filing on a
+// non-working day (art. 31.2.b), the appeal deadlines (arts. 122.1/124.1)
+// and the extensions of art. 32 under docs/plazos.md §3.0.
 
 // caseDoc mirrors one JSON file of testdata/plazos/ (docs/plazos.md §5).
 type caseDoc struct {
@@ -55,6 +41,15 @@ type caseDoc struct {
 		// Art. 30.6 profiles: names of the two calendars of the case.
 		InterestedPartyCalendar string `json:"interested_party_calendar"`
 		BodyCalendar            string `json:"body_calendar"`
+		// Art. 32 extension entry (slice D): the explicit agreement, with
+		// the day it was granted. nil when the case declares none.
+		Extension *struct {
+			RequestedOn       string `json:"requested_on"`
+			GrantedOn         string `json:"granted_on"`
+			AgreementNotified bool   `json:"agreement_notified"`
+			Amount            int    `json:"amount"`
+			Unit              string `json:"unit"`
+		} `json:"extension"`
 	} `json:"input"`
 	Calendar struct {
 		Kind             string   `json:"kind"`
@@ -72,6 +67,9 @@ type caseDoc struct {
 		Skipped  []struct {
 			Date   string `json:"date"`
 			Motive string `json:"motive"`
+			// Which period the skipped day belongs to: the original
+			// deadline's walk or the extension's count (slice D).
+			Phase string `json:"phase"`
 		} `json:"skipped"`
 		Deadline struct {
 			Date string `json:"date"`
@@ -80,6 +78,20 @@ type caseDoc struct {
 		} `json:"deadline"`
 		EffectiveFilingAt string `json:"effective_filing_at"` // art. 31.2.b relocation target
 		OnTime            *bool  `json:"on_time"`
+		// Slice D (art. 32 extension flows): the deadline the entry would
+		// extend or extended, the cap the case pins, the record of a
+		// refused agreement, and the warnings the case demands by code.
+		OriginalDeadline string `json:"original_deadline"`
+		MaxExtension     *struct {
+			Amount int    `json:"amount"`
+			Unit   string `json:"unit"`
+		} `json:"max_extension"`
+		RequestedOn string `json:"requested_on"`
+		GrantedOn   string `json:"granted_on"`
+		Warnings    []struct {
+			Code      string `json:"code"`
+			MessageEs string `json:"message_es"`
+		} `json:"warnings"`
 		// Refusal-shaped cases say which legal text the explanation must
 		// carry: the ceiling wording of a rejection, and the provisions a
 		// pending decision quotes. The harness asserts they survive.
@@ -163,8 +175,12 @@ func calendarsFromDoc(doc caseDoc) (interested, body Calendar) {
 }
 
 // ruleArticles extracts the article citations of a rule string such as
-// "art. 30.6 + art. 30.3".
-var ruleArticles = regexp.MustCompile(`art\. 30\.\d`)
+// "art. 30.6 + art. 30.3"; slice D adds the art. 32 citations.
+var ruleArticles = regexp.MustCompile(`art\. (30|32)\.\d`)
+
+// appealArticles matches the citation of the appeal deadlines, which is
+// written in plural.
+var appealArticles = regexp.MustCompile(`arts\. 122\.1 y 124\.1`)
 
 func TestReferenceCases(t *testing.T) {
 	paths, err := filepath.Glob(filepath.Join("..", "..", "testdata", "plazos", "*.json"))
@@ -175,27 +191,16 @@ func TestReferenceCases(t *testing.T) {
 		t.Fatal("no reference cases found under testdata/plazos/")
 	}
 
-	executed := 0
-	skipped := 0
 	for _, p := range paths {
 		p := p
 		base := strings.TrimSuffix(filepath.Base(p), ".json")
 		name := strings.SplitN(base, "-", 2)[0] // "plz01" from "plz01-business-days-simple"
 
-		owning, skip := sliceOfCase[name]
-		if !skip {
-			t.Run(name, func(t *testing.T) { runCase(t, p) })
-			executed++
-		} else {
-			t.Run(name, func(t *testing.T) {
-				// Owned by slice D: this run computes days, months/years, hours,
-				// filings and the presumed act (odd/tasks/PLZ-01-motor.md, L2 table).
-				t.Skipf("case %s belongs to slice %s (%s), not to the implemented slices", name, owning.letter, owning.what)
-			})
-			skipped++
-		}
+		t.Run(name, func(t *testing.T) { runCase(t, p) })
 	}
-	t.Logf("reference cases: %d total, %d executed by slices A+B+C, %d skipped for slice D", len(paths), executed, skipped)
+	// Slice D is in (odd/tasks/PLZ-01-motor.md, L2 table): no case is skipped
+	// any more.
+	t.Logf("reference cases: %d in testdata/plazos/, none skipped", len(paths))
 }
 
 func runCase(t *testing.T, path string) {
@@ -209,11 +214,6 @@ func runCase(t *testing.T, path string) {
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		t.Fatalf("parse case %s: %v", path, err)
 	}
-	prefix := strings.SplitN(doc.ID, "-", 2)[0]
-	if owning, skip := sliceOfCase[prefix]; skip {
-		t.Skipf("case %s belongs to slice %s (%s), not to the implemented slices", doc.ID, owning.letter, owning.what)
-	}
-
 	// The art. 31.2.b filing cases carry their own instant (filed_at) and
 	// no trigger date; every other entry fires on a civil date.
 	var occurredOn Date
@@ -235,9 +235,15 @@ func runCase(t *testing.T, path string) {
 	case doc.Input.Trigger == string(TriggerElectronicFiling):
 		parseFilingInput(t, doc, &in)
 	case doc.Input.DeadlineKind != "":
-		// Appeal deadlines live outside arts. 30-31 (arts. 122.1/124.1).
+		// Appeal deadlines live outside arts. 30-31 (arts. 122.1/124.1):
+		// the counted express-act case (plz30) carries the base period,
+		// and slice D adds the extension entry with its
+		// extension_not_assumed notice.
 		in.DeadlineKind = doc.Input.DeadlineKind
 		in.ActKind = doc.Input.ActKind
+		in.OccurredOn = occurredOn
+		in.Amount = doc.Input.Amount
+		in.Unit = Unit(doc.Input.Unit)
 	case doc.Input.Unit == string(UnitHour):
 		parseHoursInput(t, doc, &in, occurredOn)
 	default:
@@ -245,6 +251,7 @@ func runCase(t *testing.T, path string) {
 		in.Amount = doc.Input.Amount
 		in.Unit = Unit(doc.Input.Unit)
 	}
+	in.Extension = extensionFromDoc(t, doc)
 	res := Compute(in)
 	compareResult(t, doc, res)
 
@@ -289,6 +296,37 @@ func parseHoursInput(t *testing.T, doc caseDoc, in *Input, occurredOn Date) {
 	in.Unit = UnitHour
 }
 
+// extensionFromDoc adapts the explicit art. 32 extension entry of a case
+// (slice D) to the engine input: nil when the case declares none.
+func extensionFromDoc(t *testing.T, doc caseDoc) *Extension {
+	t.Helper()
+	if doc.Input.Extension == nil {
+		return nil
+	}
+	e := doc.Input.Extension
+	ext := &Extension{
+		AgreementNotified: e.AgreementNotified,
+		Amount:            e.Amount,
+		Unit:              Unit(e.Unit),
+	}
+	if e.RequestedOn == "" {
+		t.Fatal("an extension entry needs requested_on")
+	}
+	requested, err := ParseDate(e.RequestedOn)
+	if err != nil {
+		t.Fatalf("parse extension requested_on: %v", err)
+	}
+	ext.RequestedOn = requested
+	if e.GrantedOn != "" {
+		granted, err := ParseDate(e.GrantedOn)
+		if err != nil {
+			t.Fatalf("parse extension granted_on: %v", err)
+		}
+		ext.GrantedOn = granted
+	}
+	return ext
+}
+
 // compareResult checks one engine result against its case document. The
 // three result shapes of the contract are:
 //
@@ -323,13 +361,16 @@ func compareResult(t *testing.T, doc caseDoc, res Result) {
 			if string(got.Motive) != want.Motive {
 				t.Errorf("skipped[%d] %s: want motive %q, got %q", i, want.Date, want.Motive, got.Motive)
 			}
+			if string(got.Phase) != want.Phase {
+				t.Errorf("skipped[%d] %s: want phase %q, got %q", i, want.Date, want.Phase, got.Phase)
+			}
 		}
 	}
 
 	// Refusal-shaped results must always explain themselves (AGENTS.md §9:
 	// a result that computes nothing still names the rule and the reason).
 	switch res.Status {
-	case StatusPendingHumanDecision, StatusInputRejected, StatusNoDeadline:
+	case StatusPendingHumanDecision, StatusInputRejected, StatusNoDeadline, StatusExtensionAfterDeadline:
 		if len(res.Warnings) == 0 {
 			t.Error("a refusal/no-deadline result must carry an explanatory warning")
 		}
@@ -347,7 +388,8 @@ func compareResult(t *testing.T, doc caseDoc, res Result) {
 	// The case declares which articles it pins down; the engine must have
 	// applied each of them. (The exact string of a case is its narrative
 	// focus, not always the full applied set — the engine's Articles is the
-	// complete list and the case's rule must be a subset.)
+	// complete list and the case's rule must be a subset.) The appeal
+	// citation is spelled "arts. 122.1 y 124.1" and gets its own pattern.
 	applied := make(map[string]bool, len(res.Articles))
 	for _, art := range res.Articles {
 		applied[art] = true
@@ -355,6 +397,56 @@ func compareResult(t *testing.T, doc caseDoc, res Result) {
 	for _, art := range ruleArticles.FindAllString(doc.Expected.Rule, -1) {
 		if !applied[art] {
 			t.Errorf("expected rule cites %s but the engine did not apply it (applied: %v)", art, res.Articles)
+		}
+	}
+	if appealArticles.MatchString(doc.Expected.Rule) && !applied[articleAppeal] {
+		t.Errorf("expected rule cites the appeal articles but the engine did not apply them (applied: %v)", res.Articles)
+	}
+
+	// Slice D (art. 32): when the case declares them, extension flows must
+	// carry the deadline the entry would extend or extended, the cap the
+	// engine applied, the record of a refused agreement, and the warnings
+	// the case demands by code. When a case does not declare one of these
+	// it pins nothing about it — the case's rule states the focus, not the
+	// full applied set.
+	if doc.Expected.OriginalDeadline != "" {
+		if res.OriginalDeadline == nil {
+			t.Errorf("want original_deadline %s, got none", doc.Expected.OriginalDeadline)
+		} else if got := res.OriginalDeadline.String(); got != doc.Expected.OriginalDeadline {
+			t.Errorf("want original_deadline %s, got %s", doc.Expected.OriginalDeadline, got)
+		}
+	}
+	if doc.Expected.MaxExtension != nil {
+		if res.ExtensionCap == nil {
+			t.Errorf("want max_extension %d %s, got none", doc.Expected.MaxExtension.Amount, doc.Expected.MaxExtension.Unit)
+		} else {
+			if res.ExtensionCap.Amount != doc.Expected.MaxExtension.Amount {
+				t.Errorf("want max_extension amount %d, got %d", doc.Expected.MaxExtension.Amount, res.ExtensionCap.Amount)
+			}
+			if string(res.ExtensionCap.Unit) != doc.Expected.MaxExtension.Unit {
+				t.Errorf("want max_extension unit %q, got %q", doc.Expected.MaxExtension.Unit, res.ExtensionCap.Unit)
+			}
+		}
+	}
+	if doc.Expected.RequestedOn != "" || doc.Expected.GrantedOn != "" {
+		if res.Extension == nil {
+			t.Error("the case pins the extension record, but the result carries none")
+		} else {
+			if doc.Expected.RequestedOn != "" {
+				if got := res.Extension.RequestedOn.String(); got != doc.Expected.RequestedOn {
+					t.Errorf("want extension requested_on %s, got %s", doc.Expected.RequestedOn, got)
+				}
+			}
+			if doc.Expected.GrantedOn != "" {
+				if got := res.Extension.GrantedOn.String(); got != doc.Expected.GrantedOn {
+					t.Errorf("want extension granted_on %s, got %s", doc.Expected.GrantedOn, got)
+				}
+			}
+		}
+	}
+	for _, w := range doc.Expected.Warnings {
+		if !warningsContain(res.Warnings, w.Code) || !warningsContain(res.Warnings, w.MessageEs) {
+			t.Errorf("want a warning carrying %q and %q, got %v", w.Code, w.MessageEs, res.Warnings)
 		}
 	}
 }
@@ -402,8 +494,10 @@ func compareStartsOn(t *testing.T, doc caseDoc, res Result) {
 // effective_filing_at instead.
 func compareDeadline(t *testing.T, doc caseDoc, res Result) {
 	t.Helper()
+	computed := doc.Expected.Status == string(StatusComputed) ||
+		doc.Expected.Status == string(StatusComputedWithExternalRule)
 	switch {
-	case doc.Expected.Status == "computed" && doc.Expected.Type == "filing_replacement":
+	case computed && doc.Expected.Type == "filing_replacement":
 		if res.Deadline != nil {
 			t.Errorf("filing case must not report a deadline, got %s", res.Deadline.String())
 		}
@@ -411,7 +505,7 @@ func compareDeadline(t *testing.T, doc caseDoc, res Result) {
 			t.Errorf("filing case must not report a datetime deadline, got %s", res.DeadlineAt.String())
 		}
 		compareEffectiveFilingAt(t, doc, res)
-	case doc.Expected.Status == "computed" && doc.Expected.Deadline.Time != "":
+	case computed && doc.Expected.Deadline.Time != "":
 		// Hour deadline: the closing instant is datetime-shaped.
 		if res.Deadline != nil {
 			t.Errorf("hour case must not report a Date deadline, got %s", res.Deadline.String())
@@ -426,7 +520,7 @@ func compareDeadline(t *testing.T, doc caseDoc, res Result) {
 		if got := res.DeadlineAt.Time.String(); got != doc.Expected.Deadline.Time {
 			t.Errorf("want deadline time %s, got %s", doc.Expected.Deadline.Time, got)
 		}
-	case doc.Expected.Status == "computed":
+	case computed:
 		// Day/month deadline as in slices A and B, plus the hygiene rule:
 		// a date result carries no datetime fields.
 		if res.DeadlineAt != nil {
@@ -500,6 +594,24 @@ func resultsEqual(a, b Result) bool {
 		return false
 	}
 	if !slices.Equal(a.Articles, b.Articles) || !slices.Equal(a.Warnings, b.Warnings) {
+		return false
+	}
+	if (a.OriginalDeadline == nil) != (b.OriginalDeadline == nil) {
+		return false
+	}
+	if a.OriginalDeadline != nil && *a.OriginalDeadline != *b.OriginalDeadline {
+		return false
+	}
+	if (a.ExtensionCap == nil) != (b.ExtensionCap == nil) {
+		return false
+	}
+	if a.ExtensionCap != nil && *a.ExtensionCap != *b.ExtensionCap {
+		return false
+	}
+	if (a.Extension == nil) != (b.Extension == nil) {
+		return false
+	}
+	if a.Extension != nil && *a.Extension != *b.Extension {
 		return false
 	}
 	return slices.Equal(a.Skipped, b.Skipped)
