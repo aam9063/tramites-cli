@@ -184,3 +184,19 @@ Y un cabo suelto que el documento deja apuntado: si el vencimiento original cae 
 prorroga, los días de ampliación corren desde el día siguiente al vencimiento **ya prorrogado**. Se
 implementa así, marcado como interpretación, con ficha **plz37**, y queda pendiente de su confirmación.
 
+### L8 — Las filas 2 y 4 de §3.2 (2026-11-30)
+
+Con la entrega D el motor está completo para los 33 casos. Lo que queda no es un caso pendiente sino una
+**decisión nueva del propietario**: su tabla de §3.2 distingue cuatro formas de presentación electrónica y
+recomienda calcular dos que hoy se rechazan.
+
+- **Fila 2** (interesado, plazo de horas, presentación en día hábil): calcular comparando el instante de
+  presentación con el vencimiento. Fichas **plz34** (dentro de plazo) y **plz35** (un minuto después).
+- **Fila 4** (plazo de la Administración): contar desde la fecha y hora efectiva de presentación, con las
+  horas solo dentro de días hábiles — lectura marcada como interpretación. Ficha **plz36**.
+- **plz37**: el ancla del vencimiento real para las ampliaciones, ya implementada en la entrega D con test,
+  pero sin fichero de caso. Se crea aquí para que quede en el contrato y no solo en un test unitario.
+
+La fila 3 (interesado, horas, día inhábil) **sigue negándose**: ninguna fuente legal la resuelve y el
+propietario lo dejó escrito así.
+
