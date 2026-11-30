@@ -1,0 +1,42 @@
+{
+  "id": "plz20-natural-days-deadline-on-sunday",
+  "title_es": "12 dias naturales con vencimiento en domingo: prorroga al lunes siguiente.",
+  "rule_ref": "art. 30.2 y 30.5",
+  "covers": ["calendar_days", "deadline_on_nonworking_day"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-03-04",
+    "amount": 12,
+    "unit": "natural_day"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.2 + art. 30.5",
+    "starts_on": "2031-03-05",
+    "skipped": [
+      {"date": "2031-03-16", "motive": "weekend"}
+    ],
+    "deadline": {"date": "2031-03-17", "type": "date"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificacion el martes 2031-03-04; el computo arranca el miércoles 2031-03-05: dia 1 natural.",
+    "Cuentan los naturals, incluidos sabado y domingo: 05 (1), 06 (2), 07 (3), 08 (4), 09 (5), 10 (6), 11 (7), 12 (8), 13 (9), 14 (10), 15 (11), 16 (12).",
+    "El duodécimo dia es el domingo 2031-03-16: inhabil (art. 30.2).",
+    "Art. 30.5: el último dia se prorroga al primer dia habil siguiente: lunes 2031-03-17, vencimiento."
+  ],
+  "notes": [
+    "En los naturales los sábados y domingos intermedios se cuentan, pero el dia del vencimiento sí se prorroga si cae en día inhabil (art. 30.5 no distingue unidades)."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

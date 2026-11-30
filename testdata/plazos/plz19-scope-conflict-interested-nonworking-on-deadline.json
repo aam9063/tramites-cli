@@ -1,0 +1,54 @@
+{
+  "id": "plz19-scope-conflict-interested-nonworking-on-deadline",
+  "title_es": "Discrepancia de ámbito el propio dia de vencimiento: habil en la sede e inhabil para el interesado, y el dia se salta (30.6).",
+  "rule_ref": "art. 30.6 y 30.5",
+  "covers": ["business_days", "scope_conflict", "deadline_on_nonworking_day"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-06-04",
+    "amount": 1,
+    "unit": "business_day",
+    "interested_party_calendar": "weekends_plus_2031-06-05",
+    "body_calendar": "weekends_only_no_extra"
+  },
+  "calendar": {
+    "kind": "fixture",
+    "fixture_is_synthethic": true,
+    "excluded_weekdays": ["saturday", "sunday"],
+    "scopes": {
+      "interested_party": {
+        "excluded_dates": ["2031-06-05"],
+        "note": "Residencia del interesado: un dia inhabil sintetico, jueves 2031-06-05."
+      },
+      "body": {
+        "excluded_dates": [],
+        "note": "Sede del organo: sin dias inhabiles adicionales."
+      }
+    },
+    "note": "CALENDARIO (dos perfiles) declarado en el caso y sintetico; no es un calendario real espanol y no declara ningun festivo real."
+  },
+  "expected": {
+    "rule": "art. 30.6 + art. 30.3",
+    "starts_on": "2031-06-05",
+    "skipped": [
+      {"date": "2031-06-05", "motive": "scope_conflict"}
+    ],
+    "deadline": {"date": "2031-06-06", "type": "date"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificacion el miércoles 2031-06-04; el computo arranca el jueves 2031-06-05.",
+    "El jueves 2031-06-05 es habil en la sede del organo e inhabil donde reside el interesado: art. 30.6 lo considera inhabil en todo caso.",
+    "El primer dia contado es por tanto el viernes 2031-06-06: dia 1 y vencimiento.",
+    "El vencimiento es habil para ambos ambitos: sin prorroga (art. 30.5 no aplica)."
+  ],
+  "notes": [
+    "Es la lectura inversa de PLZ-18: aqui la discrepancia aparece en el propio primer dia, y queda reflejada en skipped[] para el día 2031-06-05."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

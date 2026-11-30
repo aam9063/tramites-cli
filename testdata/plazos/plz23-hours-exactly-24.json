@@ -1,0 +1,40 @@
+{
+  "id": "plz23-hours-exactly-24",
+  "title_es": "24 horas exactas desde las 09:00 del miercoles: cabe en horas y vence a las 09:00 del jueves.",
+  "rule_ref": "art. 30.1",
+  "covers": ["hours", "boundary_24h"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-03-05",
+    "trigger_time": "09:00",
+    "amount": 24,
+    "unit": "hour"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.1",
+    "starts_on": "2031-03-05T09:00:00",
+    "skipped": [],
+    "deadline": {"date": "2031-03-06", "time": "09:00", "type": "datetime"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificacion el miercoles 2031-03-05 a las 09:00.",
+    "24 horas habiles desde ese instante: el jueves 2031-03-06 a las 09:00 (dia habil, por eso las 24 horas pueden transcurrir sin salto).",
+    "El art. 30.1 prohibe los plazos con duración «superior a veinticuatro horas»; 24 exactas no lo superan y se expresan en horas."
+  ],
+  "notes": [
+    "Límite: 24 horas es la maxima duración contable en horas; ver PLZ-24 con 25."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

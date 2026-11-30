@@ -1,0 +1,41 @@
+{
+  "id": "plz07-month-nonexistent-day-31-january",
+  "title_es": "Notificacion el 31 de enero + 1 mes: el 31 de febrero no existe, vence el 28 de febrero.",
+  "rule_ref": "art. 30.4",
+  "covers": ["months", "months_nonexistent_day"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-01-31",
+    "amount": 1,
+    "unit": "month"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.4",
+    "starts_on": "2031-02-01",
+    "skipped": [],
+    "deadline": {"date": "2031-02-28", "type": "date"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificacion el viernes 2031-01-31.",
+    "El computo arranca el sabado 2031-02-01 (art. 30.4), aunque para los meses el vencimiento no depende del dia de arranque sino de la fecha de notificacion.",
+    "Art. 30.4: el plazo concluye «el mismo dia en que se produjo la notificacion... en el mes de vencimiento»: el dia 31 de febrero de 2031 no existe.",
+    "La misma regla manda entonces vencer «el ultimo dia del mes»: viernes 2031-02-28.",
+    "El vencimiento (viernes 2031-02-28) es dia habil: no se prorroga."
+  ],
+  "notes": [
+    "El año 2031 no es bisiesto; en un anno bisiesto el 31 de febrero tampoco existiria y el resultado seria el mismo (29 de febrero como ultimo dia). La ficha del anno bisiesto es PLZ-13."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

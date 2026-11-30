@@ -1,0 +1,41 @@
+{
+  "id": "plz21-hours-same-day",
+  "title_es": "5 horas desde la 10:42 de un miercoles habil: vence a las 15:42 del mismo dia.",
+  "rule_ref": "art. 30.1",
+  "covers": ["hours"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-03-05",
+    "trigger_time": "10:42",
+    "amount": 5,
+    "unit": "hour"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.1",
+    "starts_on": "2031-03-05T10:42:00",
+    "skipped": [],
+    "deadline": {"date": "2031-03-05", "time": "15:42", "type": "datetime"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificacion el miércoles 2031-03-05 a las 10:42.",
+    "Art. 30.1: el plazo en horas se cuenta «de hora en hora y de minuto en minuto desde la hora y minuto» de la notificación — no desde el dia siguiente.",
+    "Todas las horas del dia habil son habiles (art. 30.1): 10:42 + 5 horas = 15:42 del mismo dia.",
+    "El vencimiento cae dentro del propio dia habil: sin prorroga."
+  ],
+  "notes": [
+    "Plazo de 5 horas: inferior a 24, cabe en horas sin expresar en dias."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

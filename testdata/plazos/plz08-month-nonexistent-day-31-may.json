@@ -1,0 +1,41 @@
+{
+  "id": "plz08-month-nonexistent-day-31-may",
+  "title_es": "Notificacion el sabado 31 de mayo + 1 mes: el 31 de junio no existe, vence el 30 de junio.",
+  "rule_ref": "art. 30.4",
+  "covers": ["months", "months_nonexistent_day"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-05-31",
+    "amount": 1,
+    "unit": "month"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.4",
+    "starts_on": "2031-06-01",
+    "skipped": [],
+    "deadline": {"date": "2031-06-30", "type": "date"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificacion el sabado 2031-05-31.",
+    "El computo arranca el domingo 2031-06-01 (art. 30.4).",
+    "El plazo concluye «el mismo dia en que se produjo la notificacion» en el mes de vencimiento: 31 de junio de 2031 no existe.",
+    "Vence «el ultimo dia del mes»: lunes 2031-06-30.",
+    "El vencimiento es dia habil: no se prorroga."
+  ],
+  "notes": [
+    "La notificacion es sabado (art. 30.3 no pide que el dia de arranque sea habil); para meses el resultado no depende de ello."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

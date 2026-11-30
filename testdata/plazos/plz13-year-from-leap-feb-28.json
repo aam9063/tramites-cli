@@ -1,0 +1,40 @@
+{
+  "id": "plz13-year-from-leap-feb-28",
+  "title_es": "Notificacion el 28 de febrero de un anno bisiesto (2028) + 1 anno: el 28 de febrero de 2029 existe y es el vencimiento.",
+  "rule_ref": "art. 30.4",
+  "covers": ["years", "leap_years"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2028-02-28",
+    "amount": 1,
+    "unit": "year"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.4",
+    "starts_on": "2028-02-29",
+    "skipped": [],
+    "deadline": {"date": "2029-02-28", "type": "date"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificacion el lunes 2028-02-28 de un anno bisiesto; el computo arranca el martes 2028-02-29 (el dia bisiesto existe en 2028).",
+    "Art. 30.4: el plazo concluye el dia 28 (el de la notificacion) en el anno de vencimiento: 28 de febrero de 2029.",
+    "El 28 de febrero de 2029 es miercoles y dia habil: sin prorroga.",
+    "Observación: un anclaje alternativo en el dia de arranque (29 feb) habria topado con que el 29 de febrero de 2029 no existe y habria caido tambien en el 2029-02-28; ambas lecturas coinciden aqui."
+  ],
+  "notes": [
+    "Comparar con PLZ-14: el vencimiento anclado con un dia que no existe o no habilitado cambia el resultado, y alli las dos lecturas tambien coinciden; si en otra combinacion no coincidieran, la ficha pedira decision humana."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}
