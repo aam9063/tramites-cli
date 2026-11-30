@@ -22,7 +22,9 @@
     "starts_on": "2031-03-04",
     "skipped": [
       {"date": "2031-03-08", "motive": "weekend"},
-      {"date": "2031-03-09", "motive": "weekend"}
+      {"date": "2031-03-09", "motive": "weekend"},
+      {"date": "2031-03-15", "motive": "weekend"},
+      {"date": "2031-03-16", "motive": "weekend"}
     ],
     "deadline": {"date": "2031-03-17", "type": "date"},
     "status": "computed"
