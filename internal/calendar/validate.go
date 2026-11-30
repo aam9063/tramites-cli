@@ -74,9 +74,17 @@ func Validate(c Calendar) error {
 			return with(fmt.Sprintf("day %d: date %s is duplicated", i+1, d.Date))
 		}
 		seen[d.Date] = true
-		if wd := d.Date.Weekday(); wd == time.Saturday || wd == time.Sunday {
-			return with(fmt.Sprintf("day %d: %s falls on a %s the weekly rule already covers: declaring it again invents nothing new and hides a transcription error", i+1, d.Date, wd))
-		}
+		// A holiday declared on a Saturday or a Sunday is NOT an error: the
+		// official resolution lists it because it is a holiday, and the fact
+		// that the weekly rule also covers that day changes nothing for the
+		// citizen. Rejecting it was the first version of this rule, and the
+		// regional calendars proved it wrong — 28 February 2026 is Día de
+		// Andalucía and falls on a Saturday.
+		//
+		// What still matters is that the day is real and declared: it has a
+		// motive and its own URL (checked below), and it is inside its year.
+		// The redundancy is harmless; inventing a holiday is not, and that is
+		// what the motive and the URL prevent.
 	}
 	return nil
 }
