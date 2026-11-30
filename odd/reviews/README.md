@@ -1,81 +1,75 @@
-# Review reports (`odd/reviews/`)
+# Informes de review (`odd/reviews/`)
 
-A review report is the record of the independent review pass that closes a
-task (docs/ARRANQUE.md §10.3). It exists so that the findings — and the
-verdict — survive the conversation in which the review happened, and so that
-CI can mechanically check that a task-bearing PR carries its report.
+Un informe de review es el registro de la pasada de revisión independiente que cierra una tarea
+(`docs/ARRANQUE.md` §10.3). Existe para que los hallazgos —y el veredicto— sobrevivan a la
+conversación en la que se hicieron, y para que el CI pueda comprobar de forma mecánica que un PR con
+ID de tarea trae su informe.
 
-## The gate
+## La puerta
 
-CI runs `scripts/require_review.sh` on every pull request
-(`.github/workflows/ci.yml`, job `review-report`):
+El CI ejecuta `scripts/require_review.sh` en cada pull request (`.github/workflows/ci.yml`, job
+`review-report`):
 
-- If the PR title names **no** task ID (`<PREFIX>-<number>`, prefixes `H`,
-  `SPIKE`, `OPS`, `CORE`, `ARCH`, `SRC`, `CAL`, `PLZ`, `SRCH`, `CMD`, `MCP`,
-  `TUI`, `WATCH`, `STORE`, `AGENT`, `EVAL`, `PORT`, `QA`, `REL`, `REF`,
-  `CHORE` — e.g. `H-01`, `SPIKE-01`, `OPS-02`, `PLZ-02`), the gate passes:
-  not every PR maps to a backlog task.
-- If it names a task ID, `odd/reviews/<ID>.md` must exist, must contain the
-  exact headings `## Hallazgos` and `## Veredicto`, and must carry at least
-  200 bytes of content beyond those headings. An empty report satisfying the
-  gate is worse than no gate.
+- Si el título del PR **no** nombra ningún ID de tarea (`<PREFIJO>-<número>`, prefijos `H`, `SPIKE`,
+  `OPS`, `CORE`, `ARCH`, `SRC`, `CAL`, `PLZ`, `SRCH`, `CMD`, `MCP`, `TUI`, `WATCH`, `STORE`, `AGENT`,
+  `EVAL`, `PORT`, `QA`, `REL`, `REF`, `CHORE` — por ejemplo `H-01`, `SPIKE-01`, `OPS-02`, `PLZ-02`),
+  la puerta deja pasar: no todo PR corresponde a una tarea del backlog.
+- Si nombra un ID de tarea, `odd/reviews/<ID>.md` tiene que existir, contener exactamente los
+  encabezados `## Hallazgos` y `## Veredicto`, y llevar al menos 200 bytes de contenido además de
+  esos encabezados. Un informe vacío que satisface la puerta es peor que no tener puerta.
 
-The gate is mechanical on purpose: it checks structure, never quality.
+La puerta es mecánica a propósito: comprueba estructura, nunca calidad.
 
-## Required review order (docs/ARRANQUE.md §10.3, in this order)
+## Orden de revisión exigido (`docs/ARRANQUE.md` §10.3, en este orden)
 
-1. **Correctness.** Does the change do what the task says, correctly?
-2. **P-07 (plazos explicables), P-08 (nunca inventar un calendario),
-   P-04 (fidelidad a la fuente), P-05 (procedencia), P-09 (sin
-   asesoramiento)** — in that order.
-3. **Contrato JSON, códigos de salida y paridad MCP** (docs/ARRANQUE.md
-   §6.3): nothing is invented, absent data is `null`, `sources[]` and
-   `meta.data_as_of` present.
+1. **Corrección.** ¿Hace lo que dice la tarea, y bien?
+2. **P-07 (plazos explicables), P-08 (nunca inventar un calendario), P-04 (fidelidad a la fuente),
+   P-05 (procedencia), P-09 (sin asesoramiento)** — en ese orden.
+3. **Contrato JSON, códigos de salida y paridad MCP** (`docs/ARRANQUE.md` §6.3): nada inventado, lo
+   ausente es `null`, `sources[]` y `meta.data_as_of` presentes.
 4. **Salida legible y TUI** (ancho 40–140, calendario dibujado, ASCII).
 5. **Fechas y zona horaria** (Madrid; `time.Now` nunca en paquetes puros).
 6. **Simplicidad y duplicación.**
 7. **Tests:** ¿caso de referencia en `testdata/plazos/`? ¿fixture real?
-8. **Evidencia de verificación en el binario.** Without it, no approve.
+8. **Evidencia de verificación en el binario.** Sin ella, no hay aprobado.
 
-## Findings: severity scale
+## Hallazgos: escala de severidad
 
-| Severity | Meaning |
+| Severidad | Significado |
 |---|---|
-| blocker  | Must be fixed before merge; the change is wrong, unsafe, or violates a hard rule (§5.1, P-04/05/07/08/09, no-network). |
-| major    | Real defect or contract deviation that will bite later; fix now or open a tracked task. |
-| minor    | Small defect, naming, or clarity issue; fix in the correction round. |
-| nit      | Taste or polish; note it, do not block on it. |
+| blocker | Hay que arreglarlo antes del merge; el cambio es incorrecto, inseguro o viola una restricción dura (§5.1, P-04/05/07/08/09, nada de red). |
+| major   | Defecto real o desviación de contrato que dolerá más adelante; se arregla ya o se abre una tarea con seguimiento. |
+| minor   | Defecto pequeño, de nombre o de claridad; se arregla en la ronda de corrección. |
+| nit     | Gusto o pulido; se anota y no bloquea. |
 
-## Rules
+## Reglas
 
-- The report lives at `odd/reviews/<ID>.md`, one per task, named by the task
-  ID (`OPS-02` → `odd/reviews/OPS-02.md`). Never invent a report for a task
-  that was not actually reviewed.
-- There is **one** correction round. After it, the verdict is final: either
-  the findings are addressed or they are explicitly deferred.
-- Large refactors proposed during review do not expand the task's scope:
-  they go to `odd/backlog.md` as `REF-<n>`.
-- Start from `odd/reviews/_template.md`; keep the required headings exactly
-  as they are, or the gate will fail.
+- El informe vive en `odd/reviews/<ID>.md`, uno por tarea, con el nombre del ID de tarea (`OPS-02` →
+  `odd/reviews/OPS-02.md`). Nunca se inventa un informe de una tarea que no se revisó.
+- Hay **una** ronda de corrección. Después, el veredicto es definitivo: o los hallazgos están
+  atendidos o están diferidos de forma explícita.
+- Un refactor grande propuesto en la review no amplía el alcance de la tarea: va a `odd/backlog.md`
+  como `REF-<n>`.
+- Se empieza por `odd/reviews/_template.md` y se dejan los encabezados exigidos tal cual, o la puerta
+  falla.
 
-## Known limitations of the gate
+## Límites conocidos de la puerta
 
-The gate is mechanical, and these are the holes it knowingly leaves. They are
-documented so nobody mistakes passing it for being reviewed.
+La puerta es mecánica, y estos son los agujeros que deja a sabiendas. Están escritos para que nadie
+confunda pasarla con haber sido revisado.
 
-- **A heading inside a fenced code block satisfies the gate.** A report whose
-  `## Hallazgos` and `## Veredicto` live inside a ``` block passes, as long as
-  it also carries 200 bytes of text. Ripgrep-free, dependency-free parsing of
-  Markdown is not worth the complexity here: the reviewer signs the report and
-  a human reads it.
-- **Symlinks are followed.** `odd/reviews/<ID>.md` pointing at another task's
-  report passes. The link is visible in the diff, so the cost of the hole is
-  low and the alternative (rejecting symlinks) would break legitimate ones.
-- **A title quoting an ID it does not belong to gates the wrong task.** The
-  gate reads the title; it cannot know which task the change actually is.
-- **The 200-byte minimum counts newlines**, so one 199-character line passes.
-  The boundary is `< 200` fails, `== 200` passes.
-- **Zero-padded IDs gate literally**: a title saying `OPS-2` demands
-  `odd/reviews/OPS-2.md`, not `OPS-02.md`. It fails in the safe direction.
-- **Nothing here judges quality.** A complete, honest, well-argued report and a
-  complete, dishonest one look identical to the script.
+- **Un encabezado dentro de un bloque de código la satisface.** Un informe cuyos `## Hallazgos` y
+  `## Veredicto` vivan dentro de un bloque ``` pasa, siempre que además lleve 200 bytes de texto.
+  Analizar Markdown sin dependencias no merece la complejidad: el revisor firma el informe y una
+  persona lo lee.
+- **Se siguen los enlaces simbólicos.** `odd/reviews/<ID>.md` apuntando al informe de otra tarea pasa.
+  El enlace se ve en el diff, así que el coste del agujero es bajo y la alternativa (rechazarlos)
+  rompería los legítimos.
+- **Un título que cita un ID que no le corresponde abre la puerta de la tarea equivocada.** La puerta
+  lee el título; no puede saber a qué tarea corresponde el cambio.
+- **El mínimo de 200 bytes cuenta los saltos de línea**, así que una línea de 199 caracteres pasa. El
+  límite es `< 200` falla, `== 200` pasa.
+- **Los IDs con ceros cuentan literalmente**: un título que diga `OPS-2` exige
+  `odd/reviews/OPS-2.md`, no `OPS-02.md`. Falla del lado seguro.
+- **Nada de esto juzga la calidad.** Un informe completo, honesto y bien argumentado y otro completo y
+  mentiroso son idénticos para el script.

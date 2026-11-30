@@ -36,7 +36,8 @@ done
 # Always run from the repository root, whatever the caller's cwd is.
 cd "$(dirname "$0")/.."
 
-# CGO stays off on every target (docs/ARRANQUE.md §S7 / AGENTS.md §5.1).
+# CGO stays off on every target (AGENTS.md §5.1; the rule it enforces is
+# "CGO_ENABLED=0 compiles on Linux, macOS and Windows").
 export CGO_ENABLED=0
 
 step() { echo "==> $*"; }

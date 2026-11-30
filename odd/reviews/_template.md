@@ -1,30 +1,30 @@
-# Review report: <TASK-ID>
+# Informe de review: <ID-DE-TAREA>
 
-- **Reviewer:** <name / model of the read-only reviewer subagent>
-- **Date:** <YYYY-MM-DD>
-- **Scope reviewed:** <diff range, e.g. `dev..<sha>`>
+- **Revisor**: <nombre o modelo del subagente revisor, de contexto limpio y solo lectura>
+- **Fecha**: <AAAA-MM-DD>
+- **Alcance revisado**: <rango del diff, por ejemplo `dev..<sha>`>
 
-<!-- Reviewed in a clean-context, read-only pass (docs/ARRANQUE.md §10.3).
-     Findings follow the order: correctness; P-07 (plazos explicables),
+<!-- Revisado en una pasada de contexto limpio y solo lectura (docs/ARRANQUE.md §10.3).
+     Los hallazgos siguen este orden: corrección; P-07 (plazos explicables),
      P-08 (nunca inventar un calendario), P-04 (fidelidad a la fuente),
      P-05 (procedencia), P-09 (sin asesoramiento); contrato JSON, códigos de
      salida y paridad MCP; salida legible y TUI (ancho, calendario dibujado,
      ASCII); fechas y zona horaria; simplicidad y duplicación; tests; y
-     evidencia de verificación en el binario. Keep the two headings below
-     exactly as written: the CI gate (scripts/require_review.sh) matches them. -->
+     evidencia de verificación en el binario. Los dos encabezados de abajo se
+     dejan exactamente como están: la puerta del CI (scripts/require_review.sh)
+     los busca literalmente. -->
 
 ## Hallazgos
 
-| Severity | File:line | Finding | Proposal |
+| Severidad | Fichero:línea | Hallazgo | Propuesta |
 |---|---|---|---|
-| <blocker\|major\|minor\|nit> | <path>:<line> | <what is wrong> | <concrete proposal, or `REF-<n>` if it goes to the backlog> |
+| <blocker\|major\|minor\|nit> | <ruta>:<línea> | <qué está mal> | <propuesta concreta, o `REF-<n>` si va al backlog> |
 
 ## Veredicto
 
-<approve / approve after one correction round / reject — and in one or two
-sentences, why.>
+<aprobado / aprobado tras una ronda de corrección / rechazado — y en una o dos frases, por qué.>
 
-### Not verified
+### No verificado
 
-<What this review did not check: e.g. live source behavior, Windows runner,
-benchmark on other hardware, anything outside the frozen diff range.>
+<Qué no comprobó esta review: por ejemplo el comportamiento real de las fuentes, el runner de
+Windows, rendimiento en otra máquina, o cualquier cosa fuera del rango congelado del diff.>

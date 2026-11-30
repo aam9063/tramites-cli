@@ -20,7 +20,7 @@ cd "$(dirname "$0")/.."
 calendars_dir="data/calendarios"
 
 if [ ! -d "$calendars_dir" ] || [ -z "$(find "$calendars_dir" -type f -name '*.yaml' 2>/dev/null)" ]; then
-  echo "PENDIENTE: validación de calendarios — data/calendarios/ has no YAML files yet; nothing to validate."
+  echo "PENDIENTE: calendar validation — data/calendarios/ has no YAML files yet; nothing to validate."
   echo "PENDIENTE: the official non-business days arrive with SPIKE-03; the full validator with CAL-*."
   exit 0
 fi
