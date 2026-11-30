@@ -9,6 +9,8 @@ package main
 import (
 	"errors"
 	"os"
+	"strconv"
+	"strings"
 
 	"github.com/aam9063/tramites-cli/internal/errs"
 	"github.com/aam9063/tramites-cli/internal/output"
@@ -50,10 +52,16 @@ func classify(err error) errs.Error {
 // block, exactly as pflag treats it.
 func jsonRequested(args []string) bool {
 	for _, arg := range args {
-		switch arg {
-		case "--json", "--json=true":
+		switch {
+		case arg == "--json":
 			return true
-		case "--":
+		case strings.HasPrefix(arg, "--json="):
+			// pflag accepts the bool spellings (--json=1, --json=T, --json=true).
+			// Anything it would reject is not a JSON request.
+			if v, err := strconv.ParseBool(strings.TrimPrefix(arg, "--json=")); err == nil {
+				return v
+			}
+		case arg == "--":
 			return false
 		}
 	}
