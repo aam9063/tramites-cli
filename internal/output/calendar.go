@@ -76,7 +76,13 @@ type Calendar struct {
 // actually marked under the grid — as the §5.2 deadline example shows.
 func RenderCalendar(c Calendar, m Mode) string {
 	p := stylesFor(m)
+	// A run that opens and closes inside one month draws that month
+	// once: the run covers exactly one month, and showing it twice
+	// twice would just say the reader is looking at a wall.
 	blocks := []MonthMark{c.From, c.To}
+	if c.From.Year == c.To.Year && c.From.Month == c.To.Month {
+		blocks = blocks[:1]
+	}
 	drawn := make([][]string, len(blocks))
 	blockW := 0
 	for i, mm := range blocks {

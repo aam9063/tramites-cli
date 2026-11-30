@@ -1,9 +1,9 @@
 // Command tramites is the entry point of the tramites-cli binary.
 //
-// OPS-01 gave the skeleton its help-only root; CORE-01 wires the output
-// contract: the --json flag and an error path that resolves through the
-// §6.3 envelope and exit codes. Business commands still arrive command by
-// command; do not add one here.
+// The root command and every business command live in internal/cli (the
+// cobra layer of docs/ARRANQUE.md §8.2); this file owns only the run loop,
+// the --json mode scan and the error path that resolves through the §6.3
+// envelope and exit codes (CORE-01).
 package main
 
 import (
@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/aam9063/tramites-cli/internal/cli"
 	"github.com/aam9063/tramites-cli/internal/errs"
 	"github.com/aam9063/tramites-cli/internal/output"
-	"github.com/spf13/cobra"
 )
 
 // usageHint is the hint for cobra-reported failures (unknown flags) that
@@ -29,7 +29,7 @@ func main() {
 // only os.Exit point of the program. Kept standalone so the exit-code
 // probe in the tests can replay it in a subprocess.
 func run(args []string) {
-	root := newRootCommand()
+	root := cli.NewRootCommand()
 	root.SetArgs(args)
 	if err := root.Execute(); err != nil {
 		output.Exit(classify(err), jsonRequested(args))
@@ -68,30 +68,5 @@ func jsonRequested(args []string) bool {
 	return false
 }
 
-// newRootCommand builds the single root command. Help remains the whole
-// behaviour of the skeleton: it points a real user at the three questions
-// the tool will answer (what, where, when) without promising any of them
-// yet. --json exists from now on so the contract flag is stable while the
-// business commands land.
-func newRootCommand() *cobra.Command {
-	c := &cobra.Command{
-		Use:   "tramites",
-		Short: "Spanish administrative procedures (SIA/DIR3) and deadline calculator, local-first",
-		Long: `tramites-cli answers three questions about Spanish administrative
-procedures, from local official data:
-
-  what   Which procedure it is (official SIA catalog).
-  where  Where it is filed (offices and units of DIR3).
-  when   When its deadline expires (computing against official
-         non-business-day calendars, explained step by step).
-
-Read-only by design: nothing is filed, nothing is signed. It is an independent
-project, not affiliated with any public administration, and it is not legal
-advice.`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			return cmd.Help()
-		},
-	}
-	c.PersistentFlags().Bool("json", false, "print one JSON value (success or error envelope) instead of readable text")
-	return c
-}
+// The root command itself lives in internal/cli (the cobra layer):
+// cmd/tramites owns only the run loop, the --json mode scan and output.Exit.

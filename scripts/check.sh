@@ -103,11 +103,21 @@ step "golden — readable output at 100 and 60 columns, color/no-color, UTF-8/AS
 # rendering change in code the cache does not track as an input.
 go test -count=1 ./internal/output/ -run TestReadableGolden
 
+step "golden — deadline command readable, 100/60/52 columns, color/no-color, UTF-8/ASCII, and the --json envelope (CMD-01 T6)"
+go test -count=1 ./internal/cli/ -run TestDeadlineGolden
+
+step "ancho — deadline page fits 40 to 140 columns in cells (CMD-01 T6 on the AGENTS width rule)"
+go test -count=1 ./internal/cli/ -run TestDeadlineRenderFitsEveryWidth
+
 step "ancho — readable output fits 40 to 140 columns in cells (CORE-01 T6)"
 go test -count=1 ./internal/output/ -run 'TestReadableOutputFitsEveryWidth|TestPiecesFitEveryWidth'
 
-step "PENDIENTE checks not implemented yet (this list is expected to shrink)"
-echo "PENDIENTE: plazos — reference cases in testdata/plazos/ vs the engine (SPIKE-04 transcribes; PLZ-* consume)."
-echo "PENDIENTE: cli-spec — docs/cli-spec.md checked against the binary (CORE-01; tramites docs spec --check)."
+step "plazos — reference cases in testdata/plazos/ against the engine (PLZ-01)"
+# The 37 reference cases are the hard gate of AGENTS.md §5.1: one test file
+# runs them all; without them there is no deadline anyone may trust.
+go test -count=1 ./internal/plazos/
+
+echo "PENDIENTE checks not implemented yet (this list is expected to shrink)"
+echo "PENDIENTE: cli-spec — docs/cli-spec.md checked against the binary (CMD-01 leaves it open; tramites docs spec --check)."
 
 echo "==> check: OK (green over the checks that exist; the PENDIENTE block above is not green over anything)"
