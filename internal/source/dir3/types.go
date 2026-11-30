@@ -22,10 +22,11 @@ type OrganicUnit struct {
 }
 
 // ManagementUnit is one row of a DIR3 level listing of UGEP (unidades de
-// gestión económico-presupuestaria). The listing is not parsed yet (SRC-02b,
-// docs/fuentes.md#dir3): the sheet fuses the denomination and the state code
-// into one cell (header C_DNM_UD_ORGANICAC_ID_ESTADO), so a parser must split
-// them by the state-code vocabulary before this type can be filled.
+// gestión económico-presupuestaria), read by ParseUGEP. The listing fuses
+// the denomination and the state code into one cell (header
+// C_DNM_UD_ORGANICAC_ID_ESTADO): the parser splits that cell by the state
+// vocabulary of ugep.go and keeps only the resulting state code in
+// StateID; the UGEP's own denomination arrives intact in its column
 type ManagementUnit struct {
 	ID                    string // C_ID_UNIDAD (starts with GE)
 	Denomination          string // C_DNM_UNIDAD

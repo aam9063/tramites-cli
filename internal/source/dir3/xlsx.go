@@ -1,6 +1,7 @@
 package dir3
 
 import (
+	"bytes"
 	"fmt"
 	excelize "github.com/xuri/excelize/v2"
 )
@@ -17,6 +18,18 @@ type Book struct {
 // Oficina" in the service catalog).
 func Open(path string) (*Book, error) {
 	f, err := excelize.OpenFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrUnreadableBook, err)
+	}
+	return &Book{f: f}, nil
+}
+
+// OpenBytes opens the XLSX container from the bytes its caller already
+// holds — the importer receives the download bytes from its Fetcher, and
+// nothing here or there ever names a path the parser owns. Same failure
+// sentinel as Open.
+func OpenBytes(data []byte) (*Book, error) {
+	f, err := excelize.OpenReader(bytes.NewReader(data))
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrUnreadableBook, err)
 	}
