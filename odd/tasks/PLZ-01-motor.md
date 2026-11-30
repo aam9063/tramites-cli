@@ -164,3 +164,23 @@ calcula el plazo original), y una concesión igual o posterior al vencimiento es
 
 Con esta entrega el motor queda completo: 33 de 33.
 
+### L7 — El propietario resuelve la tabla de §3.2 (2026-11-30)
+
+El documento de plazos distingue ahora **cuatro filas** para la presentación electrónica y recomienda
+calcular tres. Instrucción recibida, literal: «ya está el nuevo plazos.md».
+
+Lo que se implementa en esta ronda:
+
+- **Fila 2** (interesado, plazo de horas, presentación en día hábil): se **calcula** comparando el
+  instante de presentación con el vencimiento (arts. 31.2 y 30.1). Ficha **plz34**.
+- **Fila 2 fuera de plazo**: el mismo cálculo un minuto después del vencimiento. Ficha **plz35**.
+- **Fila 4** (plazo de la Administración): el cómputo empieza en la fecha y hora efectiva de
+  presentación (31.2.c), con las horas contadas solo dentro de días hábiles — lectura propia, marcada.
+  Ficha **plz36**.
+- **Fila 3** (interesado, horas, día inhábil) sigue **negándose**: ninguna fuente legal la resuelve. Es
+  lo que ya hace `plz17`.
+
+Y un cabo suelto que el documento deja apuntado: si el vencimiento original cae en inhábil y el 30.5 lo
+prorroga, los días de ampliación corren desde el día siguiente al vencimiento **ya prorrogado**. Se
+implementa así, marcado como interpretación, con ficha **plz37**, y queda pendiente de su confirmación.
+

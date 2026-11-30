@@ -493,12 +493,63 @@ y devuelve `pending_human_decision` con el texto de 31.2.b y 30.1 y el motivo ("
 plazos en días hábiles"). Es un comportamiento de producto, no una interpretación jurídica.
 **plz17** pasa a tener como resultado esperado ese error.
 
-**Pregunta añadida el 2026-11-30 (verificación de la entrega C).** El §3.2 resuelve la presentación
-en **día inhábil** con un plazo de horas. No resuelve la presentación en **día hábil** con un plazo de
-horas, que no es lo mismo: la letra b) del 31.2 no dice nada porque no hay nada que trasladar. Hoy el
-motor se niega a calcular en los dos casos, y distingue en el mensaje cuál es cuál. Si el propietario
-decide que en día hábil se cuenta desde el instante de la presentación, es un cambio de una línea y
-una ficha nueva.
+**Pregunta añadida el 2026-11-30 (verificación de la entrega C), con respuesta basada en el texto y en fuentes.**
+La pregunta es qué pasa con un plazo de horas cuando la presentación cae en día **hábil**, no inhábil.
+
+Lo que dice el texto (leído en la API de datos abiertos del BOE el 2026-11-30):
+
+- 31.2, primer párrafo: el registro electrónico se rige, a efectos de cómputo, por la fecha y hora oficial
+  de la sede electrónica de acceso.
+- 31.2.b: el traslado a la primera hora del primer día hábil solo opera "a los efectos del cómputo de plazo
+  fijado en días hábiles" y para el cumplimiento de plazos por los interesados. En día hábil no hay nada que
+  trasladar.
+- 31.2.c: para los plazos que han de cumplir las Administraciones, el cómputo empieza en la fecha y hora de
+  presentación en el registro, y esa hora efectiva debe comunicarse a quien presentó. Este apartado no lleva
+  la limitación a días hábiles de la letra b.
+- 30.1: las horas hábiles son las de los días hábiles y se cuentan desde la hora y minuto de la notificación.
+
+De ahí se deduce una tabla por casos. Solo la fila 3 sigue sin respuesta en el texto:
+
+| Plazo del que cumple | Unidad | Presentación | Qué dice el texto | Motor (propuesta) |
+|---|---|---|---|---|
+| 1. Interesado | días hábiles | día inhábil | 31.2.b: se entiende hecha a la primera hora del primer día hábil siguiente | Traslada (plz16, plz28) |
+| 2. Interesado | horas | día hábil | 31.2 y 30.1: el vencimiento sale de la hora y minuto de la notificación y la presentación se mide por la hora oficial de la sede | **Calcula**: compara el instante de presentación con el vencimiento |
+| 3. Interesado | horas | día inhábil | Nada: 31.2.b se limita a días hábiles | Se niega, `pending_human_decision` (plz17) |
+| 4. Administración | días u horas | cualquiera | 31.2.c: el cómputo empieza en la fecha y hora efectiva de presentación | **Calcula** desde ese instante; las horas solo cuentan dentro de días hábiles (30.1) |
+
+La fila 4 con presentación en día inhábil y plazo en horas añade una lectura propia: la primera hora contada
+es la primera de un día hábil, como ya hacen plz22 y plz27. Se marca como interpretación.
+
+Qué dicen las fuentes consultadas, todas **doctrina o comentario, no fuente legal**:
+
+- Un artículo de Economist & Jurist sobre el nuevo régimen sostiene que la regla de presentación en día
+  inhábil funciona "al igual que ocurre en los plazos por horas". La frase es breve y no desarrolla el caso,
+  así que apunta a que se aplicaría el mismo traslado a las horas, pero no lo prueba
+  (https://www.economistjurist.es/articulos-juridicos-destacados/nuevo-regimen-de-computo-de-plazos-administrativos-en-la-ley-392015).
+  Es el único apoyo hallado para decidir la fila 3 y por eso no se usa para cerrarla.
+- Un comentario de la fase de anteproyecto entiende que las horas hábiles van de las 0:00 a las 23:59 de un
+  día que no sea inhábil, lo que coincide con la interpretación de §2.1
+  (https://www.legaltoday.com/practica-juridica/derecho-publico/derecho-administrativo/el-computo-de-plazos-en-el-anteproyecto-de-lpacap-2015-04-15/).
+  Se refiere a un texto previo a la ley, no a su redacción final.
+- El mismo artículo de Economist & Jurist subraya que la ley no excluye las horas de descanso, a diferencia
+  de la Ley de Enjuiciamiento Civil, que excluye las de 20:00 a 8:00
+  (https://www.economistjurist.es/?p=49698).
+- Sobre la precisión: un comentario de derecholocal.es explica que el cómputo llega al minuto y no a los
+  segundos (https://derecholocal.es/?p=15661). Coincide con la decisión de §2.1 de trabajar a precisión de
+  minuto.
+
+**Recomendación.** Cambiar el motor de "se niega en los dos casos" a "se niega solo en la fila 3". Es un
+cambio acotado y trae tres fichas nuevas **propuestas, no creadas**: plz34 (interesado, plazo de horas,
+presentación en día hábil dentro de plazo), plz35 (igual, un minuto después del vencimiento) y plz36
+(plazo de la Administración con presentación en día hábil, desde la hora efectiva). La fila 3 sigue en tus
+manos: ninguna fuente legal la resuelve y no se ha encontrado jurisprudencia.
+
+**Cabo suelto en la decisión 1 de §3.0.** Dice que los días ampliados corren desde el día siguiente al
+**vencimiento original**. Si ese vencimiento cae en día inhábil y el 30.5 lo prorroga, hay dos días
+candidatos. La propuesta es contar desde el día siguiente al vencimiento **ya prorrogado por el 30.5**,
+porque es el día en que el plazo vence de verdad según la ley y el 32.3 compara la petición con "el
+vencimiento del plazo". No se ha encontrado fuente que lo resuelva: es una interpretación, a confirmar por
+el propietario, y necesita una ficha propia (plz37 propuesta, no creada).
 
 ### 3.3 "Primera hora" en un registro abierto 24 horas (era la 3) · resuelta por interpretación
 
@@ -704,3 +755,5 @@ jurídico (S7).
    plz31 a plz33, ya creadas. Ninguna se marca como validada.
 5. Fuentes de §3: BOE (API de datos abiertos) para el texto legal; el resto son comentarios y doctrina,
    **no fuente legal**, y se citan como tales.
+6. Si aceptas la tabla de §3.2: el motor distingue las filas 1 a 4, se reescribe el mensaje de
+   `pending_human_decision` para que cite solo la fila 3, y se crean plz34 a plz37.
