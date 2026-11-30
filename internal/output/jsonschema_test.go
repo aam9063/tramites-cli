@@ -1,0 +1,139 @@
+package output
+
+import (
+	"encoding/json"
+	"testing"
+
+	"github.com/aam9063/tramites-cli/internal/errs"
+	"github.com/aam9063/tramites-cli/internal/model"
+)
+
+// calendarMissingExample rebuilds the §6.3 example error, message and hint
+// exactly as the manual writes them.
+func calendarMissingExample() errs.Error {
+	return errs.CalendarMissing(
+		"No hay calendario de días inhábiles transcrito para 2028 en region:CV.",
+		"Usa --assume-national-only o espera a que se publique y se transcriba.")
+}
+
+// populatedEnvelope builds an envelope with every optional frame filled,
+// so the schema paths for sources[] and warnings[] are really exercised.
+func populatedEnvelope() model.Envelope {
+	return model.Envelope{
+		Meta: model.Meta{DataAsOf: "2027-01-15"},
+		Sources: []model.Source{{
+			Name:        "SIA",
+			URL:         "https://www.administracionelectronica.gob.es/pae_Home",
+			Citation:    "SIA (PAe), descarga en bloque",
+			RetrievedAt: "2027-01-15T06:00:00+01:00",
+			UpdatedAt:   "2027-01-14T00:00:00+01:00",
+		}},
+		Warnings: []model.Warning{{
+			Code:    "stale_snapshot",
+			Message: "the local snapshot is older than 30 days",
+			Hint:    "tramites data update",
+		}},
+	}
+}
+
+// TestGoldenValidatesAgainstSchemas is the accept-side check: the golden
+// files are only green when every schema in schemas/ validates the very
+// bytes the renderer produced, not a hand-written summary of them.
+func TestGoldenValidatesAgainstSchemas(t *testing.T) {
+	success := loadSchema(t, "envelope.schema.json")
+	failure := loadSchema(t, "error-envelope.schema.json")
+
+	if err := validateAgainst(parseJSONValue(t, mustRenderEnvelope(t, model.Envelope{})), success); err != nil {
+		t.Errorf("empty envelope violates envelope.schema.json: %v", err)
+	}
+	if err := validateAgainst(parseJSONValue(t, mustGolden(t, "envelope-empty.json")), success); err != nil {
+		t.Errorf("envelope golden violates envelope.schema.json: %v", err)
+	}
+
+	e := calendarMissingExample()
+	if err := validateAgainst(parseJSONValue(t, mustRenderError(t, e)), failure); err != nil {
+		t.Errorf("calendar_missing envelope violates error-envelope.schema.json: %v", err)
+	}
+	if err := validateAgainst(parseJSONValue(t, mustGolden(t, "error-calendar-missing.json")), failure); err != nil {
+		t.Errorf("error golden violates error-envelope.schema.json: %v", err)
+	}
+}
+
+// TestPopulatedEnvelopeValidatesAgainstSchema proves the array paths in
+// the schema really fire: the golden only exercises empty arrays, so an
+// envelope with every optional stamp filled must validate too.
+func TestPopulatedEnvelopeValidatesAgainstSchema(t *testing.T) {
+	success := loadSchema(t, "envelope.schema.json")
+	if err := validateAgainst(parseJSONValue(t, mustRenderEnvelope(t, populatedEnvelope())), success); err != nil {
+		t.Errorf("populated envelope violates envelope.schema.json: %v", err)
+	}
+}
+
+// TestValidatorCatchesSchemaViolations keeps the hand-rolled validator
+// honest: it must refuse at least one violation per keyword it implements,
+// plus the exit-code set — including the code 3 that must never exist.
+func TestValidatorCatchesSchemaViolations(t *testing.T) {
+	success := loadSchema(t, "envelope.schema.json")
+	failure := loadSchema(t, "error-envelope.schema.json")
+
+	violations := []struct {
+		name   string
+		schema map[string]any
+		doc    map[string]any
+	}{
+		{"schema_version wrong const", success, map[string]any{
+			"schema_version": json.Number("2"),
+			"meta":           map[string]any{"not_affiliated": true},
+			"sources":        []any{},
+			"warnings":       []any{}}},
+		{"meta missing not_affiliated", success, map[string]any{
+			"schema_version": json.Number("1"),
+			"meta":           map[string]any{},
+			"sources":        []any{},
+			"warnings":       []any{}}},
+		{"not_affiliated false", success, map[string]any{
+			"schema_version": json.Number("1"),
+			"meta":           map[string]any{"not_affiliated": false},
+			"sources":        []any{},
+			"warnings":       []any{}}},
+		{"unknown top-level property", success, map[string]any{
+			"schema_version": json.Number("1"),
+			"meta":           map[string]any{"not_affiliated": true},
+			"sources":        []any{},
+			"warnings":       []any{},
+			"extra":          json.Number("1")}},
+		{"data_as_of not a date", success, map[string]any{
+			"schema_version": json.Number("1"),
+			"meta":           map[string]any{"not_affiliated": true, "data_as_of": "15/01/2027"},
+			"sources":        []any{},
+			"warnings":       []any{}}},
+		{"source missing name", success, map[string]any{
+			"schema_version": json.Number("1"),
+			"meta":           map[string]any{"not_affiliated": true},
+			"sources":        []any{map[string]any{"url": "https://example.com"}},
+			"warnings":       []any{}}},
+		{"warning without code", success, map[string]any{
+			"schema_version": json.Number("1"),
+			"meta":           map[string]any{"not_affiliated": true},
+			"sources":        []any{},
+			"warnings":       []any{map[string]any{"message": "m"}}}},
+		{"error envelope without error", failure, map[string]any{}},
+		{"untyped error", failure, map[string]any{
+			"error": map[string]any{"message": "m", "exit_code": json.Number("4")}}},
+		{"exit_code 3 does not exist", failure, map[string]any{
+			"error": map[string]any{"type": "usage", "message": "m", "exit_code": json.Number("3")}}},
+		{"exit_code 0 in an error envelope", failure, map[string]any{
+			"error": map[string]any{"type": "usage", "message": "m", "exit_code": json.Number("0")}}},
+		{"unmapped error type", failure, map[string]any{
+			"error": map[string]any{"type": "whatever", "message": "m", "exit_code": json.Number("1")}}},
+		{"hint with the wrong JSON type", failure, map[string]any{
+			"error": map[string]any{"type": "usage", "message": "m", "exit_code": json.Number("2"), "hint": json.Number("7")}}},
+	}
+	for _, tt := range violations {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := validateAgainst(tt.doc, tt.schema); err == nil {
+				t.Error("validator accepted a document that violates the schema")
+			}
+		})
+	}
+}

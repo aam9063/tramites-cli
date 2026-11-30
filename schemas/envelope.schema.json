@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/aam9063/tramites-cli/schemas/envelope.schema.json",
+  "title": "tramites-cli success envelope",
+  "description": "The single JSON value a tramites command prints with --json (docs/ARRANQUE.md 6.1): contract frame, provenance and warnings beside the command payload.",
+  "type": "object",
+  "required": ["schema_version", "meta", "sources", "warnings"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "description": "Wire-contract version, matching model.SchemaVersion and docs/ARRANQUE.md 4.3.",
+      "const": 1
+    },
+    "meta": {
+      "type": "object",
+      "required": ["not_affiliated"],
+      "additionalProperties": false,
+      "properties": {
+        "data_as_of": {
+          "description": "ISO 8601 date of the local snapshot the data was read from; absent while no snapshot backs the result.",
+          "type": "string",
+          "format": "date"
+        },
+        "not_affiliated": {
+          "description": "Read-only, unaffiliated disclosure every output carries (docs/ARRANQUE.md 9).",
+          "const": true
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/source" }
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/warning" }
+    }
+  },
+  "definitions": {
+    "source": {
+      "type": "object",
+      "description": "One provenance entry: the record a fact came from, with the citation that source demands.",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "citation": { "type": "string", "minLength": 1 },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "warning": {
+      "type": "object",
+      "description": "A non-fatal observation travelling with a success result; code 0 also carries warnings (docs/ARRANQUE.md 6.3).",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "hint": { "type": "string" }
+      }
+    }
+  }
+}
