@@ -82,9 +82,15 @@ fi
 step "go test ./... (CGO_ENABLED=0)"
 go test ./...
 
-# Calendar gate: the script validates data/calendarios/ once calendars exist
-# (SPIKE-03) and, while they do not, prints its own PENDIENTE line and exits 0.
-step "calendars (data/calendarios/)"
+# Calendar gate (CAL-01): internal/calendar loads and validates every YAML
+# file under data/calendarios/ — mandatory weekly rule (Saturdays and
+# Sundays are the calendar's job, not the engine's), motive and official
+# URL on every day, real dates, no duplicates, no day repeated onto the
+# weekend. The test reads the files; the package itself stays pure (no os
+# import outside _test.go).
+step "calendars — load and validate data/calendarios/ (CAL-01)"
+# One entry point: the script delegates to the Go validator, so the rule lives
+# in one place and the Makefile target, the docs and this gate agree.
 bash scripts/check-calendars.sh
 
 step "arquitectura — ARCH-01 import rules as tests (internal/arch)"
