@@ -138,3 +138,13 @@ Nota de proceso, tercera vez: el árbol de trabajo compartido cambió bajo los p
 mientras revisaba. Desde esta ronda, la revisión y el trabajo nuevo se hacen en **worktrees separados**
 (`git worktree add`), no cambiando de rama en el árbol principal.
 
+### L5 — Entrega C abierta (2026-11-30)
+
+Horas y presentación electrónica: plz16, plz17, plz21, plz22, plz23, plz24, plz26, plz27, plz28 y
+plz31. Es la entrega donde el texto deja dos cosas sin resolver y el motor tiene que **negarse a
+calcular** en vez de elegir:
+
+- el 31.2.b limita el giro de la presentación en día inhábil a plazos «fijado en días hábiles», así que
+  un plazo **de horas** presentado en inhábil no tiene regla: `pending_human_decision` (plz17);
+- un acto presunto no tiene plazo de recurso cerrado: `no_deadline` (plz31).
+
