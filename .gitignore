@@ -1,0 +1,5 @@
+# Local tooling state (Gentle Shell skill registry, machine paths)
+.atl/
+
+# Build output
+bin/
