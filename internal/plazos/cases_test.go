@@ -14,30 +14,19 @@ import (
 
 // This test runs the reference cases of testdata/plazos/ against the engine
 // (docs/plazos.md §5: the cases are the contract, and no case is ever edited
-// to make a test pass). It covers slices A and B of odd/tasks/PLZ-01-motor.md —
-// days and months/years. Cases owned by the other slices are skipped
-// explicitly with the slice that will implement them:
+// to make a test pass). It covers slices A, B and C of odd/tasks/PLZ-01-motor.md
+// — days, months/years, hours (art. 30.1), the electronic filing on a
+// non-working day (art. 31.2.b) and the presumed act (arts. 122.1/124.1).
+// Cases owned by slice D are skipped explicitly with the slice that will
+// implement them:
 //
-//	slices A + B (this test): plz01–plz06, plz07–plz14, plz15, plz18–plz20, plz25
-//	slice C: hours (24-hour limit, over-24 refused, art. 30.1), electronic
-//	         filing on a non-working day (art. 31.2.b) and the presumed act
-//	         (plz16, plz17, plz21–plz24, plz26–plz28, plz31)
+//	slices A + B + C (this test): plz01–plz17, plz18–plz28, plz31
 //	slice D: extensions under docs/plazos.md §3.0 (plz29, plz30, plz32,
 //	         plz33)
 var sliceOfCase = map[string]struct {
 	letter string
 	what   string
 }{
-	"plz16": {"C", "electronic filing on a non-working day (art. 31.2.b)"},
-	"plz17": {"C", "electronic filing on a non-working day, hours (art. 31.2.b + 30.1)"},
-	"plz21": {"C", "hours within one working day (art. 30.1)"},
-	"plz22": {"C", "hours across a weekend (art. 30.1)"},
-	"plz23": {"C", "hours exactly 24 (art. 30.1)"},
-	"plz24": {"C", "hours over 24 refused (art. 30.1)"},
-	"plz26": {"C", "hours crossing the year (art. 30.1)"},
-	"plz27": {"C", "hours across midnight (art. 30.1)"},
-	"plz28": {"C", "electronic filing at year end (art. 31.2.b)"},
-	"plz31": {"C", "presumed act: no deadline (arts. 122.1, 124.1)"},
 	"plz29": {"D", "extension of half the deadline (art. 32.1)"},
 	"plz30": {"D", "appeal deadlines with extension notice (arts. 122.1, 124.1)"},
 	"plz32": {"D", "extension granted after the deadline (art. 32.3)"},
@@ -51,8 +40,18 @@ type caseDoc struct {
 	Input   struct {
 		Trigger     string `json:"trigger"`
 		TriggerDate string `json:"trigger_date"`
+		// Art. 30.1 hour deadlines (slice C): the civil hour and minute of
+		// the trigger, which starts the count itself (not the day after).
+		TriggerTime string `json:"trigger_time"`
 		Amount      int    `json:"amount"`
 		Unit        string `json:"unit"`
+		// Art. 31.2.b filing cases (slice C): the instant of the filing and
+		// the day the underlying deadline ran out.
+		FiledAt            string `json:"filed_at"`
+		FilingDeadlineDate string `json:"filing_deadline_date"`
+		// Appeal-deadline cases outside arts. 30-31 (slice C, slice D).
+		DeadlineKind string `json:"deadline_kind"`
+		ActKind      string `json:"act_kind"`
 		// Art. 30.6 profiles: names of the two calendars of the case.
 		InterestedPartyCalendar string `json:"interested_party_calendar"`
 		BodyCalendar            string `json:"body_calendar"`
@@ -67,16 +66,20 @@ type caseDoc struct {
 	} `json:"calendar"`
 	Expected struct {
 		Rule     string `json:"rule"`
-		StartsOn string `json:"starts_on"`
+		Status   string `json:"status"`
+		Type     string `json:"type"`      // filing_replacement for the art. 31.2.b cases
+		StartsOn string `json:"starts_on"` // civil date, or datetime when it carries a "T"
 		Skipped  []struct {
 			Date   string `json:"date"`
 			Motive string `json:"motive"`
 		} `json:"skipped"`
 		Deadline struct {
 			Date string `json:"date"`
+			Time string `json:"time"` // set only for hour deadlines
 			Type string `json:"type"`
 		} `json:"deadline"`
-		Status string `json:"status"`
+		EffectiveFilingAt string `json:"effective_filing_at"` // art. 31.2.b relocation target
+		OnTime            *bool  `json:"on_time"`
 	} `json:"expected"`
 }
 
@@ -180,14 +183,14 @@ func TestReferenceCases(t *testing.T) {
 			executed++
 		} else {
 			t.Run(name, func(t *testing.T) {
-				// Owned by a later slice: this test run computes days and
-				// months/years only (odd/tasks/PLZ-01-motor.md, L2 table).
-				t.Skipf("case %s belongs to slice %s (%s), not to slices A+B (days and months/years)", name, owning.letter, owning.what)
+				// Owned by slice D: this run computes days, months/years, hours,
+				// filings and the presumed act (odd/tasks/PLZ-01-motor.md, L2 table).
+				t.Skipf("case %s belongs to slice %s (%s), not to the implemented slices", name, owning.letter, owning.what)
 			})
 			skipped++
 		}
 	}
-	t.Logf("reference cases: %d total, %d executed by slices A+B, %d skipped for slices C/D", len(paths), executed, skipped)
+	t.Logf("reference cases: %d total, %d executed by slices A+B+C, %d skipped for slice D", len(paths), executed, skipped)
 }
 
 func runCase(t *testing.T, path string) {
@@ -203,33 +206,94 @@ func runCase(t *testing.T, path string) {
 	}
 	prefix := strings.SplitN(doc.ID, "-", 2)[0]
 	if owning, skip := sliceOfCase[prefix]; skip {
-		t.Skipf("case %s belongs to slice %s (%s), not to slices A+B (days and months/years)", doc.ID, owning.letter, owning.what)
+		t.Skipf("case %s belongs to slice %s (%s), not to the implemented slices", doc.ID, owning.letter, owning.what)
 	}
 
-	occurredOn, err := ParseDate(doc.Input.TriggerDate)
-	if err != nil {
-		t.Fatalf("parse trigger_date: %v", err)
+	// The art. 31.2.b filing cases carry their own instant (filed_at) and
+	// no trigger date; every other entry fires on a civil date.
+	var occurredOn Date
+	if doc.Input.Trigger != string(TriggerElectronicFiling) {
+		var err error
+		occurredOn, err = ParseDate(doc.Input.TriggerDate)
+		if err != nil {
+			t.Fatalf("parse trigger_date: %v", err)
+		}
 	}
 	interested, body := calendarsFromDoc(doc)
 
-	input := Input{
+	in := Input{
 		Trigger:      Trigger(doc.Input.Trigger),
-		OccurredOn:   occurredOn,
-		Amount:       doc.Input.Amount,
-		Unit:         Unit(doc.Input.Unit),
 		Calendar:     interested,
 		BodyCalendar: body,
 	}
-	res := Compute(input)
+	switch {
+	case doc.Input.Trigger == string(TriggerElectronicFiling):
+		parseFilingInput(t, doc, &in)
+	case doc.Input.DeadlineKind != "":
+		// Appeal deadlines live outside arts. 30-31 (arts. 122.1/124.1).
+		in.DeadlineKind = doc.Input.DeadlineKind
+		in.ActKind = doc.Input.ActKind
+	case doc.Input.Unit == string(UnitHour):
+		parseHoursInput(t, doc, &in, occurredOn)
+	default:
+		in.OccurredOn = occurredOn
+		in.Amount = doc.Input.Amount
+		in.Unit = Unit(doc.Input.Unit)
+	}
+	res := Compute(in)
 	compareResult(t, doc, res)
 
 	// Determinism: no map iteration for ordering, same input, same result.
-	again := Compute(input)
+	again := Compute(in)
 	if !resultsEqual(res, again) {
 		t.Errorf("engine is not deterministic between two identical runs:\nfirst  %+v\nsecond %+v", res, again)
 	}
 }
 
+// parseFilingInput fills the art. 31.2.b fields of an input: the instant
+// of the filing and the day the underlying deadline ran out (the unit, when
+// the case carries one, names the underlying deadline, so plz17 carries an
+// hours deadline).
+func parseFilingInput(t *testing.T, doc caseDoc, in *Input) {
+	t.Helper()
+	filedAt, err := ParseDateTime(doc.Input.FiledAt)
+	if err != nil {
+		t.Fatalf("parse filed_at: %v", err)
+	}
+	filingDeadline, err := ParseDate(doc.Input.FilingDeadlineDate)
+	if err != nil {
+		t.Fatalf("parse filing_deadline_date: %v", err)
+	}
+	in.FiledAt = filedAt
+	in.FilingDeadline = filingDeadline
+	in.Amount = doc.Input.Amount
+	in.Unit = Unit(doc.Input.Unit)
+}
+
+// parseHoursInput fills the art. 30.1 fields of an input: the hour deadline
+// starts the count at the hour and minute of the trigger itself.
+func parseHoursInput(t *testing.T, doc caseDoc, in *Input, occurredOn Date) {
+	t.Helper()
+	occurredTime, err := ParseTimeOfDay(doc.Input.TriggerTime)
+	if err != nil {
+		t.Fatalf("parse trigger_time: %v", err)
+	}
+	in.OccurredOn = occurredOn
+	in.OccurredTime = occurredTime
+	in.Amount = doc.Input.Amount
+	in.Unit = UnitHour
+}
+
+// compareResult checks one engine result against its case document. The
+// three result shapes of the contract are:
+//
+//   - day and hour deadlines: a computed result with a starts_on, a skipped
+//     walk and a deadline (civil date for the day units, date and time for
+//     UnitHour);
+//   - the art. 31.2.b filing cases (type filing_replacement): computed
+//     without a deadline, with the relocation target as effective_filing_at;
+//   - refusals (pending_human_decision, input_rejected, no_deadline): no
+//     deadline and a null starts_on.
 func compareResult(t *testing.T, doc caseDoc, res Result) {
 	t.Helper()
 
@@ -239,42 +303,37 @@ func compareResult(t *testing.T, doc caseDoc, res Result) {
 		t.Errorf("want status %q, got %q", wantStatus, res.Status)
 	}
 
-	// Starts_on (art. 30.3): present even in skips, never edited.
-	if res.StartsOn.String() != doc.Expected.StartsOn {
-		t.Errorf("want starts_on %s, got %s", doc.Expected.StartsOn, res.StartsOn.String())
-	}
-
-	// Deadline: only a computed case has one.
-	if doc.Expected.Status == "computed" {
-		if res.Deadline == nil {
-			t.Fatalf("want deadline %s, got no deadline (status %q)", doc.Expected.Deadline.Date, res.Status)
-		}
-		if res.Deadline.String() != doc.Expected.Deadline.Date {
-			t.Errorf("want deadline %s, got %s", doc.Expected.Deadline.Date, res.Deadline.String())
-		}
-	} else if res.Deadline != nil {
-		t.Errorf("want no deadline, got %s", res.Deadline.String())
-	}
+	compareStartsOn(t, doc, res)
+	compareDeadline(t, doc, res)
 
 	// Skipped[: full list, in order, with motive.
 	if got, want := len(res.Skipped), len(doc.Expected.Skipped); got != want {
 		t.Errorf("want %d skipped days, got %d: %+v", want, got, skipStrings(res.Skipped))
-		return
-	}
-	for i, want := range doc.Expected.Skipped {
-		got := res.Skipped[i]
-		if got.Date.String() != want.Date {
-			t.Errorf("skipped[%d]: want date %s, got %s", i, want.Date, got.Date.String())
-		}
-		if string(got.Motive) != want.Motive {
-			t.Errorf("skipped[%d] %s: want motive %q, got %q", i, want.Date, want.Motive, got.Motive)
+	} else {
+		for i, want := range doc.Expected.Skipped {
+			got := res.Skipped[i]
+			if got.Date.String() != want.Date {
+				t.Errorf("skipped[%d]: want date %s, got %s", i, want.Date, got.Date.String())
+			}
+			if string(got.Motive) != want.Motive {
+				t.Errorf("skipped[%d] %s: want motive %q, got %q", i, want.Date, want.Motive, got.Motive)
+			}
 		}
 	}
 
-	// Rule: the case declares which articles it pins down; the engine must
-	// have applied each of them. (The exact string of a case is its
-	// narrative focus, not always the full applied set — the engine's
-	// Articles is the complete list and the case's rule must be a subset.)
+	// Refusal-shaped results must always explain themselves (AGENTS.md §9:
+	// a result that computes nothing still names the rule and the reason).
+	switch res.Status {
+	case StatusPendingHumanDecision, StatusInputRejected, StatusNoDeadline:
+		if len(res.Warnings) == 0 {
+			t.Error("a refusa/no-deadline result must carry an explanatory warning")
+		}
+	}
+
+	// The case declares which articles it pins down; the engine must have
+	// applied each of them. (The exact string of a case is its narrative
+	// focus, not always the full applied set — the engine's Articles is the
+	// complete list and the case's rule must be a subset.)
 	applied := make(map[string]bool, len(res.Articles))
 	for _, art := range res.Articles {
 		applied[art] = true
@@ -283,6 +342,118 @@ func compareResult(t *testing.T, doc caseDoc, res Result) {
 		if !applied[art] {
 			t.Errorf("expected rule cites %s but the engine did not apply it (applied: %v)", art, res.Articles)
 		}
+	}
+}
+
+// compareStartsOn compares the starts_on of the case with the result. The
+// day and month units start on a civil date; the hour unit (art. 30.1)
+// starts at the very instant of the trigger, so its cases write a datetime;
+// refusals write null.
+func compareStartsOn(t *testing.T, doc caseDoc, res Result) {
+	t.Helper()
+	want := doc.Expected.StartsOn
+	switch {
+	case want == "":
+		// null in the case: the engine must not report any start either.
+		if res.StartsOn != (Date{}) {
+			t.Errorf("want a null starts_on, got %s", res.StartsOn.String())
+		}
+		if res.StartsAt != nil {
+			t.Errorf("want a null starts_on, got %s", res.StartsAt.String())
+		}
+	case strings.Contains(want, "T"):
+		if res.StartsAt == nil {
+			t.Errorf("want datetime starts_on %s, got none", want)
+			return
+		}
+		if got := res.StartsAt.String(); got != want {
+			t.Errorf("want datetime starts_on %s, got %s", want, got)
+		}
+		if !res.StartsOn.isZero() {
+			t.Errorf("datetime starts_on set, yet StartsOn holds %s too", res.StartsOn.String())
+		}
+	default:
+		if res.StartsAt != nil {
+			t.Errorf("want date starts_on %s, got datetime %s", want, res.StartsAt.String())
+		}
+		if got := res.StartsOn.String(); got != want {
+			t.Errorf("want starts_on %s, got %s", want, got)
+		}
+	}
+}
+
+// compareDeadline compares the deadline of the case with the result. Hour
+// deadlines close at a civil instant (a date plus a time, type datetime);
+// the art. 31.2.b filing cases are computed without a deadline and carry
+// effective_filing_at instead.
+func compareDeadline(t *testing.T, doc caseDoc, res Result) {
+	t.Helper()
+	switch {
+	case doc.Expected.Status == "computed" && doc.Expected.Type == "filing_replacement":
+		if res.Deadline != nil {
+			t.Errorf("filing case must not report a deadline, got %s", res.Deadline.String())
+		}
+		if res.DeadlineAt != nil {
+			t.Errorf("filing case must not report a datetime deadline, got %s", res.DeadlineAt.String())
+		}
+		compareEffectiveFilingAt(t, doc, res)
+	case doc.Expected.Status == "computed" && doc.Expected.Deadline.Time != "":
+		// Hour deadline: the closing instant is datetime-shaped.
+		if res.Deadline != nil {
+			t.Errorf("hour case must not report a Date deadline, got %s", res.Deadline.String())
+		}
+		if res.DeadlineAt == nil {
+			t.Errorf("want datetime deadline %sT%s:00, got none", doc.Expected.Deadline.Date, doc.Expected.Deadline.Time)
+			return
+		}
+		if got := res.DeadlineAt.On.String(); got != doc.Expected.Deadline.Date {
+			t.Errorf("want deadline date %s, got %s", doc.Expected.Deadline.Date, got)
+		}
+		if got := res.DeadlineAt.Time.String(); got != doc.Expected.Deadline.Time {
+			t.Errorf("want deadline time %s, got %s", doc.Expected.Deadline.Time, got)
+		}
+	case doc.Expected.Status == "computed":
+		// Day/month deadline as in slices A and B, plus the hygiene rule:
+		// a date result carries no datetime fields.
+		if res.DeadlineAt != nil {
+			t.Errorf("date case must not report a datetime deadline, got %s", res.DeadlineAt.String())
+		}
+		if res.EffectiveFilingAt != nil {
+			t.Error("date case must not report an effective filing instant")
+		}
+		if res.Deadline == nil {
+			t.Fatalf("want deadline %s, got no deadline (status %q)", doc.Expected.Deadline.Date, res.Status)
+		}
+		if res.Deadline.String() != doc.Expected.Deadline.Date {
+			t.Errorf("want deadline %s, got %s", doc.Expected.Deadline.Date, res.Deadline.String())
+		}
+	default:
+		// Refusals and no-deadline results never carry an instant.
+		if res.Deadline != nil {
+			t.Errorf("want no deadline, got %s", res.Deadline.String())
+		}
+		if res.DeadlineAt != nil {
+			t.Errorf("want no deadline, got datetime %s", res.DeadlineAt.String())
+		}
+		if res.EffectiveFilingAt != nil {
+			t.Errorf("want no effective filing instant, got %s", res.EffectiveFilingAt.String())
+		}
+	}
+}
+
+// compareEffectiveFilingAt checks the art. 31.2.b relocation target and the
+// on-time statement of the filing cases.
+func compareEffectiveFilingAt(t *testing.T, doc caseDoc, res Result) {
+	t.Helper()
+	if want := doc.Expected.EffectiveFilingAt; want != "" {
+		if res.EffectiveFilingAt == nil {
+			t.Errorf("want effective_filing_at %s, got none", want)
+		} else if got := res.EffectiveFilingAt.String(); got != want {
+			t.Errorf("want effective_filing_at %s, got %s", want, got)
+		}
+	}
+	if doc.Expected.OnTime != nil && res.OnTime != *doc.Expected.OnTime {
+		t.Errorf("want on_time %v, got %v", *doc.Expected.OnTime, res.OnTime)
 	}
 }
 
@@ -295,8 +466,18 @@ func skipStrings(sk []SkippedDay) []string {
 }
 
 func resultsEqual(a, b Result) bool {
-	if a.Status != b.Status || a.Rule != b.Rule || a.StartsOn != b.StartsOn {
+	if a.Status != b.Status || a.Rule != b.Rule || a.StartsOn != b.StartsOn || a.OnTime != b.OnTime {
 		return false
+	}
+	for _, pair := range [][2]*DateTime{
+		{a.StartsAt, b.StartsAt}, {a.DeadlineAt, b.DeadlineAt}, {a.EffectiveFilingAt, b.EffectiveFilingAt},
+	} {
+		if (pair[0] == nil) != (pair[1] == nil) {
+			return false
+		}
+		if pair[0] != nil && *pair[0] != *pair[1] {
+			return false
+		}
 	}
 	if (a.Deadline == nil) != (b.Deadline == nil) {
 		return false
@@ -307,8 +488,5 @@ func resultsEqual(a, b Result) bool {
 	if !slices.Equal(a.Articles, b.Articles) || !slices.Equal(a.Warnings, b.Warnings) {
 		return false
 	}
-	if !slices.Equal(a.Skipped, b.Skipped) {
-		return false
-	}
-	return true
+	return slices.Equal(a.Skipped, b.Skipped)
 }

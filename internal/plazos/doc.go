@@ -11,6 +11,11 @@
 // art. 30 Ley 39/2015: business days and natural days, the start rule of
 // art. 30.3, the deferral of a natural-day deadline that falls on a
 // non-working day (art. 30.5) and the scope conflict of art. 30.6 with two
-// injected calendars. Months, years and hours are later slices and are
-// refused with pending_human_decision until they land.
+// injected calendars. Slice B adds the months and years of art. 30.4 with
+// their anchor on the day of the notification. Slice C adds the hour unit
+// of art. 30.1 (no more than 24 hours, working hours only), the placement
+// of an electronic filing on a non-working day (art. 31.2.b) and the
+// no_deadline result of an appeal against a presumed act (arts. 122.1 and
+// 124.1). The extension rules of art. 32 (slice D) stay a refusal with
+// pending_human_decision until they land.
 package plazos
