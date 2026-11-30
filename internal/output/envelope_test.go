@@ -48,9 +48,10 @@ func mustRenderError(t *testing.T, e errs.Error) string {
 	return b.String()
 }
 
-// TestEnvelopeGolden pins the byte-exact wire form of the empty success
-// envelope against the golden file (§6.1: one value, frames and
-// provenance only until a business command adds data).
+// TestEnvelopeGolden pins the exact wire form of the empty success envelope
+// against the golden file (§6.1: one value, frames and provenance only until
+// a business command adds data). The golden is compact while the §6.3 example
+// is spaced, so this pins value and key order, not the byte layout of the doc.
 func TestEnvelopeGolden(t *testing.T) {
 	got := mustRenderEnvelope(t, model.Envelope{})
 	if want := mustGolden(t, "envelope-empty.json"); got != want {
