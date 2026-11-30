@@ -339,6 +339,71 @@ llevar el nombre a cada día. Mientras no se haga, la salida del motor explica
 el día con el texto del anexo, que es cierto pero pobre: dice que es inhábil,
 no qué se celebra. Es trabajo aparte y no se rellena de memoria.
 
+### Calendarios autonómicos 2026 — SPIKE-03b, tanda 1 (2026-11-30)
+
+Tokens de ámbito usados en el campo `scope`: `region:AN` (Andalucía),
+`region:AR` (Aragón), `region:AS` (Asturias), `region:CN` (Canarias),
+`region:CB` (Cantabria). Un fichero por comunidad en `data/calendarios/2026/`
+(`region-AN.yaml`, `region-AR.yaml`, `region-AS.yaml`, `region-CN.yaml`,
+`region-CB.yaml`), con la misma forma que los ficheros de la AGE.
+
+Verificados contra el boletín oficial de cada comunidad, una petición cada vez,
+con User-Agent `tramites-cli/0.0.0-spike`; cada enlace se abrió y la
+resolución se leyó literalmente antes de transcribir:
+
+- **region-AN.yaml** — Andalucía, 12 días. Orden de 24 de septiembre de
+  2025, por la que se determina el calendario de días inhábiles a efectos de
+  cómputos de plazos administrativos..., BOJA núm. 187, de 29/09/2025, pág. 26.
+  Enlace verificado: la página del BOJA es esa resolución y los doce días se
+  leen literalmente en ella.
+- **region-AR.yaml** — Aragón, 12 días. Decreto 70/2025, de 9 de julio, del
+  Gobierno de Aragón (BOA núm. 135, de 16/07/2025, csv BOA20250716011). Enlace
+  verificado: el PDF del BOA es ese decreto; su artículo segundo fija los días
+  inhábiles a efectos de cómputo de plazos (art. 30.7).
+- **region-AS.yaml** — Asturias, 12 días. Resolución de 30 de octubre de 2025,
+  de la Consejería de Ordenación de Territorio..., BOPA núm. 228, de
+  26/11/2025, cód. 2025-09582. Enlace verificado: el PDF del BOPA es esa
+  resolución, del ámbito del Principado, y establece el calendario propio de
+  cómputo de plazos (art. 30.7).
+- **region-CN.yaml** — Canarias, 11 días. Decreto 61/2025, de 28 de abril
+  (BOC núm. 88, de 05/05/2025, boc-a-2025-088-1659). Enlace verificado: el PDF
+  oficial del BOC y la página de la sede electrónica coinciden (la sede
+  reproduce la misma lista). Las fiestas insulares del anexo quedan fuera:
+  su ámbito es insular, más fino que la comunidad.
+- **region-CB.yaml** — Cantabria, 12 días. Resolución de 2 de diciembre de
+  2025, de la Dirección General de Trabajo, Economía Social y Empleo Autónomo
+  (BOC núm. 238, de 11/12/2025, pág. 48360, CVE-2025-10276). Enlace
+  verificado: el PDF del BOC es esa resolución con su anexo de fiestas
+  nacionales y autonómicas.
+
+Fiestas nacionales de 2026 no repetidas ni desplazadas por la resolución
+autonómica: no hizo falta añadir ninguna por la vía de S4. En las cinco
+comunidades los días nacionales de la lista de la AGE (`state.yaml`: 1 de
+enero, 6 de enero, 3 de abril, 1 de mayo, 12 de octubre, 8 de diciembre y 25
+de diciembre) están en la lista propia de cada resolución, con los traslados
+que cada una declara (el 1 de noviembre al 2 y el 6 de diciembre al 7,
+cuando corresponde; en Canarias el 6 de diciembre no figura).
+
+No verificado, por puntos:
+
+- Una resolución propia de Cantabria de días inhábiles para el cómputo de
+  plazos: no aparece en los BOC de octubre, noviembre y diciembre de 2025 ni
+  de enero de 2026 (índices mensuales completos revisados). El calendario de
+  Cantabria se transcribe desde la resolución del calendario laboral
+  (CVE-2025-10276); su uso como fuente de plazos debe confirmarlo el
+  propietario.
+- El anexo de fiestas insulares del decreto canario (una por isla): leído,
+  pero no transcrito, porque su ámbito es insular, más fino que la comunidad.
+- Los buscadores generales (DDG, Bing, Ecosia, Mojeek) devolvieron 202 o reto
+  a mitad de la tarea; la localización de Cantabria se hizo con el índice
+  completo del BOC y la verificación contra el boletín oficial.
+- Ninguna de las cinco URLs falló: las cinco abiertas (HTTP 200), con su
+  contenido interno confirmado como resolución propia de la comunidad, no de
+  otra comunidad ni de un portal.
+- Queda pendiente la siguiente tanda de 14 comunidades de 2026 y los
+  calendarios regionales de 2027 de estas cinco (localizado el decreto de
+  Aragón 2027, Decreto 163/2026, BOA núm. 180, de 16/09/2026; no transcrito).
+
 ### No verificado
 
 - La **lista de los 19 calendarios autonómicos de 2026 y 2027**, no está
