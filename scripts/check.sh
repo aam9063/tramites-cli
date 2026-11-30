@@ -88,7 +88,9 @@ step "calendars (data/calendarios/)"
 bash scripts/check-calendars.sh
 
 step "arquitectura — ARCH-01 import rules as tests (internal/arch)"
-go test ./internal/arch/
+# -count=1: the analyser reads module sources the go test cache does not track
+# as build inputs, so a cached PASS could hide a violation in another package.
+go test -count=1 ./internal/arch/
 
 step "PENDIENTE checks not implemented yet (this list is expected to shrink)"
 echo "PENDIENTE: plazos — reference cases in testdata/plazos/ vs the engine (SPIKE-04 transcribes; PLZ-* consume)."

@@ -407,7 +407,7 @@ internal/config        XDG y TOML
 internal/agentdocs     SKILL.md embebida
 ```
 
-Reglas (test de arquitectura, ARCH-01): solo `internal/source/...` hace HTTP; `cli`, `mcp` y `tui` pasan por `app`; `tui` no importa `cli`; `plazos`, `calendar` y `model` no importan `net/http` ni `os` ni llaman a `time.Now`.
+Reglas (test de arquitectura, ARCH-01): solo `internal/source/...` hace HTTP; `cli`, `mcp`, `tui` y `watch` pasan por `app` y no importan `source` (ningún subpaquete), `store`, `search`, `plazos` ni `calendar` directamente; `tui` no importa `cli`; `plazos`, `calendar` y `model` no importan `net/http` ni `os` ni llaman a `time.Now`.
 
 ### 8.3 Estructura del repositorio
 

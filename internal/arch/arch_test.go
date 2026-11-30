@@ -44,6 +44,14 @@ func TestBadCaseProvesEachRuleFires(t *testing.T) {
 			wantRule: []string{RuleLayersThroughApp},
 		},
 		{
+			// Regression pin: the first version of the rule matched only
+			// "internal/source" exactly and let the subpackages through.
+			name:     "internal/mcp reaching a source subpackage is flagged",
+			fixture:  "layer_reaches_source_subpackage.go",
+			pkgPath:  "internal/mcp",
+			wantRule: []string{RuleLayersThroughApp},
+		},
+		{
 			name:     "internal/tui importing internal/cli is flagged",
 			fixture:  "tui_imports_cli.go",
 			pkgPath:  "internal/tui",
@@ -238,8 +246,8 @@ func TestSkeletonModuleIsClean(t *testing.T) {
 	}
 	for _, pkg := range []string{
 		"internal/app", "internal/calendar", "internal/cli", "internal/mcp",
-		"internal/model", "internal/output", "internal/plazos", "internal/source",
-		"internal/tui", "cmd/tramites",
+		"internal/model", "internal/output", "internal/plazos", "internal/search",
+		"internal/source", "internal/tui", "internal/watch", "cmd/tramites",
 	} {
 		if _, ok := report.Packages[pkg]; !ok {
 			t.Errorf("package %s was not analysed; the walk missed the module's packages", pkg)
@@ -274,5 +282,21 @@ func TestCheckModuleRootWithoutModulesRefusesGreen(t *testing.T) {
 	// packages: both are refusals to go green over nothing.
 	if !strings.Contains(err.Error(), "arch:") {
 		t.Errorf("unexpected error for an empty root: %v", err)
+	}
+}
+
+// TestCheckModuleRootWithNoPackagesRefusesGreen: a root that has a go.mod but
+// no Go packages must fail too — the other branch of the no-false-green rule.
+func TestCheckModuleRootWithNoPackagesRefusesGreen(t *testing.T) {
+	root := t.TempDir()
+	gomod := `module example.com/nothing
+
+go 1.26
+`
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(gomod), 0o600); err != nil {
+		t.Fatalf("write go.mod: %v", err)
+	}
+	if _, err := CheckModuleRoot(root); err == nil {
+		t.Fatal("a module with no packages must fail, not go green over nothing")
 	}
 }

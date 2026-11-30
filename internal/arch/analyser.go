@@ -181,11 +181,15 @@ func checkHTTPInSource(pkg string, u *fileUnit) []Violation {
 	}}
 }
 
-// Rule 2 (docs/ARRANQUE.md §8.2): internal/cli, internal/mcp and
-// internal/tui must consult through internal/app; they may not reach
-// internal/source, internal/store or a database driver directly.
-// (internal/watch is included too: the internal/app package doc names it
-// under ARCH-01.)
+// Rule 2 (docs/ARRANQUE.md §8.2): internal/cli, internal/mcp, internal/tui
+// and internal/watch must consult through internal/app; they may not reach a
+// package that holds data or computation directly — internal/source (any
+// subpackage, including source/sia and source/dir3), internal/store,
+// internal/search, internal/plazos, internal/calendar — nor a database driver.
+//
+// Scope note: the rule enforces "no reaching past app", not the positive
+// "must import app". A door layer with no imports at all satisfies it, which
+// is correct for a skeleton and is what ARCH-01 asked for.
 func checkLayersThroughApp(pkg string, u *fileUnit) []Violation {
 	if !isDoorLayer(pkg) {
 		return nil
@@ -193,7 +197,9 @@ func checkLayersThroughApp(pkg string, u *fileUnit) []Violation {
 	var out []Violation
 	for _, spec := range u.File.Imports {
 		path := unquote(spec.Path.Value)
-		if isInternalPkg(path, "source") || isInternalPkg(path, "store") ||
+		if isInside(path, "source") || isInside(path, "store") ||
+			isInternalPkg(path, "search") || isInternalPkg(path, "plazos") ||
+			isInternalPkg(path, "calendar") ||
 			path == "modernc.org/sqlite" || strings.HasSuffix(path, "/modernc.org/sqlite") {
 			out = append(out, Violation{
 				Rule: RuleLayersThroughApp,
@@ -276,10 +282,14 @@ func pureImportViolation(u *fileUnit, spec *ast.ImportSpec, rule string) Violati
 }
 
 // Rule 5 (AGENTS.md §5.1): stdout only from internal/output. Every other
-// package must not reference os.Stdout, call fmt.Print* (Format, Line and
-// S/F variants included by name prefix), call the builtin print/println, or
-// take a command's stdout writer via OutOrStdout — all of that reaches
-// stdout only through internal/output.
+// package must not reference os.Stdout, call fmt.Print, fmt.Printf or
+// fmt.Println, call the builtin print/println, or take a command's stdout
+// writer via OutOrStdout.
+//
+// Declared limit: fmt.Fprint* and fmt.Sprint* are NOT flagged. Sprint returns
+// a string and writes nothing; Fprint writes to the writer it is given, and
+// whether that writer is stdout cannot be decided from the syntax tree. This
+// is the data-flow limit, written down rather than pretended away.
 func checkStdout(pkg string, u *fileUnit) []Violation {
 	if pkg == "internal/output" {
 		return nil
@@ -382,6 +392,17 @@ func isHTTPImport(path string) bool {
 // qualified paths ("github.com/owner/repo/internal/name").
 func isInternalPkg(p, name string) bool {
 	return p == "internal/"+name || strings.HasSuffix(p, "/internal/"+name)
+}
+
+// isInside is isInternalPkg plus subpackages: isInside("…/internal/source/sia",
+// "source") is true. Rule 1 already treats internal/source as a prefix family;
+// rule 2 needs the same reach or a door layer could import source/sia directly.
+func isInside(p, name string) bool {
+	if isInternalPkg(p, name) {
+		return true
+	}
+	suffix := "/internal/" + name + "/"
+	return strings.Contains(p, suffix) || strings.HasPrefix(p, "internal/"+name+"/")
 }
 
 // importMatching returns the first import spec whose import path matches.
