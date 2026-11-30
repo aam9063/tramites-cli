@@ -1,0 +1,81 @@
+# PLZ-01 · Motor de cómputo de plazos
+
+- **Estado**: abierta
+- **Depende de**: SPIKE-04 (cerrada: `docs/plazos.md` y 33 casos), H-03 (cerrada)
+- **Criterio de aceptación**: los 33 casos en verde; verificador independiente; `calendar_missing` probado
+- **Riesgo**: alto (`internal/plazos` está en la lista de `AGENTS.md` §5.4)
+
+## Specs
+
+### S1 — Alcance
+
+De `docs/ARRANQUE.md` §14, fila PLZ-01, literal:
+
+> | PLZ-01 | Motor de plazos: días hábiles y naturales, meses, años, horas, último día inhábil, ámbitos combinados (riesgo alto) | SPIKE-04, CAL-01 | Los 30 casos en verde; verificador independiente; `calendar_missing` probado |
+
+### S2 — Pureza
+
+De `docs/ARRANQUE.md` §8.2 y el test de arquitectura: `internal/plazos` **no** importa `net/http`, ni
+`os`, ni llama a `time.Now`. La fecha de hoy y los calendarios entran como argumentos.
+
+### S3 — Todo plazo se explica
+
+De `AGENTS.md` §9, literal:
+
+> Todo plazo se explica: regla, inicio, días saltados con motivo y fuente, vencimiento.
+
+Y de `docs/ARRANQUE.md` §5.1: «Ningún cálculo de plazo sale sin `rule`, `starts_on`, `skipped` y
+`deadline`».
+
+### S4 — Sin calendario no hay vencimiento
+
+De `AGENTS.md` §9, literal:
+
+> Nunca inventes un día inhábil ni un calendario. Sin calendario, `calendar_missing` o `assumed`.
+
+### S5 — Las decisiones del propietario
+
+De `docs/plazos.md` §3.0, literal:
+
+1. Los días de ampliación corren **desde el día siguiente al vencimiento original**, marcado como
+   interpretación.
+2. Una petición de ampliación que **excede la mitad** se rechaza con `usage` (código 2), y la pista
+   dice el máximo.
+3. El tope en plazos de **meses o años** devuelve `pending_human_decision`.
+
+### S6 — Los casos son el contrato
+
+De `docs/ARRANQUE.md` §9: «**Nunca se edita un caso para que pase un test.**» Los 33 ficheros de
+`testdata/plazos/` se leen tal cual, con su entrada, su calendario declarado y su resultado esperado.
+
+## Tareas
+
+| ID | Tarea | Specs | Ruta | Commit |
+|---|---|---|---|---|
+| T1 | Tipos de entrada y salida del cálculo, con `rule`, `starts_on`, `skipped[]`, `deadline`, `warnings[]` y los estados (`computed`, `no_deadline`, `pending_human_decision`, `calendar_missing`, `assumed`, `extension_after_deadline`) | S1, S3, S4 | `internal/plazos/` | — |
+| T2 | Cómputo en días hábiles y naturales, con el inicio del 30.3 y la prórroga del 30.5 | S1, S3 | `internal/plazos/` | — |
+| T3 | Meses y años con el anclaje del 30.4, incluido el día inexistente | S1, S3 | `internal/plazos/` | — |
+| T4 | Horas: 24 como límite, más de 24 rechazado, horas hábiles | S1, S3 | `internal/plazos/` | — |
+| T5 | Discrepancia de ámbitos del 30.6 y presentación electrónica en inhábil del 31.2.b | S1, S3 | `internal/plazos/` | — |
+| T6 | Ampliaciones según las tres decisiones del propietario | S5 | `internal/plazos/` | — |
+| T7 | Cargar los 33 casos y compararlos con el motor, sin editar ninguno | S6 | `internal/plazos/` | — |
+| T8 | Calendarios: interfaz pura que recibe un consultor de días inhábiles; sin calendario, `calendar_missing` | S2, S4 | `internal/plazos/` | — |
+
+## Reglas para quien lo ejecute
+
+- Un caso que no pase se investiga, **nunca se edita**. Si un caso está mal, se para y se informa con
+  el razonamiento: puede ser un error del caso o del motor, y eso lo decide el propietario.
+- El calendario entra como función o interfaz, no como fichero: leer `data/calendarios/` es CAL-01.
+- Nada de `time.Now`: la fecha de hoy es un argumento.
+- Cada día saltado lleva su motivo y su fuente; sin eso, el resultado no sale.
+- Tests con `CGO_ENABLED=0`, sin red.
+- Documentación en español, identificadores en inglés.
+
+## Log
+
+### L1 — Instrucción del propietario, literal (2026-11-30)
+
+> ok a todas tus recomendaciones
+
+Sobre las tres preguntas de `docs/plazos.md` §3: días de ampliación desde el siguiente al vencimiento;
+exceso del tope rechazado con `usage`; tope en meses o años a `pending_human_decision`.
