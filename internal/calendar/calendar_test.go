@@ -429,3 +429,48 @@ func TestHolidayOnAWeekendIsAccepted(t *testing.T) {
 		t.Errorf("the day must keep its motive and URL, got %+v", cal.Days[0])
 	}
 }
+
+// TestRegionalCalendarsKeepTheNationalWorkingDays: a regional calendar answers
+// only for itself — there is no fallback to the state file — so a regional file
+// that forgets a national holiday makes the engine count that day as working
+// for that scope. This guards the next batches: every regional calendar must
+// declare every national day that falls on a weekday.
+//
+// National days that fall on a weekend are excluded from the check on purpose:
+// communities move or substitute them (1 November 2026 is a Sunday and the
+// files declare 2 November instead), and that is declared day by day in each
+// file.
+func TestRegionalCalendarsKeepTheNationalWorkingDays(t *testing.T) {
+	cals := repositoryCalendars(t)
+
+	national := map[int][]Day{}
+	for _, c := range cals {
+		if c.Scope != ScopeState {
+			continue
+		}
+		for _, d := range c.Days {
+			if wd := d.Date.Weekday(); wd != time.Saturday && wd != time.Sunday {
+				national[c.Year] = append(national[c.Year], d)
+			}
+		}
+	}
+	if len(national) == 0 {
+		t.Fatal("no state calendar found: the cross-check would pass over nothing")
+	}
+
+	for _, c := range cals {
+		if c.Scope == ScopeState {
+			continue
+		}
+		declared := map[plazos.Date]bool{}
+		for _, d := range c.Days {
+			declared[d.Date] = true
+		}
+		for _, nat := range national[c.Year] {
+			if !declared[nat.Date] {
+				t.Errorf("%s %d does not declare the national day %s (%s): a regional calendar has no fallback to the state file, so that day would be counted as working",
+					c.Scope, c.Year, nat.Date, nat.Reason)
+			}
+		}
+	}
+}

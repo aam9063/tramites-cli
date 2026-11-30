@@ -26,8 +26,8 @@ const errHintTranscribedData = "the calendar files under data/calendarios/ are t
 
 // Validate checks every hard rule of AGENTS.md §5.1 row CAL-01 against
 // one calendar value: real dates, motive and official URL on every day,
-// no duplicates, no day repeated onto the weekend the weekly rule
-// already covers, and the weekly rule itself mandatory (PLZ-01
+// no duplicates, no day outside its own year, and the weekly rule itself
+// mandatory (PLZ-01
 // verification gap 1: without it the engine would answer Sunday as a
 // deadline in silence). Validation errors reporting a real file must be
 // fixed on the file, never by loosening a rule here.
