@@ -148,3 +148,19 @@ calcular** en vez de elegir:
   un plazo **de horas** presentado en inhábil no tiene regla: `pending_human_decision` (plz17);
 - un acto presunto no tiene plazo de recurso cerrado: `no_deadline` (plz31).
 
+### L6 — Entrega D abierta: la última (2026-11-30)
+
+Ampliaciones: plz29, plz30, plz32 y plz33. Es la entrega que aplica las tres decisiones que el
+propietario tomó y que están en `docs/plazos.md` §3.0:
+
+1. Los días concedidos corren **desde el día siguiente al vencimiento original**, marcado como
+   interpretación.
+2. Una petición que **excede la mitad** del plazo se rechaza, con el máximo en la pista.
+3. El tope de una ampliación sobre un plazo **de meses o años** devuelve `pending_human_decision`.
+
+Y el resto del art. 32: la ampliación es una entrada explícita con su fecha de concesión (sin ella se
+calcula el plazo original), y una concesión igual o posterior al vencimiento es error
+`extension_after_deadline` (plz32). Para plazos de recurso, el aviso `extension_not_assumed` (plz30).
+
+Con esta entrega el motor queda completo: 33 de 33.
+
