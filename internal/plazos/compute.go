@@ -15,9 +15,10 @@ const (
 	TriggerAdministrativeSilence Trigger = "administrative_silence"
 )
 
-// Unit says how a deadline is measured. Slice A of PLZ-01 implements only
-// the two day units of art. 30.2; months, years (art. 30.4) and hours
-// (art. 30.1) are later slices and are refused with pending_human_decision.
+// Unit says how a deadline is measured. Slices A and B of PLZ-01 implement
+// the two day units of art. 30.2 and the month and year units of art. 30.4;
+// hours (art. 30.1) are later slices and are refused with
+// pending_human_decision.
 type Unit string
 
 const (
@@ -28,6 +29,13 @@ const (
 	// the European Union (art. 30.2, second paragraph). It is an entry of
 	// the computation, never an inference.
 	UnitNaturalDay Unit = "natural_day"
+	// UnitMonth: plazo de meses. Art. 30.4 anchors the deadline to the day
+	// of the notification in the target month, not to the day the count
+	// starts on (docs/plazos.md §2.4, §3.8).
+	UnitMonth Unit = "month"
+	// UnitYear: plazo de años. Same art. 30.4 anchor as UnitMonth, on the
+	// target year.
+	UnitYear Unit = "year"
 )
 
 // Status is the conceptual state of one computation result (T1 of PLZ-01).
@@ -50,6 +58,7 @@ const (
 const (
 	article30_2 = "art. 30.2"
 	article30_3 = "art. 30.3"
+	article30_4 = "art. 30.4"
 	article30_5 = "art. 30.5"
 	article30_6 = "art. 30.6"
 )
@@ -124,6 +133,8 @@ func Compute(in Input) Result {
 		return computeBusinessDays(in, startsOn, withArticle(articles, article30_3))
 	case UnitNaturalDay:
 		return computeNaturalDays(in, startsOn, articles)
+	case UnitMonth, UnitYear:
+		return computeMonthsYears(in, monthsArticles(in))
 	default:
 		return refusal(articles, "unit "+string(in.Unit)+" is not implemented yet: months, years and hours are later slices of PLZ-01")
 	}
@@ -138,7 +149,13 @@ func appliedArticles(in Input) []string {
 	}
 	// Art. 30.2 rules both day units: it excludes the non-working days
 	// from business days and it is what lets natural days be an entry.
-	articles = append(articles, article30_2)
+	// Month and year units are governed by art. 30.4 and build their own
+	// list in monthsArticles, so citing 30.2 in a refused month input
+	// would name an article that does not apply.
+	switch in.Unit {
+	case UnitBusinessDay, UnitNaturalDay:
+		articles = append(articles, article30_2)
+	}
 	return articles
 }
 
@@ -156,6 +173,18 @@ func withArticle(articles []string, article string) []string {
 	out := make([]string, len(articles), len(articles)+1)
 	copy(out, articles)
 	return append(out, article)
+}
+
+// monthsArticles builds the article list of a month or year computation:
+// art. 30.6 when two calendars enter, and art. 30.4 for the unit itself.
+// The start rule (art. 30.3) and the deferral (art. 30.5, when it fires)
+// are appended by finishComputed.
+func monthsArticles(in Input) []string {
+	articles := make([]string, 0, 2)
+	if in.BodyCalendar != nil {
+		articles = append(articles, article30_6)
+	}
+	return withArticle(articles, article30_4)
 }
 
 // refusal builds a result for an input the engine declines to compute: no
@@ -262,22 +291,63 @@ func computeNaturalDays(in Input, startsOn Date, articles []string) Result {
 
 	// Counted day number k is the civil date OccurredOn + k, so the
 	// nominal deadline of an Amount of natural days is OccurredOn + Amount.
-	deadline := in.OccurredOn.AddDays(in.Amount)
+	nominal := in.OccurredOn.AddDays(in.Amount)
+	deadline, res, extended, why := pushToWorkingDay(in, res, nominal)
+	if why != "" {
+		return withCalendarMissing(res, why)
+	}
+	return finishComputed(res, deadline, extended, articles)
+}
 
+// computeMonthsYears computes a deadline measured in months or years
+// (art. 30.4). Following docs/plazos.md §2.4 and §3.8, the anchor is the
+// day of the notification, publication or administrative silence — not the
+// day the count starts on: the deadline falls on that same day of month in
+// the target month or year, or on the last day of that month when the day
+// does not exist. The count still starts on the day after the event
+// (art. 30.3), and a non-working deadline day defers under art. 30.5, the
+// uniform reading recorded in §2.4 (cases plz10 and plz14). Months and
+// years never walk skipped[] day by day; only an art. 30.5 push adds
+// entries there.
+func computeMonthsYears(in Input, articles []string) Result {
+	res := baseResult(articles, in.OccurredOn.AddDays(1))
+
+	nominal := anchoredDeadline(in.OccurredOn, in.Amount, in.Unit)
+	deadline, res, extended, why := pushToWorkingDay(in, res, nominal)
+	if why != "" {
+		return withCalendarMissing(res, why)
+	}
+	return finishComputed(res, deadline, extended, articles)
+}
+
+// pushToWorkingDay applies art. 30.5 to a nominal deadline: while it falls
+// on a non-working day, each day is recorded in skipped[] with its motive
+// and source and the deadline moves to the next civil day, until it
+// reaches the first working day. It returns the final deadline, the result
+// with the skipped walk filled in, whether art. 30.5 fired (so it can be
+// cited in Articles), and an explanatory warning when the calendar cannot
+// answer (ok false — in that case no deadline may ever be reported).
+func pushToWorkingDay(in Input, res Result, nominal Date) (Date, Result, bool, string) {
 	extended := false
+	deadline := nominal
 	for {
 		verdict, ok := in.dayOff(deadline)
 		if !ok {
-			return withCalendarMissing(res, "the calendar cannot say whether "+deadline.String()+" is working")
+			return Date{}, res, extended, "the calendar cannot say whether " + deadline.String() + " is working"
 		}
 		if !verdict.NonWorking {
-			break
+			return deadline, res, extended, ""
 		}
 		extended = true
 		res.Skipped = append(res.Skipped, SkippedDay{Date: deadline, Motive: verdict.Motive, Source: sourceOf(verdict, "calendar")})
 		deadline = deadline.AddDays(1)
 	}
+}
 
+// finishComputed closes a computed result: it cites art. 30.5 when the
+// push fired and always the start rule (art. 30.3), and reports the
+// deadline with status computed.
+func finishComputed(res Result, deadline Date, extended bool, articles []string) Result {
 	out := articles
 	if extended {
 		// Art. 30.5 acted on this result: cite it before the start rule.
