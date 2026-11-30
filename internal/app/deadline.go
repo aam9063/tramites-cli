@@ -125,11 +125,11 @@ type DeadlineResult struct {
 	AttributionLines []string
 }
 
-// Envelope assembles the §6.1 success envelope for this result. The wire
-// carries the CORE-01 frame for now — schema_version (stamped by
-// internal/output), meta, sources[] and warnings[]; the deadline payload
-// of docs/ARRANQUE.md §4.3 (rule, starts_on, deadline, skipped) waits for
-// its schema, which app does not own.
+// Envelope assembles the §6.1 success envelope for this result: the
+// CORE-01 frame — schema_version (stamped by internal/output), meta,
+// sources[] and warnings[] — with the §4.3 deadline payload fused into
+// the same top-level object (S2, REF-01), built from what DeadlineResult
+// already carries. The engine is not touched here.
 func (r DeadlineResult) Envelope() model.Envelope {
 	warnings := make([]model.Warning, 0, len(r.Warnings)+1)
 	warnings = append(warnings, model.Warning{
@@ -144,12 +144,64 @@ func (r DeadlineResult) Envelope() model.Envelope {
 		}
 		warnings = append(warnings, model.Warning{Code: code, Message: message})
 	}
+	payload := &model.DeadlinePayload{
+		Input:   r.inputEcho(),
+		Rule:    r.Rule,
+		Status:  r.Status,
+		Skipped: payloadDays(r.Skipped),
+	}
+	if !r.StartsOn.IsZero() {
+		payload.StartsOn = civilISO(r.StartsOn)
+	}
+	// A deadline exists only when the engine computed one: HasDeadline
+	// guards the field, so nothing absent appears as a fabricated date —
+	// and a refusal never reaches this path (§6.3 carries it instead).
+	if r.HasDeadline {
+		payload.Deadline = civilISO(r.Deadline)
+	}
 	return model.Envelope{
-		Meta:     model.Meta{DataAsOf: r.DataAsOf},
-		Sources:  r.Sources,
-		Warnings: warnings,
+		Meta:            model.Meta{DataAsOf: r.DataAsOf},
+		DeadlinePayload: payload,
+		Sources:         r.Sources,
+		Warnings:        warnings,
 	}
 }
+
+// inputEcho is the §4.3 input: the CLI entry verbatim, with the arrays
+// the manual shows as arrays even when they carry nothing punctured
+// (§4.3 shows extra_non_working: []).
+func (r DeadlineResult) inputEcho() model.DeadlineInput {
+	eo := r.Input.ExtraNonWorking
+	if eo == nil {
+		eo = []string{}
+	}
+	return model.DeadlineInput{
+		From:            r.Input.From,
+		Amount:          r.Input.Amount,
+		Unit:            r.Input.Unit,
+		Scopes:          r.Input.Scopes,
+		ExtraNonWorking: eo,
+	}
+}
+
+// payloadDays maps the skipped rows to the wire shape: ISO date, the
+// transcribed reason text, and the source the citation needs (the
+// resolution identifier or URL the row already carries).
+func payloadDays(rows []SkippedRow) []model.SkippedDay {
+	out := make([]model.SkippedDay, 0, len(rows))
+	for _, s := range rows {
+		out = append(out, model.SkippedDay{
+			Date:   civilISO(s.Date),
+			Reason: s.Reason,
+			Source: s.Source,
+		})
+	}
+	return out
+}
+
+// civilISO renders a civil date at midnight UTC as its ISO form. The
+// midnight keeps the civil day: no zone conversion ever happens here.
+func civilISO(t time.Time) string { return t.Format("2006-01-02") }
 
 // cliUnits maps the CLI unit spellings of docs/ARRANQUE.md §5.1 to the
 // engine's own Unit names, which are never renamed: this is the boundary

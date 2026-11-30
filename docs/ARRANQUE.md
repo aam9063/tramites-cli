@@ -163,7 +163,7 @@ Unidad: `dir3`, `name`, `level`, `parent_dir3`, `root_dir3`, `administration`, `
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "input": {"from": "2026-12-18", "amount": 10, "unit": "business_days", "scopes": ["state", "region:CV"], "extra_non_working": []},
   "rule": "Ley 39/2015, art. 30.2 y 30.4",
   "starts_on": "2026-12-21",
@@ -179,6 +179,9 @@ Unidad: `dir3`, `name`, `level`, `parent_dir3`, `root_dir3`, `administration`, `
 ```
 
 (Fechas y días del ejemplo, ilustrativos: los reales salen de los calendarios transcritos.)
+
+`schema_version` es **2** desde REF-01: la versión 1 era el sobre sin la carga del plazo. El ejemplo de
+arriba se corrigió para no contradecir al binario.
 
 `internal/plazos` es **puro** (sin red, sin disco, sin reloj: la fecha "hoy" entra como argumento) y **de riesgo alto**.
 

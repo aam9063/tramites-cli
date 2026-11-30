@@ -106,6 +106,9 @@ go test -count=1 ./internal/output/ -run TestReadableGolden
 step "golden — deadline command readable, 100/60/52 columns, color/no-color, UTF-8/ASCII, and the --json envelope (CMD-01 T6)"
 go test -count=1 ./internal/cli/ -run TestDeadlineGolden
 
+step "esquema — goldens del contrato JSON validados contra schemas/ (REF-01 T4, CORE-01)"
+go test -count=1 ./internal/output/ -run 'TestGoldenValidatesAgainstSchemas|TestPopulatedEnvelopeValidatesAgainstSchema'
+
 step "ancho — deadline page fits 40 to 140 columns in cells (CMD-01 T6 on the AGENTS width rule)"
 go test -count=1 ./internal/cli/ -run TestDeadlineRenderFitsEveryWidth
 

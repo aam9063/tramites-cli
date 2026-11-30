@@ -57,6 +57,13 @@ func TestGoldenValidatesAgainstSchemas(t *testing.T) {
 	if err := validateAgainst(parseJSONValue(t, mustGolden(t, "error-calendar-missing.json")), failure); err != nil {
 		t.Errorf("error golden violates error-envelope.schema.json: %v", err)
 	}
+
+	// REF-01 (T4): the deadline golden is the real --json bytes of a real
+	// case, regenerated from the binary path, so the §4.3 payload travels
+	// validated against the schema, not a hand-written fixture.
+	if err := validateAgainst(parseJSONValue(t, mustGolden(t, "cmd-deadline-envelope.json")), success); err != nil {
+		t.Errorf("deadline envelope golden violates envelope.schema.json: %v", err)
+	}
 }
 
 // TestPopulatedEnvelopeValidatesAgainstSchema proves the array paths in
@@ -76,47 +83,93 @@ func TestValidatorCatchesSchemaViolations(t *testing.T) {
 	success := loadSchema(t, "envelope.schema.json")
 	failure := loadSchema(t, "error-envelope.schema.json")
 
+	// deadlineEnvelope is a minimal valid v2 envelope with the §4.3
+	// payload, addressed one field at a time by the violation cases.
+	deadlineEnvelope := func(mutate func(map[string]any)) map[string]any {
+		doc := map[string]any{
+			"schema_version": json.Number("2"),
+			"meta":           map[string]any{"not_affiliated": true},
+			"input": map[string]any{
+				"from": "2026-12-18", "amount": json.Number("10"), "unit": "business_days",
+				"scopes": []any{"state"}, "extra_non_working": []any{},
+			},
+			"rule":      "Ley 39/2015, art. 30.2 y 30.4",
+			"starts_on": "2026-12-21",
+			"deadline":  "2027-01-05",
+			"skipped":   []any{map[string]any{"date": "2026-12-25", "reason": "Inhábil en todo el territorio nacional.", "source": "BOE-A-2025-23702"}},
+			"status":    "computed",
+			"sources":   []any{},
+			"warnings":  []any{},
+		}
+		mutate(doc)
+		return doc
+	}
+
 	violations := []struct {
 		name   string
 		schema map[string]any
 		doc    map[string]any
 	}{
 		{"schema_version wrong const", success, map[string]any{
-			"schema_version": json.Number("2"),
-			"meta":           map[string]any{"not_affiliated": true},
-			"sources":        []any{},
-			"warnings":       []any{}}},
-		{"meta missing not_affiliated", success, map[string]any{
-			"schema_version": json.Number("1"),
-			"meta":           map[string]any{},
-			"sources":        []any{},
-			"warnings":       []any{}}},
-		{"not_affiliated false", success, map[string]any{
-			"schema_version": json.Number("1"),
-			"meta":           map[string]any{"not_affiliated": false},
-			"sources":        []any{},
-			"warnings":       []any{}}},
-		{"unknown top-level property", success, map[string]any{
 			"schema_version": json.Number("1"),
 			"meta":           map[string]any{"not_affiliated": true},
 			"sources":        []any{},
-			"warnings":       []any{},
-			"extra":          json.Number("1")}},
-		{"data_as_of not a date", success, map[string]any{
-			"schema_version": json.Number("1"),
-			"meta":           map[string]any{"not_affiliated": true, "data_as_of": "15/01/2027"},
-			"sources":        []any{},
 			"warnings":       []any{}}},
-		{"source missing name", success, map[string]any{
-			"schema_version": json.Number("1"),
-			"meta":           map[string]any{"not_affiliated": true},
-			"sources":        []any{map[string]any{"url": "https://example.com"}},
-			"warnings":       []any{}}},
-		{"warning without code", success, map[string]any{
-			"schema_version": json.Number("1"),
+		{"schema_version 3 does not exist", success, map[string]any{
+			"schema_version": json.Number("3"),
 			"meta":           map[string]any{"not_affiliated": true},
 			"sources":        []any{},
-			"warnings":       []any{map[string]any{"message": "m"}}}},
+			"warnings":       []any{}}},
+		{"meta missing not_affiliated", success, deadlineEnvelope(func(d map[string]any) {
+			d["meta"] = map[string]any{}
+		})},
+		{"not_affiliated false", success, deadlineEnvelope(func(d map[string]any) {
+			d["meta"] = map[string]any{"not_affiliated": false}
+		})},
+		{"unknown top-level property", success, deadlineEnvelope(func(d map[string]any) {
+			d["data"] = d["input"] // §4.3: the payload never nests
+			delete(d, "input")
+		})},
+		{"data_as_of not a date", success, deadlineEnvelope(func(d map[string]any) {
+			d["meta"] = map[string]any{"not_affiliated": true, "data_as_of": "15/01/2027"}
+		})},
+		{"source missing name", success, deadlineEnvelope(func(d map[string]any) {
+			d["sources"] = []any{map[string]any{"url": "https://example.com"}}
+		})},
+		{"warning without code", success, deadlineEnvelope(func(d map[string]any) {
+			d["warnings"] = []any{map[string]any{"message": "m"}}
+		})},
+		{"input missing from", success, deadlineEnvelope(func(d map[string]any) {
+			input := d["input"].(map[string]any)
+			delete(input, "from")
+		})},
+		{"input unknown property scope", success, deadlineEnvelope(func(d map[string]any) {
+			input := d["input"].(map[string]any)
+			input["scope"] = "state"
+		})},
+		{"input amount not an integer", success, deadlineEnvelope(func(d map[string]any) {
+			input := d["input"].(map[string]any)
+			input["amount"] = "ten"
+		})},
+		{"input unit outside the accepted spellings", success, deadlineEnvelope(func(d map[string]any) {
+			input := d["input"].(map[string]any)
+			input["unit"] = "weeks"
+		})},
+		{"starts_on not a date", success, deadlineEnvelope(func(d map[string]any) {
+			d["starts_on"] = "21-12-2026"
+		})},
+		{"deadline with the wrong type", success, deadlineEnvelope(func(d map[string]any) {
+			d["deadline"] = json.Number("5")
+		})},
+		{"skipped day missing source", success, deadlineEnvelope(func(d map[string]any) {
+			d["skipped"] = []any{map[string]any{"date": "2026-12-25", "reason": "Inhábil en todo el territorio nacional."}}
+		})},
+		{"skipped day unknown property", success, deadlineEnvelope(func(d map[string]any) {
+			d["skipped"] = []any{map[string]any{"date": "2026-12-25", "reason": "r", "source": "BOE-A-2025-23702", "scope": "Estado"}}
+		})},
+		{"status outside the statuses this command produces", success, deadlineEnvelope(func(d map[string]any) {
+			d["status"] = "guessed"
+		})},
 		{"error envelope without error", failure, map[string]any{}},
 		{"untyped error", failure, map[string]any{
 			"error": map[string]any{"message": "m", "exit_code": json.Number("4")}}},
