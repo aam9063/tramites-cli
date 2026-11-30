@@ -180,12 +180,14 @@ func countExplanation(res app.DeadlineResult, m output.Mode) string {
 			"cuentan todos los días naturales, también sábados y domingos (art. 30.2)."
 	case "months":
 		return "El plazo vence el mismo día del mes de la notificación (art. 30.4); " +
-			"el cómputo arranca el día siguiente (art. 30.3) y un vencimiento que cae" +
-			" en día inhábil pasa al siguiente hábil (art. 30.5)."
+			"si ese día no existe en el mes de vencimiento, vence el último día del mes" +
+			" (art. 30.4). El cómputo arranca el día siguiente (art. 30.3) y un vencimiento" +
+			" que cae en día inhábil pasa al siguiente hábil (art. 30.5)."
 	case "years":
 		return "El plazo vence el mismo día del año de la notificación (art. 30.4); " +
-			"el cómputo arranca el día siguiente (art. 30.3) y un vencimiento que cae" +
-			" en día inhábil pasa al siguiente hábil (art. 30.5)."
+			"si ese día no existe en el año de vencimiento, vence el último día del mes" +
+			" (art. 30.4). El cómputo arranca el día siguiente (art. 30.3) y un vencimiento" +
+			" que cae en día inhábil pasa al siguiente hábil (art. 30.5)."
 	}
 	return ""
 }
