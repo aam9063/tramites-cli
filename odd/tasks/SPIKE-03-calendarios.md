@@ -62,3 +62,18 @@ De `docs/ARRANQUE.md` §2.5 y `docs/legal.md` §5: descarga en bloque, `User-Age
 ### L1 — Instrucción del propietario, literal (2026-11-30)
 
 > continua. No pares hasta terminar, solo pregunta cuando sea necesario
+
+### L2 — Incidente: primer intento sin resultado (2026-11-30)
+
+El primer worker pasó **131 turnos y 142 llamadas sin escribir un solo fichero**: `data/` no existía
+y el árbol estaba limpio. No hay evidencia de que estuviera atascado en una fuente concreta, y sí de
+que el alcance era demasiado ancho para una sola pasada: 21 resoluciones oficiales, cada una con su
+verificación de enlace, a una petición por minuto.
+
+Parte del incidente fue del orquestador: se cambió de rama mientras el worker estaba en marcha, de
+modo que su contexto de trabajo dejó de ser el que tenía al arrancar. No hubo escritura parcial que
+lamentar, porque no hubo escritura.
+
+**Replanteo**: se entrega por partes y escribiendo en cuanto se verifica cada ámbito, no al final.
+Esta rama hace **AGE 2026 y 2027**, que es lo que desbloquea los casos de plazos y la validación del
+calendario. Las 19 comunidades van en una tarea aparte, con su propio PR y su propia revisión.
