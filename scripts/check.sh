@@ -87,8 +87,10 @@ go test ./...
 step "calendars (data/calendarios/)"
 bash scripts/check-calendars.sh
 
+step "arquitectura — ARCH-01 import rules as tests (internal/arch)"
+go test ./internal/arch/
+
 step "PENDIENTE checks not implemented yet (this list is expected to shrink)"
-echo "PENDIENTE: arquitectura — import rules as tests (ARCH-01; §8.2 layers, stdout only in output)."
 echo "PENDIENTE: plazos — reference cases in testdata/plazos/ vs the engine (SPIKE-04 transcribes; PLZ-* consume)."
 echo "PENDIENTE: golden — readable/JSON golden files at 100 and 60 columns, color and ASCII (CORE-01)."
 echo "PENDIENTE: ancho — readable output must fit 40 to 140 columns (CORE-01)."
