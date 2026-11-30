@@ -72,7 +72,7 @@ No he encontrado ninguna CLI ni servidor MCP que haga esto. Repite la búsqueda 
 - **Qué es (confirmado).** El SIA cumple la obligación de las administraciones de publicar y mantener actualizada la relación de sus procedimientos (artículo 21.4 de la Ley 39/2015). Se consulta en el buscador de trámites del Punto de Acceso General, que filtra por materias, ámbito y código SIA.
 - **Cobertura (confirmado en el buscador).** Ámbitos: Administración del Estado, Autonómica, Local, Universidades y Otras Instituciones; filtro por las 17 comunidades más Ceuta y Melilla; unas 35 materias; búsqueda libre y por código SIA numérico.
 - **Exportación (confirmado en el buscador).** CSV y XML, **máximo 10.000 resultados** por descarga. En CSV se eligen hasta 25 campos: código de administración, ámbito, código SIA, comunidad, departamento, denominación, descripción, enlace web, efecto del silencio, forma de iniciación, materias, ministerio, nivel de administración electrónica, normativa, si pone fin a la vía administrativa, requisitos, tipo de trámite, tipología, unidad gestora y sistema de identificación. **La exportación la hace una persona desde el navegador** (ver 2.4): la CLI la consume con `data import <csv>`.
-- **No confirmado (SPIKE-01).** Los parámetros de la exportación (la página no los documenta), si existe una descarga completa o una API, cómo partir el catálogo en consultas de menos de 10.000 (por ámbito, comunidad o materia) y con qué frecuencia cambia.
+- **No confirmado (SPIKE-01).** Bajo qué URL se sirve la exportación (si bajo `/buscador` o fuera, que es lo que decide si puede automatizarse), los parámetros de esa exportación (la página no los documenta), si existe una descarga completa o una API, cómo se parte el catálogo en exportaciones de menos de 10.000 resultados **hechas a mano** desde el buscador y con qué frecuencia cambia.
 
 ### 2.2 Oficinas y unidades: DIR3
 
@@ -512,7 +512,7 @@ Copia de `.github/workflows/ci.yml` de trafico-cli con estos cambios:
 | Calendario mal transcrito | Cada día con su URL oficial, revisión tuya por PR, validación automática, enlaces erróneos del portal comprobados a mano |
 | Calendario de un año aún no publicado | `calendar_missing`; recordatorio anual en CI |
 | Fiestas locales no incluidas | Se dice en cada cálculo; `--extra-inhabil` |
-| El buscador de trámites no permite exportar todo o cambia | SPIKE-01; partición por ámbito y comunidad; `source_changed`; job nocturno |
+| El buscador de trámites no permite exportar todo o cambia | SPIKE-01; con la importación manual, el usuario parte por ámbito y comunidad; `source_changed`; job nocturno |
 | El acceso automatizado al buscador no está permitido | H-03; si es no-go, el SIA se limita a lo que el usuario exporte a mano e importe con `data import <csv>` |
 | Ficheros de DIR3 grandes o caídos (hay quejas de enlaces rotos en la ficha) | Descarga incremental si existe, reintento educado, la instantánea anterior sigue valiendo |
 | Interpretarse como asesoramiento jurídico | P-09, aviso fijo, review gate |
@@ -532,7 +532,7 @@ Prefijos: H, SPIKE, OPS, CORE, ARCH, SRC, CAL, PLZ, SRCH, CMD, MCP, TUI, WATCH, 
 | H-02 | Repo con `main` y `dev` (por defecto `dev`) y reglas de protección | | Reglas activas y anotadas |
 | H-03 | **Puerta legal:** aviso legal de `administracion.gob.es` (cita de origen; acceso automatizado), condiciones de datos.gob.es para DIR3, condiciones del BOE; consulta escrita si hay duda | | `docs/legal.md` con citas y decisión go/no-go por fuente, firmada por ti |
 | H-04 | Imagen original para el banner (sin escudos ni logos) | | `assets/banner/banner.png` con su licencia en el README |
-| SPIKE-01 | SIA: parámetros de la exportación CSV y XML, cómo cubrir todo el catálogo con consultas de menos de 10.000, frecuencia de cambio, si hay descarga completa o API; capturar fixtures | H-03 | `docs/fuentes.md#sia`, `testdata/sia/` |
+| SPIKE-01 | SIA **sin descarga automatizada** (2.4): URL que sirve la exportación y si cae bajo `/buscador`; parámetros de la exportación CSV y XML; cómo parte el usuario el catálogo en exportaciones de menos de 10.000; frecuencia de cambio; si existe descarga completa o API; capturar fixtures de un CSV exportado a mano | H-03 | `docs/fuentes.md#sia`, `testdata/sia/` |
 | SPIKE-02 | DIR3: ficheros, formatos (RDF/XML, Excel), tamaños, campos de oficinas, horarios, actualización | H-03 | `docs/fuentes.md#dir3`, `testdata/dir3/` |
 | SPIKE-03 | Calendarios: transcribir AGE 2026 y 2027 y las 19 comunidades de 2026 y las que ya tengan 2027, cada día con su URL; comprobar cada enlace a mano | | `data/calendarios/` revisado por ti |
 | SPIKE-04 | `docs/plazos.md`: reglas de los artículos 30 y 31 de la Ley 39/2015 con su texto del BOE y 30 casos de referencia a mano | | `docs/plazos.md` y `testdata/plazos/` revisados por ti |
