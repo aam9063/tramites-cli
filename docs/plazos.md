@@ -649,7 +649,7 @@ fuente del BOE, y no ficha alguna se marca como validada hasta que el propietari
 | plz29 | art. 32.1 (fuera de los arts. 30 y 31) | ampliación de la mitad, declarada como dependencia externa; con regla en §3.1 (puntos 1 a 3) |
 | plz30 | arts. 122.1 y 124.1 (fuera de los arts. 30 y 31) | plazos de recurso sobre acto expreso: plazo base de un mes más aviso `extension_not_assumed` (§3.1); pendiente de revisión |
 | plz31 | arts. 122.1 y 124.1 (fuera de los arts. 30 y 31) | recurso contra acto presunto: sin vencimiento, `no_deadline` (§3.1) |
-| plz32 | art. 32.3 (fuera de los arts. 30 y 31) | ampliación pedida en el día del vencimiento: error `extension_after_deadline` (§3.1) |
+| plz32 | art. 32.3 (fuera de los arts. 30 y 31) | ampliación pedida **y concedida** después del vencimiento: error `extension_after_deadline` (§3.1 puntos 1 y 3) |
 | plz33 | art. 32.1 (fuera de los arts. 30 y 31) | tope de ampliación: la mitad de 5 días hábiles redondeada hacia abajo, máximo 2 (§3.1) |
 
 La interpretación marcada en cada ficha queda descrita en el propio JSON y en §2 de este
