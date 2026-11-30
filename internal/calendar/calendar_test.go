@@ -209,13 +209,6 @@ func TestParseRefusesBrokenCalendars(t *testing.T) {
 			wantMsg: "duplicated",
 		},
 		{
-			name:    "day declared on a Saturday is refused (the weekly rule already covers it)",
-			weekly:  stateWeekly,
-			days:    []string{day("2026-01-03", "Inhábil en todo el territorio nacional.", "https://example.test/boe/TEST-1")},
-			scope:   "state",
-			wantMsg: "weekly",
-		},
-		{
 			name:    "unknown weekly token is refused",
 			weekly:  "\nweekly_non_working: [saturday, sabbath]",
 			days:    []string{day("2026-01-01", "Inhábil en todo el territorio nacional.", "https://example.test/boe/TEST-1")},
@@ -411,5 +404,73 @@ func TestScopeAndYearResolution(t *testing.T) {
 	// answers its own year, but only its own scope.
 	if _, ok := idx.NewLookup("local").NonWorking(mustDate(t, "2026-01-01")); ok {
 		t.Errorf("local scope answered while no local calendar is loaded, want ok=false")
+	}
+}
+
+// TestHolidayOnAWeekendIsAccepted: a real holiday can fall on a Saturday — 28
+// February 2026 is Día de Andalucía — and the official resolution lists it. The
+// first version of this validator refused such days, which meant it refused
+// real official data. What must still hold is that the day keeps its motive and
+// its own URL, so nothing is invented.
+func TestHolidayOnAWeekendIsAccepted(t *testing.T) {
+	doc := sampleYAML(t, "region:AN"+"\n"+"2026", stateWeekly, `
+  - date: 2026-02-28
+    reason: "Día de Andalucía."
+    url: https://example.test/boja/TEST-1`)
+
+	cal, err := Parse([]byte(doc))
+	if err != nil {
+		t.Fatalf("a declared holiday on a Saturday must be accepted, got: %v", err)
+	}
+	if len(cal.Days) != 1 {
+		t.Fatalf("want the day kept, got %d days", len(cal.Days))
+	}
+	if cal.Days[0].Reason == "" || cal.Days[0].URL == "" {
+		t.Errorf("the day must keep its motive and URL, got %+v", cal.Days[0])
+	}
+}
+
+// TestRegionalCalendarsKeepTheNationalWorkingDays: a regional calendar answers
+// only for itself — there is no fallback to the state file — so a regional file
+// that forgets a national holiday makes the engine count that day as working
+// for that scope. This guards the next batches: every regional calendar must
+// declare every national day that falls on a weekday.
+//
+// National days that fall on a weekend are excluded from the check on purpose:
+// communities move or substitute them (1 November 2026 is a Sunday and the
+// files declare 2 November instead), and that is declared day by day in each
+// file.
+func TestRegionalCalendarsKeepTheNationalWorkingDays(t *testing.T) {
+	cals := repositoryCalendars(t)
+
+	national := map[int][]Day{}
+	for _, c := range cals {
+		if c.Scope != ScopeState {
+			continue
+		}
+		for _, d := range c.Days {
+			if wd := d.Date.Weekday(); wd != time.Saturday && wd != time.Sunday {
+				national[c.Year] = append(national[c.Year], d)
+			}
+		}
+	}
+	if len(national) == 0 {
+		t.Fatal("no state calendar found: the cross-check would pass over nothing")
+	}
+
+	for _, c := range cals {
+		if c.Scope == ScopeState {
+			continue
+		}
+		declared := map[plazos.Date]bool{}
+		for _, d := range c.Days {
+			declared[d.Date] = true
+		}
+		for _, nat := range national[c.Year] {
+			if !declared[nat.Date] {
+				t.Errorf("%s %d does not declare the national day %s (%s): a regional calendar has no fallback to the state file, so that day would be counted as working",
+					c.Scope, c.Year, nat.Date, nat.Reason)
+			}
+		}
 	}
 }

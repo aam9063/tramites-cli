@@ -98,18 +98,21 @@ func (l Lookup) NonWorking(day plazos.Date) (plazos.DayVerdict, bool) {
 	if !ok {
 		return plazos.DayVerdict{}, false
 	}
-	if entry.weekly[day.Weekday()] {
-		return plazos.DayVerdict{
-			NonWorking: true,
-			Motive:     plazos.MotiveWeekend,
-			Source:     entry.calendar.Source.URL,
-		}, true
-	}
+	// A declared day wins over the weekly rule: 28 February 2026 is Día de
+	// Andalucía and also a Saturday, and the citizen deserves the holiday's
+	// name and its resolution, not "weekend".
 	if d, ok := entry.days[day]; ok {
 		return plazos.DayVerdict{
 			NonWorking: true,
 			Motive:     plazos.MotiveHoliday,
 			Source:     d.URL,
+		}, true
+	}
+	if entry.weekly[day.Weekday()] {
+		return plazos.DayVerdict{
+			NonWorking: true,
+			Motive:     plazos.MotiveWeekend,
+			Source:     entry.calendar.Source.URL,
 		}, true
 	}
 	return plazos.DayVerdict{}, true

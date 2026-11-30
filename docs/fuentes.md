@@ -339,7 +339,39 @@ llevar el nombre a cada día. Mientras no se haga, la salida del motor explica
 el día con el texto del anexo, que es cierto pero pobre: dice que es inhábil,
 no qué se celebra. Es trabajo aparte y no se rellena de memoria.
 
-### No verificado
+### Calendarios autonómicos 2026 — SPIKE-03b, tanda 1 (2026-11-30)
+
+Esta tanda entrega **tres comunidades**: Andalucía, Aragón y Asturias. Canarias y Cantabria están
+transcritas y verificadas contra su resolución, pero **no entran todavía**: la condición de reutilización
+de sus boletines no está leída (`docs/legal.md` §7). Sus ficheros viven fuera de esta rama hasta que la
+puerta se abra.
+
+Tokens de ámbito del campo `scope`: `region:AN` (Andalucía), `region:AR` (Aragón), `region:AS`
+(Asturias). Los que faltan, cuando lleguen: `region:CN` (Canarias) y `region:CB` (Cantabria).
+
+Un fichero por comunidad en `data/calendarios/2026/` (`region-AN.yaml`, `region-AR.yaml`,
+`region-AS.yaml`), con la misma forma que los ficheros de la AGE.
+
+Verificados contra el boletín oficial de cada comunidad, una petición cada vez, con User-Agent
+`tramites-cli/0.0.0-spike`; cada enlace se abrió y la resolución se leyó literalmente antes de transcribir:
+
+- **region-AN.yaml** — Andalucía, 12 días. Orden de 24 de septiembre de 2025, por la que se determina el
+  calendario de días inhábiles a efectos de cómputos de plazos administrativos…, BOJA núm. 187, de
+  29/09/2025, pág. 26. Enlace verificado: la página del BOJA es esa resolución y los doce días se leen
+  literalmente en ella.
+- **region-AR.yaml** — Aragón, 12 días. Decreto 70/2025, de 9 de julio, del Gobierno de Aragón (BOA
+  núm. 135, de 16/07/2025, csv BOA20250716011). Su artículo segundo fija los días inhábiles a efectos de
+  cómputo de plazos (art. 30.7).
+- **region-AS.yaml** — Asturias, 12 días. Resolución de 30 de octubre de 2025, calendario de días
+  inhábiles a efectos de cómputo de plazos (BOPA núm. 228, de 26/11/2025, cód. 2025-09582).
+
+### Pendiente de la puerta legal
+
+- **Canarias** (11 días) y **Cantabria** (12 días): transcritas y verificadas contra sus resoluciones, sin
+  entrar en `dev` hasta leer la condición de reutilización de sus boletines. Canarias tiene 11 días y no 12
+  porque su decreto sustituye el descanso del lunes 7 de diciembre por el 30 de mayo, Día de Canarias; está
+  comprobado en el fundamento cuarto del decreto.
+## No verificado
 
 - La **lista de los 19 calendarios autonómicos de 2026 y 2027**, no está
   revisada ni transcrita aquí: es otra tarea.
