@@ -299,3 +299,48 @@ horarios los actualizan las propias oficinas») no quedó verificada aquí.
    son XLSX y la ruta
    `/ctt/dir3/descargas` es servida como cáscara genérica; el descargador debe
    apuntar a las URLs `/ctt/resources/Soluciones/238/Descargas/…` de la ficha.
+
+## Calendarios <a id="calendarios"></a>
+
+Alcance de esta pasada: el anexo estructurado del BOE es la fuente de la
+transcripción a `data/calendarios/`. Solo AGE; las 19 comunidades autónomas
+están fuera del alcance de esta pasada y van en otra tarea.
+
+Lo verificado y transcrito (2026-11-30), ambos a partir del **XML
+estructurado** del BOE (`diario_boe/xml.php`, HTTP 200), no de transcripción a
+mano del PDF:
+
+- **AGE 2026** `data/calendarios/2026/state.yaml` — Resolución de 18 de
+  noviembre de 2025, de la Secretaría de Estado de Función Pública.
+- **AGE 2027** `data/calendarios/2027/state.yaml` — Resolución de 5 de
+  noviembre de 2026, de la Secretaría de Estado de Función Pública.
+
+En cada fichero: identificador, fecha de publicación, fecha de transcripción,
+cita obligatoria de `docs/legal.md` §5 y en cada día su propia URL a la
+resolución que lo declara.
+
+### Nombres de las fiestas: pendiente, y por qué
+
+La resolución de la AGE **no nombra las fiestas**: su anexo dice «Día 25:
+Inhábil en todo el territorio nacional», sin decir cuál es. Por eso el campo
+`reason` de cada día reproduce ese texto literal y **no** el nombre de la
+fiesta. Los nombres están en otra resolución, la de fiestas laborales de la
+Dirección General de Trabajo:
+
+- 2026: Resolución de 17 de octubre de 2025, **BOE-A-2025-21667** (BOE de
+  28/10/2025), verificada: contiene la tabla por comunidades y con nombres
+  («Natividad del Señor», «Fiesta Nacional de España», …).
+- 2027: la resolución equivalente es la de 8 de octubre de 2026 (BOE de
+  13/10/2026), citada por el anexo de 2027; **su identificador no se ha
+  localizado todavía** y por eso no se cita.
+
+Mientras no se cruce esa tabla, la salida del motor explicará el día con el
+texto del anexo, que es cierto pero pobre: dice que es inhábil, no qué se
+celebra. Es un trabajo aparte y con fuente propia; no se rellena de memoria.
+
+### No verificado
+
+- La **lista de los 19 calendarios autonómicos de 2026 y 2027**, no está
+  revisada ni transcrita aquí: es otra tarea.
+- Las fiestas sustituibles y las fiestas autonómicas y locales de los anexos de
+  las dos resoluciones no se extraen del calendario estatal.
