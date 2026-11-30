@@ -71,7 +71,7 @@ No he encontrado ninguna CLI ni servidor MCP que haga esto. Repite la búsqueda 
 
 - **Qué es (confirmado).** El SIA cumple la obligación de las administraciones de publicar y mantener actualizada la relación de sus procedimientos (artículo 21.4 de la Ley 39/2015). Se consulta en el buscador de trámites del Punto de Acceso General, que filtra por materias, ámbito y código SIA.
 - **Cobertura (confirmado en el buscador).** Ámbitos: Administración del Estado, Autonómica, Local, Universidades y Otras Instituciones; filtro por las 17 comunidades más Ceuta y Melilla; unas 35 materias; búsqueda libre y por código SIA numérico.
-- **Exportación (confirmado en el buscador).** CSV y XML, **máximo 10.000 resultados** por descarga. En CSV se eligen hasta 25 campos: código de administración, ámbito, código SIA, comunidad, departamento, denominación, descripción, enlace web, efecto del silencio, forma de iniciación, materias, ministerio, nivel de administración electrónica, normativa, si pone fin a la vía administrativa, requisitos, tipo de trámite, tipología, unidad gestora y sistema de identificación.
+- **Exportación (confirmado en el buscador).** CSV y XML, **máximo 10.000 resultados** por descarga. En CSV se eligen hasta 25 campos: código de administración, ámbito, código SIA, comunidad, departamento, denominación, descripción, enlace web, efecto del silencio, forma de iniciación, materias, ministerio, nivel de administración electrónica, normativa, si pone fin a la vía administrativa, requisitos, tipo de trámite, tipología, unidad gestora y sistema de identificación. **La exportación la hace una persona desde el navegador** (ver 2.4): la CLI la consume con `data import <csv>`.
 - **No confirmado (SPIKE-01).** Los parámetros de la exportación (la página no los documenta), si existe una descarga completa o una API, cómo partir el catálogo en consultas de menos de 10.000 (por ámbito, comunidad o materia) y con qué frecuencia cambia.
 
 ### 2.2 Oficinas y unidades: DIR3
@@ -98,14 +98,15 @@ No he encontrado ninguna CLI ni servidor MCP que haga esto. Repite la búsqueda 
 ### 2.4 Condiciones de reutilización
 
 - **BOE (confirmado).** Reutilización libre con cita: "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado" o, si se transforma, "Basado en datos de la Agencia Estatal Boletín Oficial del Estado". Sin sugerir carácter oficial ni respaldo.
-- **`administracion.gob.es` (confirmado).** Su aviso legal prohíbe reproducir los contenidos sin citar su origen o pedir autorización, y dice que la información procede de fuentes públicas. Se cumple citando el origen en cada respuesta. **No dice nada del acceso automatizado al buscador**: lo resuelve H-03.
+- **`administracion.gob.es` (confirmado).** Su aviso legal prohíbe reproducir los contenidos sin citar su origen o pedir autorización, y dice que la información procede de fuentes públicas. Se cumple citando el origen en cada respuesta.
+- **Acceso automatizado al buscador: decidido en H-03 (2026-11-30), `docs/legal.md`.** El aviso legal no lo menciona, pero el `robots.txt` del portal sí y es explícito: abre todo el sitio a cualquier bot y «Se exceptua la URI /buscador», que es donde vive el buscador de trámites y su exportación. **Decisión: opción B.** Se pide autorización escrita a la Dirección General de Gobernanza Pública y, entre tanto, el SIA **no se descarga**: entra por `data import <csv>` con el fichero que exporta una persona. La consulta está redactada en `docs/consulta-sia.md`.
 - **datos.gob.es (confirmado).** Las condiciones generales permiten la reutilización comercial y no comercial, prohíben desnaturalizar la información y obligan a conservar los metadatos de fecha de actualización. H-03 confirma que la ficha de DIR3 se acoge a ellas.
 
 ### 2.5 Cortesía
 
 - Las fuentes se **descargan en bloque** y se consultan **en local**: `tramites data update` baja SIA y DIR3 a una base SQLite. Las búsquedas no tocan la red.
 - Por defecto, actualización como mucho una vez al día; `data update` respeta ese mínimo salvo `--force`.
-- Ritmo máximo de 1 petición por segundo durante la descarga del SIA partido en consultas; `User-Agent` honesto (`tramites-cli/<versión> (+URL del repo)`), nunca un correo personal.
+- Ritmo máximo de **1 petición por minuto**, dentro de la ventana **01:00-06:45 GMT**, como pide el `robots.txt` del portal: `Crawl-delay: 60`, `Visit-time: 0100-0645`, `Request-rate: 1/1m`. La regla anterior de este documento (1 petición por segundo) era 60 veces más rápida que lo que la fuente declara aceptar y se corrigió en H-03. `User-Agent` honesto (`tramites-cli/<versión> (+URL del repo)`), nunca un correo personal.
 - Ante `429`, `403` o un reto: parar y devolver `rate_limited` o `blocked`.
 
 ### 2.6 Marca y procedencia

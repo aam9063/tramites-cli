@@ -2,8 +2,9 @@
 
 - **Tarea**: H-03 (`docs/ARRANQUE.md` §14, Ola 0)
 - **Fecha de la evidencia**: 2026-11-30
-- **Estado**: **propuesta de decisión, pendiente de firma del propietario**. Ninguna fuente queda
-  habilitada por este documento hasta que la tabla final esté firmada.
+- **Estado**: **decidido y firmado el 2026-11-30** salvo donde se diga lo contrario. La firma del
+  SIA es la opción B (consulta escrita) con el respaldo de la importación manual mientras tanto. Las
+  tres fuentes restantes quedan en **GO** con sus condiciones de atribución.
 - **Alcance**: condiciones de reutilización y de acceso automatizado de las tres fuentes que usa
   `tramites-cli`. No es un informe jurídico y no sustituye una consulta formal.
 
@@ -255,15 +256,32 @@ tiene su propio aviso legal. Se aplican las dos condiciones.
 
 ### Firma
 
-Decisión del propietario del proyecto sobre el SIA (`administracion.gob.es`):
+Decisión del propietario del proyecto sobre el SIA (`administracion.gob.es`): **B — pedir
+autorización escrita y, entre tanto, A**.
 
-- [ ] **A. Cumplir el `robots.txt` y limitar el SIA a la importación manual** (`data import <csv>`)
+Instrucción del propietario el 2026-11-30, literal: «No sé, quiero que esté como lo planificado».
+Se aplica la rama que el propio plan previó para este caso, sin interpretarla a favor de la descarga:
+H-03 exige «consulta escrita si hay duda» y §13 del arranque ya decía que «si es no-go, el SIA se
+limita a lo que el usuario exporte a mano e importe con `data import <csv>`». Hay duda, luego se
+consulta por escrito y rige el respaldo desde hoy.
+
+- [ ] A. Cumplir el `robots.txt` y limitar el SIA a la importación manual (`data import <csv>`)
   hasta que exista autorización escrita.
-- [ ] **B. Pedir autorización escrita** a la Dirección General de Gobernanza Pública antes de
+- [x] **B. Pedir autorización escrita** a la Dirección General de Gobernanza Pública antes de
   implementar la descarga, y entre tanto aplicar A.
-- [ ] **C. Otra decisión**, descrita aquí: <!-- -->
+- [ ] C. Otra decisión, descrita aquí: <!-- -->
 
-Firmado: <!-- --> Fecha: <!-- -->
+Firmado: propietario del proyecto · Fecha: 2026-11-30
 
-Mientras no haya firma, SPIKE-01 y SPIKE-02 no empiezan y `tramites data update` no descarga SIA.
-Ninguna de estas opciones permite eludir un bloqueo, un `429` o un reto: P-03 no se negocia.
+Consecuencias inmediatas de B:
+
+1. `tramites data update` **no descarga SIA**. La descarga de SIA no se implementa hasta que haya
+   respuesta escrita, y esa respuesta se archiva en `docs/consulta-sia.md`.
+2. El SIA entra por `data import <csv>` con el fichero que el usuario exporta a mano desde el
+   buscador. Ese camino no lo toca el `robots.txt`: lo decide una persona desde su navegador.
+3. SPIKE-01 se reescribe: documenta la exportación manual (campos, tope de 10.000, particiones) y
+   captura fixtures de un fichero exportado a mano, no de una descarga.
+4. La consulta escrita está redactada y lista para enviar en `docs/consulta-sia.md`.
+
+Ninguna de estas condiciones permite eludir un bloqueo, un `429` o un reto: P-03 no se negocia. Si
+la respuesta escrita autoriza un canal, se abre un PR que cambie este documento antes que el código.
