@@ -1,6 +1,7 @@
 package dir3
 
 import (
+	"fmt"
 	excelize "github.com/xuri/excelize/v2"
 )
 
@@ -17,7 +18,7 @@ type Book struct {
 func Open(path string) (*Book, error) {
 	f, err := excelize.OpenFile(path)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w: %v", ErrUnreadableBook, err)
 	}
 	return &Book{f: f}, nil
 }

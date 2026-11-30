@@ -2,6 +2,7 @@ package dir3
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -265,4 +266,53 @@ func writeTempXLSX(t *testing.T, sheet string, rows [][]string) string {
 		t.Fatalf("SaveAs: %v", err)
 	}
 	return path
+}
+
+// TestParseUnitsRejectsAGainedColumn: a file that gains a field is as much a
+// shape change as one that loses or renames it. Reading positionally would
+// take the 15 known fields and drop the new one without a word, which is the
+// silent drift this package exists to refuse.
+func TestParseUnitsRejectsAGainedColumn(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		header []string
+		row    []string
+	}{
+		{
+			name:   "extra column on the right",
+			header: append(append([]string{}, unitsFixtureHeader...), "EXTRA_Q"),
+			row:    []string{"", "EA0008567", "Presidencia del Gobierno", "1", "MN", "1", "EA9999999", "Administracion del Estado", "EA0008567", "Presidencia del Gobierno", "N", "", "", "V", "", "S2811001C", "LEAKED"},
+		},
+		{
+			name:   "content in the leading column",
+			header: []string{"SHIFTED", "C_ID_UD_ORGANICA", "C_DNM_UD_ORGANICA", "C_ID_NIVEL_ADMON", "C_ID_TIPO_ENT_PUBLICA", "N_NIVEL_JERARQUICO", "C_ID_DEP_UD_SUPERIOR", "C_DNM_UD_ORGANICA", "C_ID_DEP_UD_PRINCIPAL", "C_DNM_UD_ORGANICA", "B_SW_DEP_EDP_PRINCIPAL", "C_ID_DEP_EDP_PRINCIPAL", "EDP.C_DNM_UD_ORGANICA", "C_ID_ESTADO", "D_VIG_ALTA_OFICIAL", "NIF_CIF"},
+			row:    []string{"LEAKED", "EA0008567", "Presidencia del Gobierno", "1", "MN", "1", "EA9999999", "Administracion del Estado", "EA0008567", "Presidencia del Gobierno", "N", "", "", "V", "", "S2811001C"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rows := [][]string{{}, tc.header, tc.row}
+			path := writeTempXLSX(t, "Unidades AGE V+T", rows)
+			book, err := Open(path)
+			if err != nil {
+				t.Fatalf("Open: %v", err)
+			}
+			defer book.Close()
+
+			if _, err := book.ParseUnits("Unidades AGE V+T"); !errors.Is(err, ErrUnexpectedHeader) {
+				t.Fatalf("ParseUnits error = %v, want ErrUnexpectedHeader", err)
+			}
+		})
+	}
+}
+
+// TestOpenWrapsUnreadableFiles: a file that is not a spreadsheet must be
+// classifiable without string-matching a third-party error.
+func TestOpenWrapsUnreadableFiles(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "not-a-book.xlsx")
+	if err := os.WriteFile(path, []byte("this is not a zip"), 0o600); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+	if _, err := Open(path); !errors.Is(err, ErrUnreadableBook) {
+		t.Fatalf("Open error = %v, want ErrUnreadableBook", err)
+	}
 }

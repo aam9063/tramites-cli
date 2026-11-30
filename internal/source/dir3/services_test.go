@@ -105,7 +105,7 @@ func TestParseServicesRejectsRowWithoutCode(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "row") {
 		t.Fatalf("ParseServices error = %v, want a row-specific error", err)
 	}
-	if !errors.Is(err, ErrUnexpectedHeader) && !errors.Is(err, ErrUnexpectedLayout) {
+	if !errors.Is(err, ErrUnexpectedLayout) {
 		t.Fatalf("ParseServices error = %v, want ErrUnexpectedLayout", err)
 	}
 }

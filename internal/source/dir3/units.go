@@ -3,6 +3,7 @@ package dir3
 import (
 	"errors"
 	"fmt"
+	"strings"
 )
 
 // Errors surfaced when a sheet no longer looks like what
@@ -16,6 +17,11 @@ var (
 	// ErrUnexpectedLayout: the sheet does not open as the recorded layout
 	// (e.g. a unit listing whose header is not on row 2 of the sheet).
 	ErrUnexpectedLayout = errors.New("dir3: unexpected sheet layout (source_changed)")
+	// ErrUnreadableBook: the file is not a readable spreadsheet, or the sheet
+	// is not there. Without this sentinel the caller would have to match on a
+	// third-party error string to tell "the source changed" from "this is not
+	// an xlsx".
+	ErrUnreadableBook = errors.New("dir3: the file is not a readable DIR3 spreadsheet")
 )
 
 // unitsHeaderRow is the sheet row of the header in the level listings of
@@ -136,8 +142,26 @@ func headerMatchesFrom(cols []string, want []string, start int) bool {
 	if start < 1 {
 		start = 1
 	}
-	if len(cols) < start+len(want)-1 {
+	end := start - 1 + len(want)
+	if len(cols) < end {
 		return false
+	}
+	// A file that GAINS a field is as much a shape change as one that loses
+	// or renames it: the extra column would be read by nobody and its data
+	// dropped without a word. The header must match the recorded shape
+	// exactly, so anything beyond it has to be empty.
+	for _, extra := range cols[end:] {
+		if strings.TrimSpace(extra) != "" {
+			return false
+		}
+	}
+	// The sheet's leading empty column is part of that shape too: content in
+	// column A means the fields moved, and reading positionally would then be
+	// reading the wrong cells.
+	for _, leading := range cols[:start-1] {
+		if strings.TrimSpace(leading) != "" {
+			return false
+		}
 	}
 	for i, w := range want {
 		if cols[start-1+i] != w {

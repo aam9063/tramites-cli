@@ -16,7 +16,7 @@ type OrganicUnit struct {
 	EDPFlag               string // B_SW_DEP_EDP_PRINCIPAL (S/N)
 	EDPUnitID             string // C_ID_DEP_EDP_PRINCIPAL (empty in the AGE data)
 	EDPUnitName           string // EDP.C_DNM_UD_ORGANICA (empty in the AGE data)
-	StateID               string // C_ID_ESTADO (catalog: 11 Vigente, 42 Extinguido, 44 Anulado, 14 Transitorio)
+	StateID               string // C_ID_ESTADO, verbatim: the AGE listing carries the literal "V", not the catalog codes (11 Vigente, 42 Extinguido...). Do not normalise it (P-04).
 	OfficialCreationDate  string // D_VIG_ALTA_OFICIAL, "%d/%m/%y" with a two-digit year, verbatim
 	TaxID                 string // NIF_CIF
 }

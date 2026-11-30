@@ -36,7 +36,7 @@ Descargas con HTTP 200, `User-Agent` `tramites-cli/0.0.0-spike
   fila 2 la cabecera con los quince campos, filas 3 a 5: `EA0008567`,
   `EA0054947` y `E03168302`, que traen celdas vacías — fecha de alta oficial
   vacía en la 3 y unidad EDP vacía — y las tres columnas con el mismo nombre
-  `C_DNM_UD_ORGANICA`). El resto de la hoja (19.914 filas más) y las hojas de
+  `C_DNM_UD_ORGANICA`). El resto de la hoja (19.916 filas más) y las hojas de
   documentación se dejan fuera.
 - **Cómo está hecho**: la copia se extrae por posición con las mismas rutinas
   de `github.com/xuri/excelize/v2` (v2.11.1) que usa el lector de
