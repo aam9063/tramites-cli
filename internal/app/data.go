@@ -229,7 +229,12 @@ func DataUpdate(in DataUpdateInput) (DataResult, error) {
 	// The once-a-day gate (§2.5): a snapshot stamped on the same civil
 	// Madrid day is reported, not re-downloaded, unless --force.
 	prev, hasPrev := readRecord(dir)
-	if !in.Force && hasPrev && sameCivilDay(prev.instant, now) {
+	// A stamp on its own is not a snapshot. If the database is gone but the
+	// sidecar still says "updated today", trusting the stamp would create an
+	// empty database and report it as today's download: eleven files, zero
+	// units, and the user unable to recover until tomorrow. The gate only
+	// counts when the record's other half is there.
+	if !in.Force && hasPrev && sameCivilDay(prev.instant, now) && databasePresent(dir) {
 		res, err := buildSnapshotResult(KindUpdate, prev, dir, now)
 		if err != nil {
 			return DataResult{}, err
@@ -298,7 +303,11 @@ func DataStatus(in DataStatusInput) (DataResult, error) {
 	}
 	record, ok := readRecord(dir)
 	if !ok {
-		return DataResult{}, errs.DataMissing(noSnapshotMessage, hintUpdate)
+		// The database is there (snapshotMissing already said so) and the stamp
+		// is not: saying "nothing has been downloaded" would be a lie.
+		return DataResult{}, errs.DataMissing(
+			"the snapshot is on disk but its stamp record cannot be read; the date and the last report are unknown",
+			hintUpdate+" (it rewrites the stamp)")
 	}
 	return buildSnapshotResult(KindStatus, record, dir, now)
 }
@@ -335,6 +344,14 @@ func buildSnapshotResult(kind string, got fetchedRecord, dir string, now time.Ti
 	}
 
 	age := civilDaysBetween(got.instant, now)
+	// A stamp later than now means the clock ran ahead when the snapshot was
+	// written. Age zero is the honest reading ("as far as this machine knows,
+	// it is not old"); a negative age would break the schema and print a
+	// sentence nobody can read.
+	futureStamp := age < 0
+	if futureStamp {
+		age = 0
+	}
 	res := DataResult{
 		Kind:             kind,
 		Stamp:            got.instant,
@@ -347,6 +364,13 @@ func buildSnapshotResult(kind string, got fetchedRecord, dir string, now time.Ti
 		Deleted:          got.record.Deleted,
 		DeclaredUnparsed: got.record.DeclaredUnparsed,
 		Sources:          dir3Sources(got.record.UpdatedAt),
+	}
+	if futureStamp {
+		res.Warnings = append(res.Warnings, model.Warning{
+			Code:    "future_stamp",
+			Message: "La instantánea está fechada en el futuro: el reloj de esta máquina ha cambiado.",
+			Hint:    "tramites data update --force",
+		})
 	}
 	if age > staleSnapshotDays {
 		res.Warnings = []model.Warning{{
@@ -480,6 +504,10 @@ var (
 // civilDaysBetween counts whole civil days between two instants,
 // measured between their Madrid dates: 0 when both are the same day,
 // 1 when the second is the day after, whatever the clock hours said.
+// civilDaysBetween counts civil days from a to b. A stamp in the future (the
+// clock ran ahead at some point) yields a negative count; callers clamp it,
+// because age_days has a minimum of 0 in the envelope schema and "hace -5
+// días" is not a sentence.
 func civilDaysBetween(prev, now time.Time) int {
 	a, b := prev.In(madridLoc()), now.In(madridLoc())
 	prevDate := time.Date(a.Year(), a.Month(), a.Day(), 0, 0, 0, 0, time.UTC)
@@ -502,4 +530,11 @@ func programVersion() string {
 		return "dev"
 	}
 	return strings.TrimSpace(info.Main.Version)
+}
+
+// databasePresent reports whether the snapshot database is on disk. The
+// once-a-day gate needs it: a stamp without a database is not a snapshot.
+func databasePresent(dir string) bool {
+	_, err := os.Stat(DatabasePath(dir))
+	return err == nil
 }

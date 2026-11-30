@@ -14,3 +14,4 @@ discute en su momento en vez de colarse en la ronda de corrección de otra.
 - Un hallazgo de revisión que **no** es blocker de la tarea actual: se anota aquí con su `REF-<n>`,
   se referencia en el informe y se sigue adelante.
 - Se cierra con su propio PR, con tests, cuando el usuario lo priorice.
+| REF-03 | Review de CMD-02a (PR #30) | El par base + sello **no es atómico** entre la importación y la escritura del sello: un `kill -9` o un disco lleno en esa ventana deja la base nueva con el sello viejo, y `data status` informa de una fecha anterior a los datos hasta el día siguiente o hasta `--force`. No hay pérdida y se cura solo, pero el comentario del código promete más de lo que garantiza para una muerte abrupta. Arreglo posible: llevar el sello dentro de la transacción del store. | Toca el contrato entre `internal/app` y `internal/store`; merece su propia ronda y su propio review, y no bloquea nada hoy. |

@@ -531,3 +531,76 @@ func TestStatusReadsAnEmptySnapshot(t *testing.T) {
 		t.Errorf("AgeDays = %d, want 0", res.AgeDays)
 	}
 }
+
+// TestUpdateRefetchesWhenTheDatabaseIsGone: a stamp without a database is not
+// a snapshot. Trusting it would create an empty database and report it as
+// today's download — eleven files, zero units — with no way back until
+// tomorrow. The gate must only count when the record's other half is there.
+func TestUpdateRefetchesWhenTheDatabaseIsGone(t *testing.T) {
+	dir := t.TempDir()
+	first, err := DataUpdate(DataUpdateInput{Now: snapshotNow(), DataDir: dir, Fetch: fedOK(t)})
+	if err != nil {
+		t.Fatalf("first update: %v", err)
+	}
+	if err := os.Remove(DatabasePath(dir)); err != nil {
+		t.Fatalf("remove db: %v", err)
+	}
+
+	fetcher := &fedFetcher{files: dir3Feed(t)}
+	got, err := DataUpdate(DataUpdateInput{Now: snapshotNow(), DataDir: dir, Fetch: fetcher})
+	if err != nil {
+		t.Fatalf("update after the database vanished: %v", err)
+	}
+	if len(fetcher.fetches) == 0 {
+		t.Error("a stamp without a database must not satisfy the once-a-day gate: nothing was fetched")
+	}
+	if got.Units == 0 {
+		t.Error("the run reported zero units: it served an empty snapshot as today's download")
+	}
+	if got.Stamp.Equal(first.Stamp) && got.Units == 0 {
+		t.Error("the stale stamp was kept next to an empty database")
+	}
+}
+
+// TestStatusWithAnUnreadableStampSaysSo: the database is there and the stamp is
+// not readable; saying "nothing has been downloaded" would be a lie.
+func TestStatusWithAnUnreadableStampSaysSo(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := DataUpdate(DataUpdateInput{Now: snapshotNow(), DataDir: dir, Fetch: fedOK(t)}); err != nil {
+		t.Fatalf("seed update: %v", err)
+	}
+	if err := os.WriteFile(SnapshotSidecarPath(dir), []byte("{not json"), 0o600); err != nil {
+		t.Fatalf("corrupt stamp: %v", err)
+	}
+	_, err := DataStatus(DataStatusInput{Now: snapshotNow(), DataDir: dir})
+	var typed errs.Error
+	if !errors.As(err, &typed) || typed.Type != errs.TypeDataMissing {
+		t.Fatalf("error = %v, want data_missing", err)
+	}
+	if strings.Contains(typed.Message, "nothing has been downloaded") {
+		t.Errorf("the message claims nothing was downloaded while a database exists: %q", typed.Message)
+	}
+}
+
+// TestStatusClampsAFutureStamp: a stamp later than now means the clock moved.
+// The age is zero and the user is told, instead of a negative age the schema
+// forbids and a sentence nobody can read.
+func TestStatusClampsAFutureStamp(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := DataUpdate(DataUpdateInput{Now: snapshotNow(), DataDir: dir, Fetch: fedOK(t)}); err != nil {
+		t.Fatalf("seed update: %v", err)
+	}
+	got, err := DataStatus(DataStatusInput{
+		Now:     snapshotNow().AddDate(0, 0, -5), // five days BEFORE the stamp
+		DataDir: dir,
+	})
+	if err != nil {
+		t.Fatalf("status: %v", err)
+	}
+	if got.AgeDays != 0 {
+		t.Errorf("AgeDays = %d, want 0 for a future stamp", got.AgeDays)
+	}
+	if _, ok := findWarning(got, "future_stamp"); !ok {
+		t.Errorf("a future stamp must warn, got %v", got.Warnings)
+	}
+}
