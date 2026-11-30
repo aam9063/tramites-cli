@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- unidad organica: fila 5 de Unidades AGE V+T (E03168302). Fragmento recortado a mano de un XLSX real de DIR3; solo para tests, nunca se regenera en build. -->
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <provenance>
+    <source-file>Listado Unidades AGE.xlsx</source-file>
+    <source-url>https://administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/Listado%20Unidades%20AGE.xlsx?idIniciativa=238&amp;idElemento=2741</source-url>
+    <source-worksheet>Unidades AGE V+T</source-worksheet>
+    <rows>2,5</rows>
+    <downloaded>2026-11-30</downloaded>
+    <sha256-orig>33e0970fe04ea3d00aa4e991f05848f989c5f9e200edda8b2ef34e50857a81b3</sha256-orig>
+    <note>Hand-trimmed static copy of a real DIR3 row for offline tests, never regenerated at build time. Values keep t=&quot;inlineStr&quot; as in the original sheet but are written as text instead of shared-string indices.</note>
+  </provenance>
+  <sheetData>
+    <row r="2" spans="2:16">
+    <c r="B2" t="inlineStr"><is><t>C_ID_UD_ORGANICA</t></is></c>
+    <c r="C2" t="inlineStr"><is><t>C_DNM_UD_ORGANICA</t></is></c>
+    <c r="D2" t="inlineStr"><is><t>C_ID_NIVEL_ADMON</t></is></c>
+    <c r="E2" t="inlineStr"><is><t>C_ID_TIPO_ENT_PUBLICA</t></is></c>
+    <c r="F2" t="inlineStr"><is><t>N_NIVEL_JERARQUICO</t></is></c>
+    <c r="G2" t="inlineStr"><is><t>C_ID_DEP_UD_SUPERIOR</t></is></c>
+    <c r="H2" t="inlineStr"><is><t>C_DNM_UD_ORGANICA</t></is></c>
+    <c r="I2" t="inlineStr"><is><t>C_ID_DEP_UD_PRINCIPAL</t></is></c>
+    <c r="J2" t="inlineStr"><is><t>C_DNM_UD_ORGANICA</t></is></c>
+    <c r="K2" t="inlineStr"><is><t>B_SW_DEP_EDP_PRINCIPAL</t></is></c>
+    <c r="L2" t="inlineStr"><is><t>C_ID_DEP_EDP_PRINCIPAL</t></is></c>
+    <c r="M2" t="inlineStr"><is><t>EDP.C_DNM_UD_ORGANICA</t></is></c>
+    <c r="N2" t="inlineStr"><is><t>C_ID_ESTADO</t></is></c>
+    <c r="O2" t="inlineStr"><is><t>D_VIG_ALTA_OFICIAL</t></is></c>
+    <c r="P2" t="inlineStr"><is><t>NIF_CIF</t></is></c>
+    </row>
+    <row r="5" spans="2:16">
+    <c r="B5" t="inlineStr"><is><t>E03168302</t></is></c>
+    <c r="C5" t="inlineStr"><is><t>Gabinete del Presidente del Gobierno</t></is></c>
+    <c r="D5" t="inlineStr"><is><t>1</t></is></c>
+    <c r="E5" t="inlineStr"><is><t>MN</t></is></c>
+    <c r="F5" t="inlineStr"><is><t>2</t></is></c>
+    <c r="G5" t="inlineStr"><is><t>EA0008567</t></is></c>
+    <c r="H5" t="inlineStr"><is><t>Presidencia del Gobierno</t></is></c>
+    <c r="I5" t="inlineStr"><is><t>EA0008567</t></is></c>
+    <c r="J5" t="inlineStr"><is><t>Presidencia del Gobierno</t></is></c>
+    <c r="K5" t="inlineStr"><is><t>N</t></is></c>
+    <c r="L5" t="inlineStr"><is><t></t></is></c>
+    <c r="M5" t="inlineStr"><is><t></t></is></c>
+    <c r="N5" t="inlineStr"><is><t>V</t></is></c>
+    <c r="O5" t="inlineStr"><is><t>15/01/12</t></is></c>
+    <c r="P5" t="inlineStr"><is><t>S2811001C</t></is></c>
+    </row>
+  </sheetData>
+</worksheet>

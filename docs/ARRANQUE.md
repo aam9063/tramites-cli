@@ -77,8 +77,12 @@ No he encontrado ninguna CLI ni servidor MCP que haga esto. Repite la búsqueda 
 ### 2.2 Oficinas y unidades: DIR3
 
 - **Qué es (confirmado).** Inventario común de unidades orgánicas, organismos públicos, oficinas asociadas y unidades de gestión económica de toda la Administración. En 2016 tenía más de 77.000 unidades y 5.900 oficinas del Estado, las comunidades y la administración local.
-- **Publicación (confirmado en la ficha de datos.gob.es y sus respuestas).** Ficha del Ministerio de Hacienda en datos.gob.es; descargas en `administracionelectronica.gob.es/ctt/dir3/descargas`. El listado completo de unidades está en RDF/XML; también hay Excel, pero con un fichero por nivel de administración. Se actualiza aproximadamente cada mes.
-- **No confirmado (SPIKE-02).** Nombres y tamaños exactos de los ficheros, campos de las oficinas (dirección, horario, tipo), si los horarios vienen en la descarga (el buscador web avisa de que los horarios los actualizan las propias oficinas) y la licencia exacta que figura en la ficha.
+- **Publicación (verificado el 2026-11-30, SPIKE-02).** Ficha del Ministerio de Hacienda en `datos.gob.es` (`e05251701-directorio-comun-de-unidades-organicas-y-oficinas-dir3`). Declara **17 distribuciones, todas XLSX**, servidas desde `administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/…`: los listados de unidades y de UGEP por nivel de administración, más siete catálogos de apoyo (localidades, países, provincias, tipos de entidad pública, tipos de unidad orgánica, comunidades autónomas y servicios de oficinas). **Ya no se publica el listado en RDF/XML**: esa distribución no aparece en la ficha ni la sirve la página de descargas. Consecuencia para el parser: se leen XLSX, no RDF/XML.
+- **Cortesía y ruta de descarga (verificado el 2026-11-30).** `administracionelectronica.gob.es/ctt/dir3/descargas` es una carcasa genérica de la aplicación: no lista los ficheros. El descargador apunta a las URLs de la ficha, no a esa página.
+- **Campos de las oficinas (verificado el 2026-11-30).** La descarga **no trae oficinas**: trae unidades orgánicas, unidades de gestión económica y los catálogos de apoyo. No hay dirección, teléfono ni horario de oficinas en los ficheros. Lo único relacionado con oficinas es el catálogo de servicios (registro, atención, etc.), que no las localiza.
+- **Cadencia (sin confirmar).** La ficha no declara periodicidad; hay una nota del Ministerio de 2023 que dice aproximadamente mensual y una noticia del CTT de 2016 que decía semanal. **No se da por buena ninguna de las dos**: se comprueba con el job nocturno.
+- **Licencia (verificado el 2026-11-30).** La ficha no declara condiciones especiales; cada distribución remite al aviso legal del PAe, cuya atribución obligatoria recoge `docs/legal.md` §4.
+- **Detalle completo:** `docs/fuentes.md#dir3`, con tamaños, campos por fichero y trampas del parser. Las fixtures recortadas están en `testdata/dir3/`.
 
 ### 2.3 Plazos: calendarios de días inhábiles y reglas
 
@@ -533,7 +537,7 @@ Prefijos: H, SPIKE, OPS, CORE, ARCH, SRC, CAL, PLZ, SRCH, CMD, MCP, TUI, WATCH, 
 | H-03 | **Puerta legal:** aviso legal de `administracion.gob.es` (cita de origen; acceso automatizado), condiciones de datos.gob.es para DIR3, condiciones del BOE; consulta escrita si hay duda | | `docs/legal.md` con citas y decisión go/no-go por fuente, firmada por ti |
 | H-04 | Imagen original para el banner (sin escudos ni logos) | | `assets/banner/banner.png` con su licencia en el README |
 | SPIKE-01 | SIA **sin descarga automatizada** (2.4): URL que sirve la exportación y si cae bajo `/buscador`; parámetros de la exportación CSV y XML; cómo parte el usuario el catálogo en exportaciones de menos de 10.000; frecuencia de cambio; si existe descarga completa o API; capturar fixtures de un CSV exportado a mano | H-03 | `docs/fuentes.md#sia`, `testdata/sia/` |
-| SPIKE-02 | DIR3: ficheros, formatos (RDF/XML, Excel), tamaños, campos de oficinas, horarios, actualización | H-03 | `docs/fuentes.md#dir3`, `testdata/dir3/` |
+| SPIKE-02 | DIR3: ficheros, formatos (17 XLSX, **sin RDF/XML**), tamaños, campos de oficinas (no vienen), horarios (no vienen), actualización (sin declarar) | H-03 | `docs/fuentes.md#dir3`, `testdata/dir3/` |
 | SPIKE-03 | Calendarios: transcribir AGE 2026 y 2027 y las 19 comunidades de 2026 y las que ya tengan 2027, cada día con su URL; comprobar cada enlace a mano | | `data/calendarios/` revisado por ti |
 | SPIKE-04 | `docs/plazos.md`: reglas de los artículos 30 y 31 de la Ley 39/2015 con su texto del BOE y 30 casos de referencia a mano | | `docs/plazos.md` y `testdata/plazos/` revisados por ti |
 
@@ -568,7 +572,7 @@ Prefijos: H, SPIKE, OPS, CORE, ARCH, SRC, CAL, PLZ, SRCH, CMD, MCP, TUI, WATCH, 
 
 | ID | Tarea | Depende | Criterio de aceptación |
 |---|---|---|---|
-| SRC-02 | Descarga e importación de DIR3 (riesgo alto) | SPIKE-02, CORE-03 | Fixtures reales; jerarquía reconstruida |
+| SRC-02 | Descarga e importación de DIR3 desde las 17 distribuciones XLSX de la ficha (riesgo alto). Incluye capturar un `.xlsx` recortado real, porque las fixtures actuales son fragmentos de `sheet1.xml` y no contenedores | SPIKE-02, CORE-03 | Fixtures reales; jerarquía reconstruida |
 | CMD-03 | `office search/show`, `unit show/tree`; enlace trámite a unidad gestora cuando se pueda | SRC-02, CMD-02 | Golden |
 
 ### Ola 5: agentes y MCP
