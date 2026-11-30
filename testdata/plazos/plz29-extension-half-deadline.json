@@ -13,6 +13,8 @@
     "unit": "business_day",
     "extension": {
       "requested_on": "2031-03-10",
+      "granted_on": "2031-03-12",
+      "agreement_notified": true,
       "amount": 5,
       "unit": "business_day",
       "before_original_deadline": true
@@ -40,9 +42,10 @@
     "status": "computed_with_external_rule"
   },
   "reasoning": [
+    "La ampliación es una entrada explícita del usuario: pide y lleva la fecha de concesión (2031-03-12) y la marca de acuerdo notificado. El motor nunca aplica una ampliación por su cuenta (punto 1 de §3.1 de docs/plazos.md).",
     "Plazo original: notificación el lunes 2031-03-03; arranque martes 2031-03-04 (art. 30.3).",
-    "Cuenta original: 04 (1), 05 (2), 06 (3), 07 viernes (4); sábado 08 y domingo 09 excluidos; 10 (5), 11 (6), 12 (7), 13 (8), 14 viernes (9); sábado 15 y domingo 16 excluidos; 17 lunes (10). Vencimiento original: lunes 2031-03-17.",
-    "Ampliación: el art. 32.1 permite hasta la mitad del plazo, pedida antes del vencimiento (la petición es del 2031-03-10, dentro del plazo). Mitad: 5 días hábiles.",
+    "Cuenta original: 04 (1), 05 (2), 06 (3), 07 viernes (4); sábado 08 y domingo 09 excluidos; 10 (5), 11 (6), 12 (7), 13 jueves (8), 14 viernes (9); sábado 15 y domingo 16 excluidos; 17 lunes (10). Vencimiento original: lunes 2031-03-17.",
+    "Cuantía (punto 2 de §3.1): el art. 32.1 permite hasta la mitad del plazo, que con 10 días hábiles es exactamente 5; sin redondeo. Petición (2031-03-10) y concesión (2031-03-12) son anteriores al vencimiento del 2031-03-17 (art. 32.3), así que no procede el error extension_after_deadline (punto 3 de §3.1).",
     "Interpretación MARCADA: la CLI cuenta los 5 días hábiles de la ampliación a partir del día siguiente al vencimiento original.",
     "Cuenta de la ampliación: martes 18 (1), miércoles 19 (2), jueves 20 (3), viernes 21 (4); sábado 22 y domingo 23 excluidos; lunes 24 (5). Vencimiento ampliado: lunes 2031-03-24.",
     "El acuerdo de ampliación debe notificarse; la CLI lo recordará, no lo tramitará (solo lectura)."

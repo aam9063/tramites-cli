@@ -1,0 +1,55 @@
+{
+  "id": "plz33-five-days-half-rounds-down",
+  "title_es": "Tope de ampliación en un plazo de 5 días hábiles: la mitad (2,5) se redondea hacia abajo, máximo 2 días.",
+  "rule_ref": "art. 32.1 (fuera de los arts. 30 y 31)",
+  "covers": ["extension", "half_rounded_down", "external_rule"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-03-03",
+    "amount": 5,
+    "unit": "business_day",
+    "extension": {
+      "requested_on": "2031-03-05",
+      "granted_on": "2031-03-07",
+      "agreement_notified": true,
+      "amount": 2,
+      "unit": "business_day"
+    }
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 32.1 + art. 30.2 y 30.3",
+    "original_deadline": "2031-03-10",
+    "max_extension": {
+      "amount": 2,
+      "unit": "business_day",
+      "note": "La mitad de 5 días es 2,5; la cuantía máxima se redondea hacia abajo (interpretación de §3.1 de docs/plazos.md, punto 2: «no exceda» fija un tope). El máximo admitido es 2 días hábiles."
+    },
+    "starts_on": "2031-03-04",
+    "skipped": [
+      {"date": "2031-03-08", "motive": "weekend", "phase": "original_deadline"},
+      {"date": "2031-03-09", "motive": "weekend", "phase": "original_deadline"}
+    ],
+    "deadline": {"date": "2031-03-12", "type": "date"},
+    "status": "computed_with_external_rule"
+  },
+  "reasoning": [
+    "Plazo original: notificación el lunes 2031-03-03; arranque martes 2031-03-04 (art. 30.3).",
+    "Cuenta original: 04 (1), 05 (2), 06 (3), 07 viernes (4); sábado 08 y domingo 09 excluidos; 10 lunes (5). Vencimiento original: lunes 2031-03-10.",
+    "Cuantía máxima (art. 32.1, punto 2 de §3.1 de docs/plazos.md): la mitad del plazo es 2,5 días y no puede exceder, así que se toma 2,5 redondeado hacia abajo: máximo 2 días hábiles.",
+    "La ampliación pedida y concedida (petición el 2031-03-05, concesión el viernes 2031-03-07, acuerdo notificado; inicio explícito de la ampliación según el punto 1 de §3.1) es de 2 días hábiles, dentro del máximo; petición y concesión son anteriores al vencimiento del 2031-03-10 (art. 32.3).",
+    "Cuenta de la ampliación: el plazo ampliado se extiende desde el día siguiente al vencimiento original (interpretación marcada, la misma que ejercita PLZ-29): martes 2031-03-11 (1), miércoles 12 (2). Vencimiento ampliado: miércoles 2031-03-12.",
+    "El acuerdo de ampliación debe notificarse; la CLI lo recordará, no lo tramitará (solo lectura)."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}
