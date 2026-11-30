@@ -2,7 +2,8 @@
 
 - **Tarea**: SPIKE-04 (línea «SPIKE-04» de `docs/ARRANQUE.md` §14)
 - **Fecha de la evidencia del BOE**: 2026-11-30
-- **Estado**: texto legal transcrito y reglas redactadas. Los casos de referencia están en
+- **Estado**: texto legal transcrito y **contrastado con el BOE el 2026-11-30**, reglas redactadas y
+  preguntas abiertas de la §3 respondidas (propuesta pendiente de tu confirmación). Los casos de referencia están en
   `testdata/plazos/` y **todos están pendientes de revisión humana**: ninguno está validado
   todavía (ver §5).
 
@@ -26,6 +27,11 @@
   «Seleccionar redacción» ni «Se modifica …» justo después de su texto): la redacción transcrita
   en §1 es la original de la norma. Es un **hecho observado** en la página consultada, no una
   conclusión de memoria.
+- **Contraste del 2026-11-30.** Los arts. 30 y 31 se releyeron en la API de datos abiertos del BOE
+  (`/datosabiertos/api/legislacion-consolidada/id/BOE-A-2015-10565/texto/bloque/a30` y `a31`): el texto
+  coincide palabra por palabra con §1 y cada artículo tiene **una sola versión** (vigente desde el
+  2016-10-02), es decir, ninguna modificación. El art. 32 sí tiene dos versiones (apartado 5 añadido por
+  el Real Decreto-ley 6/2022).
 - La página se leyó con una sola petición HTTP `GET`, con el agente de usuario honesto
   «tramites-cli/0.0.0-spike (+https://github.com/aam9063/tramites-cli)», a menos de una petición
   por minuto (cortesía de P-03 y `docs/ARRANQUE.md` §2.5).
@@ -156,7 +162,7 @@ Cada regla se separa en tres bloques, como exige AGENTS.md §4:
   publicación del acto.
 - Un plazo en horas no puede durar más de 24 horas; si de él resulta más, se expresa en días.
 - Nota observada: para plazos por horas el inicio es «desde la hora y minuto en que tenga lugar
-  la notificación» — no el día siguiente (así lo fija 30.1, frente a 30.3 de los plazos por
+  la notificación», no el día siguiente (así lo fija 30.1, frente a 30.3 de los plazos por
   días).
 
 **La interpretación añade** (no ley):
@@ -233,8 +239,8 @@ Cada regla se separa en tres bloques, como exige AGENTS.md §4:
   **de la notificación**, no la del arranque del cómputo.
 - Si ese día no existiera en el mes de vencimiento, el plazo expira el **último día del mes**
   de vencimiento. La redacción del relleno ancla, sin embargo, en «aquel en que comienza el
-  cómputo», no dice lo mismo que la frase principal; la tensión está señalada y ejemplificada
-  en §3.8 y exigirá decisión del propietario.
+  cómputo», no dice lo mismo que la frase principal; la tensión se resuelve en §3.8:
+  manda la frase principal.
 
 **La interpretación añade** (no ley):
 
@@ -268,7 +274,7 @@ Cada regla se separa en tres bloques, como exige AGENTS.md §4:
 
 **El texto no resuelve**:
 
-- Solo dependerá del calendario que declara inhábil el día — remite a 30.7 / SPIKE‑03, no a
+- Solo dependerá del calendario que declara inhábil el día: remite a 30.7 / SPIKE‑03, no a
   esta regla.
 
 ### 2.6 Discrepancia de ámbito interesado / órgano (art. 30.6)
@@ -280,8 +286,8 @@ Cada regla se separa en tres bloques, como exige AGENTS.md §4:
 
 **La interpretación añade** (no ley):
 
-- La CLI comparará el calendario de dos perfiles declarados en la entrada — que serán el de
-  residencia del interesado y el de la sede del órgano — y descontará el día si sólo uno de
+- La CLI comparará el calendario de dos perfiles declarados en la entrada (el de
+  residencia del interesado y el de la sede del órgano) y descontará el día si sólo uno de
   los dos es hábil (casos PLZ‑18 y PLZ‑19).
 - El art. 31.3 excluye expresamente esta regla en los **registros electrónicos** (única
   entrada del cómputo a efectos de presentación); la CLI no aplicará el 30.6 en esos casos.
@@ -362,7 +368,7 @@ Cada regla se separa en tres bloques, como exige AGENTS.md §4:
   (letra a del 31.2); la CLI la representará como las 00:00 del primer día hábil y así lo
   marca como `assumed` en los casos PLZ‑16 y PLZ‑28. La letra b) restringe el giro a plazos
   «fijado en días hábiles»: qué pasa con un plazo **de horas** presentado en día inhábil
-  queda abierto — ver PLZ‑17 (caso no resuelto).
+  queda abierto; ver PLZ‑17 (caso no resuelto).
 
 ### 2.10 Plazos de la Administración y calendario único del registro (arts. 31.2.c y 31.3)
 
@@ -387,53 +393,193 @@ Cada regla se separa en tres bloques, como exige AGENTS.md §4:
 - Qué calendario entra en juego si no hay uno cargado para el titular del registro: la CLI
   marcará `calendar_missing`, y en pantalla no se adivinará ningún festivo (P‑09 y S6).
 
-## 3. Lo que el texto no resuelve y hay que preguntar
+## 3. Preguntas abiertas: resoluciones (2026-11-30)
 
-Esta lista es la parte más importante del documento (S6): hasta que el propietario decida, el
-motor no puede dar por buena ninguna de estas cosas; donde toque se emitirá
-`pending_human_decision` o se parará el comando.
+Cada pregunta de la versión anterior de esta sección queda respondida abajo con su estado:
 
-1. **Ampliación de plazos.** Está en el **artículo 32**, no en los artículos 30 y 31. La
-   regla que recoge `docs/ARRANQUE.md` §2.3 — «los plazos de recurso en general no se
-   amplían» — **no está en el texto transcrito**: el art. 32 (leído en la misma página del BOE,
-   sin reproducirlo aquí) no contiene ninguna excepción para los plazos de recurso, y el texto
-   arriba transcrito no trae regla alguna sobre recursos. Pendiente de la revisión humana: la CLI devolverá `pending_human_decision` en
-   esos casos (ficha PLZ‑30) y el caso PLZ‑29, que sí depende del art. 32.1, queda declarado
-   como dependencia **externa** a este documento.
-2. **Plazos por horas presentados en un registro en día inhábil.** La letra b) del 31.2
-   limita el giro a plazos «fijado en días hábiles»; para plazos por horas el texto no
-   resuelve si se gira el punto de partida o qué horas son hábiles: ficha PLZ‑17, marcada
-   con `pending_human_decision` (§2.9).
-3. **Qué hora se acepta como «primera hora»** en un registro abierto las 24 horas del año
-   (interpretación a las 00:00, marcada; §2.9).
-4. **Procedencia de los calendarios oficiales.** El texto remite a los calendarios que AGE
-   y CCAA aprueban y publican anualmente, pero no trae listado alguno de festivos. La
-   transcripción de éstos es SPIKE‑03 y no está hecha.
-5. **Ámbito territorial de la residencia del interesado** que decide el 30.6: el texto
-   remite al 30.7, y qué fichero de calendario ocupa cada localidad o entidad es trabajo
-   futuro (SPIKE‑03).
-6. **Sede electrónica: calendario que se aplica** si no está cargado para el titular
-   (31.3): la CLI no dispondrá de datos para derivarlo y lo dejará marcado
-   `calendar_missing`.
-7. **Días naturales declarados por la regulación de un procedimiento concreto** (30.2):
-   el texto exige indicarlo en las notificaciones; la clasificación de cuándo aplica se
-   decide por el procedimiento, no por el motor.
-8. **Tensión interna del art. 30.4 entre su frase principal y su regla de relleno.** La frase
-   principal manda concluir el plazo «el mismo día en que se produjo la notificación,
-   publicación o silencio administrativo en el mes o el año de vencimiento»: el ancla es el
-   día de la notificación. El relleno dice otra cosa: «Si en el mes de vencimiento no hubiera
-   día equivalente a aquel en que comienza el cómputo», y ese día del cómputo es el siguiente
-   al de la notificación, de modo que sus dos textos pueden diferir en un día. El caso
-   PLZ-09 (notificación el martes 2030-12-31 más 2 meses) muestra ambas lecturas:
-   anclando en la notificación, el 31 de febrero de 2031 no existe y se vence el viernes
-   2031-02-28; anclando en el día de arranque del cómputo (2031-01-01), el día equivalente
-   (día 1) existe en el mes de vencimiento y se vencería el sábado 2031-03-01, que como
-   inhábil saltaría por el 30.5 al lunes 2031-03-03. Preguntas distintas del mismo texto,
-   y vencimientos distintos para el mismo caso. El proyecto adopta la lectura de **§2.4 —
-   ancla en el día de la notificación**, marcada allí como interpretación, y es la que
-   ejercitan los casos; elegir la otra lectura sería cambio de interpretación, no de ley,
-   y queda pendiente del propietario (S6). Ningún caso usa silenciosamente una lectura en
-   lugar de la otra: se marca en la ficha y aquí la duda.
+- **Resuelta por el texto.** El BOE lo dice; no hay decisión que tomar.
+- **Resuelta por interpretación.** El texto no lo dice del todo; se fija una lectura apoyada en las fuentes
+  citadas. Es una decisión de diseño, no ley, y queda marcada para tu confirmación.
+- **Abierta con comportamiento definido.** El texto no lo resuelve y no se puede deducir; el motor se
+  niega a calcular y lo dice, en vez de elegir una lectura.
+
+Todo texto legal se contrastó el 2026-11-30 con la API de datos abiertos del BOE
+(`https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2015-10565/texto/bloque/a<N>`),
+que devuelve el texto por versiones. Ninguna ficha pasa a validada por esto: siguen todas en
+`pending_human_review`.
+
+### 3.1 Ampliación y plazos de recurso (era la pregunta 1) · resuelta por interpretación
+
+**Qué dice el texto** (art. 32, con sus versiones):
+
+- 32.1: la Administración, "salvo precepto en contrario", puede ampliar un plazo de oficio o a petición,
+  sin exceder la mitad del plazo, si las circunstancias lo aconsejan y no se perjudican derechos de tercero;
+  el acuerdo se notifica.
+- 32.3: petición y decisión deben producirse antes del vencimiento; un plazo vencido no se amplía; el
+  acuerdo de ampliar o de denegar no es recurrible por separado.
+- 32.4: si una incidencia técnica impide el funcionamiento ordinario del sistema, la Administración puede
+  ampliar los plazos no vencidos y debe publicarlo en la sede electrónica.
+- 32.5: ampliación general de plazos tras un ciberincidente grave. **Lo añadió el Real Decreto-ley 6/2022,
+  de 29 de marzo (en vigor desde el 2022-03-31)**; hay por tanto dos versiones del art. 32.
+- Arts. 122.1 y 124.1: el recurso de alzada y el de reposición tienen un mes si el acto es expreso. Si no lo
+  es, se puede recurrir "en cualquier momento" desde el día siguiente a los efectos del silencio. **No hay
+  plazo de tres meses para el acto presunto** en la redacción vigente.
+
+**Qué no dice.** Ningún precepto de los leídos excluye de ampliación a los plazos de recurso. La frase de
+`docs/ARRANQUE.md` §2.3, "los plazos de recurso en general no se amplían", **no está en el texto legal**.
+Se corrige (ver §7).
+
+**Qué se sabe de la práctica.** Un comentario publicado el 31 de marzo de 2026 recoge la sentencia del
+Tribunal Supremo, Sala Tercera, de 11 de marzo de 2026 (recurso 130/2025), que sostiene que no existe un
+derecho incondicional a la ampliación, que pedirla no suspende el plazo ni se entiende concedida, y que el
+art. 32 la configura como potestativa. Fuente: https://delajusticia.com/2026/03/31/el-plazo-para-formular-recursos-administrativos-es-improrrogable-supremo-dixit/
+**No se ha leído la sentencia**, solo el comentario; antes de citarla en la CLI hay que localizarla en el
+CENDOJ y comprobar número y fecha.
+
+**Resolución.**
+
+1. El motor **nunca aplica una ampliación por su cuenta**. Una ampliación es una entrada explícita con la
+   fecha de concesión y el acuerdo notificado; sin ella el cálculo es el del plazo original.
+2. La cuantía máxima es la mitad del plazo, **redondeada hacia abajo** (interpretación: "no exceda" fija un
+   tope; un plazo de 5 días hábiles admite como máximo 2). En plazos por meses o años el texto no dice cómo
+   se parte la mitad: el motor devuelve `pending_human_decision`.
+3. Si la fecha de concesión es igual o posterior al vencimiento, error `extension_after_deadline` con
+   referencia al 32.3.
+4. Para plazos de recurso, el motor calcula el plazo base de 122.1 o 124.1 y añade siempre el aviso
+   `extension_not_assumed`: "una solicitud de ampliación no suspende el plazo ni se entiende concedida".
+   El aviso se redacta como hecho de la ley (32.1 y 32.3), no como consejo. La cita de la sentencia entra
+   solo cuando esté verificada en el CENDOJ.
+5. Para un acto presunto el motor no devuelve vencimiento: devuelve `no_deadline` con referencia a 122.1 o
+   124.1 ("en cualquier momento").
+6. Los recursos de la jurisdicción contencioso-administrativa tienen su propio régimen de cómputo en otra
+   ley, que **este documento no ha verificado**: la v1 no los calcula y lo declara (`out_of_scope`).
+
+**Efecto en las fichas.**
+
+- **plz29** (ampliación de la mitad): sigue como dependencia externa de los arts. 30 y 31, pero ya tiene
+  regla (puntos 1 a 3).
+- **plz30** (recursos): deja de ser "sin resolver". Pasa a "comportamiento definido" (punto 4) y sigue
+  pendiente de revisión humana.
+- Fichas nuevas propuestas, **no creadas todavía**: plz31 (acto presunto, `no_deadline`), plz32
+  (ampliación pedida después del vencimiento, error), plz33 (tope redondeado hacia abajo en plazo de 5
+  días).
+
+### 3.2 Plazo por horas presentado en un registro en día inhábil (era la 2) · abierta con comportamiento definido
+
+**Qué dice el texto.** La letra b) del 31.2 mueve la presentación en día inhábil a la primera hora del
+primer día hábil siguiente solo "a los efectos del cómputo de plazo fijado en días hábiles". El 30.1 dice
+que las horas hábiles son las de los días hábiles. Ninguno dice qué pasa con un plazo en horas.
+
+**Resolución.** No hay lectura que se pueda deducir sin inventar derecho. El motor **se niega a calcular**
+y devuelve `pending_human_decision` con el texto de 31.2.b y 30.1 y el motivo ("el 31.2.b se limita a
+plazos en días hábiles"). Es un comportamiento de producto, no una interpretación jurídica.
+**plz17** pasa a tener como resultado esperado ese error.
+
+### 3.3 "Primera hora" en un registro abierto 24 horas (era la 3) · resuelta por interpretación
+
+**Qué dice el texto.** 31.2.b habla de "la primera hora del primer día hábil siguiente"; 31.2.a dice que el
+registro admite documentos todos los días del año, las 24 horas.
+
+**Resolución.** Se representa como las **00:00** del primer día hábil, marcado `assumed`. Impacto:
+**ninguno en plazos de días**, porque el cómputo cuenta días enteros; solo afecta al orden relativo de
+documentos del mismo día, que el propio 31.2.b ya fija por hora efectiva. La salida lleva
+`effective_at` con la marca `assumed`. **plz16 y plz28** no cambian.
+
+### 3.4 Procedencia de los calendarios oficiales (era la 4) · resuelta por el texto
+
+**Qué dice el texto.** El 30.7 manda a la AGE y a cada Comunidad Autónoma fijar su calendario de días
+inhábiles, con sujeción al calendario laboral oficial, y publicarlo antes de cada año en el diario oficial
+que corresponda.
+
+**Verificado.** El calendario de la AGE para 2027 existe: Resolución de 5 de noviembre de 2026, de la
+Secretaría de Estado de Función Pública, publicada en el BOE núm. 284 de 14 de noviembre de 2026
+(BOE-A-2026-23826, páginas 153406 a 153408, ELI `https://www.boe.es/eli/es/res/2026/11/05/(2)`). Se basa
+en la relación de fiestas laborales de 2027 de la Resolución de 8 de octubre de 2026, de la Dirección
+General de Trabajo (BOE del 13 de octubre de 2026). Su anexo especifica los días por meses y por
+Comunidades Autónomas.
+
+**Lo que queda por hacer** sigue siendo SPIKE-03: transcribir cada calendario con la URL de su
+resolución. Novedad útil: la página del documento ofrece, además de PDF, **EPUB y XML**; SPIKE-03 debe
+comprobar si el anexo viene estructurado en el XML, lo que evitaría transcribir a mano el calendario de la
+AGE. Los autonómicos se publican cada uno en su boletín.
+
+### 3.5 Calendario de la residencia del interesado (era la 5) · resuelta por interpretación
+
+**Qué dice el texto.** El 30.7 dice que el calendario de una Comunidad Autónoma comprende los días
+inhábiles de las Entidades Locales de su ámbito. La resolución de la AGE de 2027 lo repite: para las
+entidades locales valen los días que fijen las Comunidades Autónomas, y para la AGE en cada comunidad valen
+los que esa comunidad declara festivos.
+
+**Resolución.** El perfil de residencia es **una entrada explícita**: la Comunidad Autónoma
+(`--residence ES-VC`, con el código ISO 3166-2 de la comunidad). **La CLI nunca lo infiere** de una
+dirección, una IP ni un municipio. Una fiesta local que no esté en el calendario autonómico se añade a mano
+(`--extra-inhabil AAAA-MM-DD`), como ya prevé `docs/ARRANQUE.md` §2.3, y la salida la marca como
+`user_declared`. El perfil del órgano es igual de explícito (`--organ ES-AGE` o una comunidad).
+
+### 3.6 Registro sin calendario cargado (era la 6) · resuelta por interpretación
+
+**Qué dice el texto.** 31.3: la sede electrónica del registro fija sus días inhábiles según el ámbito
+territorial de su titular y el calendario del 30.7; es el único calendario que se aplica en los registros,
+sin el 30.6.
+
+**Resolución.** Si falta el calendario del titular del registro, el motor devuelve **`calendar_missing` y no
+calcula**. Hay una salida explícita, no silenciosa: con `--assume-no-holidays` calcula solo con sábados y
+domingos y marca el resultado `provisional`, con aviso visible en texto, JSON y MCP. Nunca se inventa un
+festivo (P-09).
+
+### 3.7 Plazos en días naturales (era la 7) · resuelta por interpretación
+
+**Qué dice el texto.** 30.2: los plazos en días son hábiles salvo que una ley o el Derecho de la Unión
+Europea disponga otro cómputo; los naturales deben hacerse constar en la notificación.
+
+**Resolución.** El tipo de día es una **entrada**, nunca una deducción. Por defecto, hábiles. Para
+naturales hace falta `--naturales --base-legal "<norma>"`; sin base legal el motor calcula como hábiles y
+añade el aviso `natural_days_not_declared`: "si su notificación dice días naturales, repita el cálculo con
+`--naturales`". Para los datos del catálogo, el campo de tipo de día se toma del procedimiento solo cuando
+la fuente lo trae de forma expresa.
+
+### 3.8 Tensión interna del art. 30.4 (era la 8) · resuelta por interpretación, con fuentes
+
+**Contraste con el BOE.** El texto transcrito es exacto: la frase principal ancla el vencimiento en "el
+mismo día en que se produjo la notificación, publicación o silencio" y la regla de relleno dice "día
+equivalente a aquel en que comienza el cómputo".
+
+**Qué dicen las fuentes.**
+
+- La doctrina y la jurisprudencia entienden que el cómputo es **de fecha a fecha**, empieza el día
+  siguiente a la notificación y termina en el día coincidente del mes o año de vencimiento (comentario con
+  base en el art. 30.4: https://vlex.es/vid/computa-plazo-recurrir-resolucion-698019857).
+- El día final es siempre el que, en el mes de vencimiento, tiene el mismo número que el día de la
+  notificación, con la excepción del último día del mes cuando ese número no existe
+  (https://www.civil-mercantil.com/node/5803, sobre la regla equivalente del art. 48.2 de la ley anterior).
+- Tras la Ley 39/2015 sigue aplicándose esa doctrina unánime
+  (https://www.civil-mercantil.com/node/3663).
+
+**Resolución.** Manda la **frase principal**: el ancla es el día de la notificación. La regla de relleno solo
+actúa cuando ese número de día no existe en el mes de vencimiento, y entonces el plazo termina el último día
+del mes. **La segunda lectura de la versión anterior (ancla en el primer día contado, vencimiento el
+sábado 2031-03-01 y prórroga al lunes 2031-03-03) no la apoya ninguna fuente consultada y se retira**.
+
+**Comprobación de las fechas del ejemplo.** 2030-12-31 es martes; el vencimiento por la lectura adoptada es
+el viernes 2031-02-28 (31 de febrero no existe), día hábil si ningún calendario lo declara inhábil. **plz09
+no cambia.** El resto de fichas de meses y años (plz07, 08, 10 a 14 y 25) ya usaban esa lectura.
+
+### 3.9 Resumen
+
+| Pregunta | Estado | Qué hace el motor |
+|---|---|---|
+| 1. Ampliación y recursos | Interpretación | Nunca amplía solo; tope = mitad redondeada hacia abajo; aviso `extension_not_assumed` en recursos; acto presunto sin vencimiento |
+| 2. Horas en registro, día inhábil | Abierta | Se niega: `pending_human_decision` |
+| 3. "Primera hora" | Interpretación | 00:00 marcado `assumed`; sin efecto en plazos de días |
+| 4. Procedencia de calendarios | Texto | Calendario AGE 2027 verificado; el resto, SPIKE-03 |
+| 5. Calendario de residencia | Interpretación | Entrada explícita; nunca se infiere |
+| 6. Registro sin calendario | Interpretación | `calendar_missing`; `--assume-no-holidays` da resultado `provisional` |
+| 7. Días naturales | Interpretación | Entrada explícita con base legal; por defecto hábiles con aviso |
+| 8. Tensión del 30.4 | Interpretación | Ancla en el día de la notificación |
+
+**Qué te toca confirmar a ti**: las seis filas marcadas "Interpretación" y la fila "Abierta". Ninguna
+cambia el texto de la ley; son decisiones sobre qué hace el motor.
+
 
 ## 4. Calendarios reales y calendarios de prueba
 
@@ -487,20 +633,20 @@ fuente del BOE, y no ficha alguna se marca como validada hasta que el propietari
 | plz14 | art. 30.4 + 30.5 | años cuyo vencimiento cae en domingo: prórroga de un día |
 | plz15 | art. 30.3 | inicio por silencio administrativo (desestimación) |
 | plz16 | art. 31.2.b | presentación electrónica en día inhábil (plazo de días) |
-| plz17 | art. 31.2.b + 30.1 | presentación electrónica en día inhábil, plazo de horas: **sin resolver**, `pending_human_decision` |
+| plz17 | art. 31.2.b + 30.1 | presentación electrónica en día inhábil, plazo de horas: el motor se niega, `pending_human_decision` (§3.2) |
 | plz18 | art. 30.6 + 30.2 | discrepancia de ámbito en plena cuenta (órgano inhábil en el medio) |
 | plz19 | art. 30.6 y 30.3 | discrepancia de ámbito en el día de vencimiento (interesado inhábil) |
 | plz20 | art. 30.2 + 30.5 | naturales que vencen en domingo: prórroga al día hábil siguiente |
 | plz21 | art. 30.1 | horas dentro del mismo día hábil |
 | plz22 | art. 30.1 | horas cruzando un fin de semana (interpretación marcada) |
 | plz23 | art. 30.1 | horas exactamente 24 h (día siguiente a la misma hora) |
-| plz24 | art. 30.1 | horas: más de 24 h — la entrada se deniega, se expresa en días |
+| plz24 | art. 30.1 | horas: más de 24 h: la entrada se deniega, se expresa en días |
 | plz25 | art. 30.4 | meses: notificación el 29 de enero + 1 mes, no existe día 29 en febrero |
 | plz26 | art. 30.1 | horas cruzando cambio de año (31 dic 22:00 + 2 h) |
 | plz27 | art. 30.1 | horas cruzando la medianoche entre dos días hábiles (interpretación marcada) |
 | plz28 | art. 31.2.b | presentación electrónica el último día del año inhábil y salto a enero |
 | plz29 | art. 32.1 (fuera de los arts. 30 y 31) | ampliación de la mitad, declarada como dependencia externa |
-| plz30 | — | plazos de recurso y ampliación: **sin resolver**, `pending_human_decision` |
+| plz30 | arts. 122.1 y 124.1 (fuera de los arts. 30 y 31) | plazos de recurso: plazo base más aviso `extension_not_assumed` (§3.1); pendiente de revisión |
 
 La interpretación marcada en cada ficha queda descrita en el propio JSON y en §2 de este
 documento; la revisión humana la confirmará o la corregirá. Nada de esto es asesoramiento
@@ -513,5 +659,20 @@ jurídico (S7).
   de modificación en los arts. 30 y 31 en la página consultada.
 - **Hipótesis**: cada lectura añadida en §2 está marcada como interpretación, y puede revisarse
   por el propietario sin tocar la ley.
-- **Preguntas abiertas**: la lista de §3, que la revisión humana debe cerrar antes de codear
-  cualquier regla que dependa de ellas.
+- **Preguntas abiertas**: las de §3, respondidas el 2026-11-30. La fila "Abierta" (§3.2) y las
+  interpretaciones de §3.9 requieren tu confirmación antes de codear la regla que dependa de ellas.
+
+## 7. Cambios que esta revisión exige en otros documentos
+
+1. `docs/ARRANQUE.md` §2.3, viñeta de ampliación: sustituir "los plazos de recurso en general no se amplían"
+   por el texto de §3.1 (la ampliación es potestativa, no se presume y la petición no suspende el plazo).
+   **Ya aplicado** en `tramites-cli-arranque.md`.
+2. `docs/ARRANQUE.md` §2.3, formato de los calendarios: el BOE ofrece también XML del documento; SPIKE-03
+   comprueba si el anexo viene estructurado. **Ya aplicado**.
+3. Motor de plazos (`internal/plazos`): añadir los resultados `no_deadline`, `extension_after_deadline`,
+   `out_of_scope`, `provisional`, y los avisos `extension_not_assumed` y `natural_days_not_declared` al
+   contrato y a los esquemas.
+4. Fichas: plz17 (resultado esperado: error), plz30 (nuevo comportamiento) y las tres propuestas plz31 a
+   plz33. Ninguna se marca como validada.
+5. Fuentes de §3: BOE (API de datos abiertos) para el texto legal; el resto son comentarios y doctrina,
+   **no fuente legal**, y se citan como tales.

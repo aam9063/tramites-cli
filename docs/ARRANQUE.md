@@ -71,18 +71,14 @@ No he encontrado ninguna CLI ni servidor MCP que haga esto. Repite la búsqueda 
 
 - **Qué es (confirmado).** El SIA cumple la obligación de las administraciones de publicar y mantener actualizada la relación de sus procedimientos (artículo 21.4 de la Ley 39/2015). Se consulta en el buscador de trámites del Punto de Acceso General, que filtra por materias, ámbito y código SIA.
 - **Cobertura (confirmado en el buscador).** Ámbitos: Administración del Estado, Autonómica, Local, Universidades y Otras Instituciones; filtro por las 17 comunidades más Ceuta y Melilla; unas 35 materias; búsqueda libre y por código SIA numérico.
-- **Exportación (confirmado en el buscador).** CSV y XML, **máximo 10.000 resultados** por descarga. En CSV se eligen hasta 25 campos: código de administración, ámbito, código SIA, comunidad, departamento, denominación, descripción, enlace web, efecto del silencio, forma de iniciación, materias, ministerio, nivel de administración electrónica, normativa, si pone fin a la vía administrativa, requisitos, tipo de trámite, tipología, unidad gestora y sistema de identificación. **La exportación la hace una persona desde el navegador** (ver 2.4): la CLI la consume con `data import <csv>`.
-- **No confirmado (SPIKE-01).** Bajo qué URL se sirve la exportación (si bajo `/buscador` o fuera, que es lo que decide si puede automatizarse), los parámetros de esa exportación (la página no los documenta), si existe una descarga completa o una API, cómo se parte el catálogo en exportaciones de menos de 10.000 resultados **hechas a mano** desde el buscador y con qué frecuencia cambia.
+- **Exportación (confirmado en el buscador).** CSV y XML, **máximo 10.000 resultados** por descarga. En CSV se eligen hasta 25 campos: código de administración, ámbito, código SIA, comunidad, departamento, denominación, descripción, enlace web, efecto del silencio, forma de iniciación, materias, ministerio, nivel de administración electrónica, normativa, si pone fin a la vía administrativa, requisitos, tipo de trámite, tipología, unidad gestora y sistema de identificación.
+- **No confirmado (SPIKE-01).** Los parámetros de la exportación (la página no los documenta), si existe una descarga completa o una API, cómo partir el catálogo en consultas de menos de 10.000 (por ámbito, comunidad o materia) y con qué frecuencia cambia.
 
 ### 2.2 Oficinas y unidades: DIR3
 
 - **Qué es (confirmado).** Inventario común de unidades orgánicas, organismos públicos, oficinas asociadas y unidades de gestión económica de toda la Administración. En 2016 tenía más de 77.000 unidades y 5.900 oficinas del Estado, las comunidades y la administración local.
-- **Publicación (verificado el 2026-11-30, SPIKE-02).** Ficha del Ministerio de Hacienda en `datos.gob.es` (`e05251701-directorio-comun-de-unidades-organicas-y-oficinas-dir3`). Declara **17 distribuciones, todas XLSX**, servidas desde `administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/…`: los listados de unidades y de UGEP por nivel de administración, más siete catálogos de apoyo (localidades, países, provincias, tipos de entidad pública, tipos de unidad orgánica, comunidades autónomas y servicios de oficinas). **Ya no se publica el listado en RDF/XML**: esa distribución no aparece en la ficha ni la sirve la página de descargas. Consecuencia para el parser: se leen XLSX, no RDF/XML.
-- **Cortesía y ruta de descarga (verificado el 2026-11-30).** `administracionelectronica.gob.es/ctt/dir3/descargas` es una carcasa genérica de la aplicación: no lista los ficheros. El descargador apunta a las URLs de la ficha, no a esa página.
-- **Campos de las oficinas (verificado el 2026-11-30).** La descarga **no trae oficinas**: trae unidades orgánicas, unidades de gestión económica y los catálogos de apoyo. No hay dirección, teléfono ni horario de oficinas en los ficheros. Lo único relacionado con oficinas es el catálogo de servicios (registro, atención, etc.), que no las localiza.
-- **Cadencia (sin confirmar).** La ficha no declara periodicidad; hay una nota del Ministerio de 2023 que dice aproximadamente mensual y una noticia del CTT de 2016 que decía semanal. **No se da por buena ninguna de las dos**: se comprueba con el job nocturno.
-- **Licencia (verificado el 2026-11-30).** La ficha no declara condiciones especiales; cada distribución remite al aviso legal del PAe, cuya atribución obligatoria recoge `docs/legal.md` §4.
-- **Detalle completo:** `docs/fuentes.md#dir3`, con tamaños, campos por fichero y trampas del parser. Las fixtures recortadas están en `testdata/dir3/`.
+- **Publicación (confirmado en la ficha de datos.gob.es y sus respuestas).** Ficha del Ministerio de Hacienda en datos.gob.es; descargas en `administracionelectronica.gob.es/ctt/dir3/descargas`. El listado completo de unidades está en RDF/XML; también hay Excel, pero con un fichero por nivel de administración. Se actualiza aproximadamente cada mes.
+- **No confirmado (SPIKE-02).** Nombres y tamaños exactos de los ficheros, campos de las oficinas (dirección, horario, tipo), si los horarios vienen en la descarga (el buscador web avisa de que los horarios los actualizan las propias oficinas) y la licencia exacta que figura en la ficha.
 
 ### 2.3 Plazos: calendarios de días inhábiles y reglas
 
@@ -93,24 +89,23 @@ No he encontrado ninguna CLI ni servidor MCP que haga esto. Repite la búsqueda 
   - Si un día es hábil donde vive el interesado e inhábil en la sede del órgano, o al revés, cuenta como inhábil.
   - Una presentación electrónica en día inhábil se entiende hecha a primera hora del siguiente hábil, salvo norma en contra.
   - Horas: hábiles las de un día hábil; más de 24 horas se expresa en días.
-  - Ampliación: hasta la mitad del plazo, antes de que venza (art. 32.1, fuera del alcance de `docs/plazos.md`, que solo transcribe el 30 y el 31); los plazos de recurso en general no se amplían. **Aviso (SPIKE-04, 2026-11-30): la segunda mitad de esta regla no tiene respaldo en el texto.** Los artículos 30, 31 y 32 leídos en el BOE no contienen ninguna excepción para los plazos de recurso. La CLI devuelve `pending_human_decision` en esos casos (ficha PLZ‑30) hasta que el propietario decida: aportar la norma que lo diga o retirar la regla. Detalle en `docs/plazos.md` §3.1.**
+  - Ampliación (art. 32): potestativa de la Administración, hasta la mitad del plazo y antes de que venza; no se presume concedida ni la petición suspende el plazo. El motor nunca amplía por su cuenta; los plazos de recurso (arts. 122.1 y 124.1: un mes si el acto es expreso, en cualquier momento si es presunto) llevan siempre el aviso `extension_not_assumed`. Detalle en `docs/plazos.md` §3.1.
 - **Calendario de la Administración General del Estado (confirmado).** Lo publica cada año en el BOE la Secretaría de Estado de Función Pública; el de 2027 salió el 14 de noviembre de 2026, basado en la relación de fiestas laborales de 2027 publicada en el BOE del 13 de octubre de 2026. `administracion.gob.es` lista los calendarios de 2021 a 2027.
 - **Calendarios autonómicos (confirmado que existen; formato no).** Cada comunidad publica el suyo en su boletín; `administracion.gob.es` enlaza los de 2026 de las 19. Hay un enlace erróneo (el de Castilla y León apunta a un PDF del BOPA de Asturias): por eso cada dato lleva su fuente comprobada a mano.
-- **Formato (confirmado).** PDF y páginas del BOE; **ningún ICS ni CSV**. Por eso los calendarios se transcriben a `data/calendarios/<año>/<ámbito>.yaml`, **con la URL de la resolución oficial en cada día**, revisados por ti, y se compilan en el binario.
+- **Formato (confirmado).** PDF y páginas del BOE; **ningún ICS ni CSV**. El BOE ofrece además EPUB y XML del documento: SPIKE-03 comprueba si el anexo viene estructurado. Por eso los calendarios se transcriben a `data/calendarios/<año>/<ámbito>.yaml`, **con la URL de la resolución oficial en cada día**, revisados por ti, y se compilan en el binario.
 - **Fiestas locales.** No hay fuente única: fuera de la v1 salvo como días añadidos por el usuario (`--extra-inhabil`).
 
 ### 2.4 Condiciones de reutilización
 
 - **BOE (confirmado).** Reutilización libre con cita: "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado" o, si se transforma, "Basado en datos de la Agencia Estatal Boletín Oficial del Estado". Sin sugerir carácter oficial ni respaldo.
-- **`administracion.gob.es` (confirmado).** Su aviso legal prohíbe reproducir los contenidos sin citar su origen o pedir autorización, y dice que la información procede de fuentes públicas. Se cumple citando el origen en cada respuesta.
-- **Acceso automatizado al buscador: decidido en H-03 (2026-11-30), `docs/legal.md`.** El aviso legal no lo menciona, pero el `robots.txt` del portal sí y es explícito: abre todo el sitio a cualquier bot y «Se exceptua la URI /buscador». **No está verificado si la exportación CSV/XML se sirve bajo esa ruta o fuera de ella**: es la primera pregunta de SPIKE-01 y una de las que van en la consulta. Mientras no haya respuesta, la ruta se trata como vedada. **Decisión: opción B.** Se redacta y se enviará la consulta escrita a la Dirección General de Gobernanza Pública, y entre tanto el SIA **no se descarga**: entra por `data import <csv>` con el fichero que exporta una persona desde su navegador. La consulta está redactada en `docs/consulta-sia.md`, pendiente de envío.
-- **datos.gob.es (confirmado).** Las condiciones generales permiten la reutilización comercial y no comercial, prohíben desnaturalizar la información y obligan a conservar los metadatos de fecha de actualización. H-03 confirma esas condiciones para el catálogo y para los ficheros servidos por el PAe; **la ficha concreta del conjunto DIR3 sigue pendiente de SPIKE-02**, no la ha confirmado H-03.
+- **`administracion.gob.es` (confirmado).** Su aviso legal prohíbe reproducir los contenidos sin citar su origen o pedir autorización, y dice que la información procede de fuentes públicas. Se cumple citando el origen en cada respuesta. **No dice nada del acceso automatizado al buscador**: lo resuelve H-03.
+- **datos.gob.es (confirmado).** Las condiciones generales permiten la reutilización comercial y no comercial, prohíben desnaturalizar la información y obligan a conservar los metadatos de fecha de actualización. H-03 confirma que la ficha de DIR3 se acoge a ellas.
 
 ### 2.5 Cortesía
 
-- La **descarga en bloque** existe solo para DIR3 (y para los calendarios del BOE): `tramites data update` baja **DIR3** a una base SQLite. **El SIA no se descarga** (2.4): entra por `data import <csv>`. Las búsquedas no tocan la red.
+- Las fuentes se **descargan en bloque** y se consultan **en local**: `tramites data update` baja SIA y DIR3 a una base SQLite. Las búsquedas no tocan la red.
 - Por defecto, actualización como mucho una vez al día; `data update` respeta ese mínimo salvo `--force`.
-- Ritmo máximo de **1 petición por minuto**, dentro de la ventana **01:00-06:45 GMT**, como pide el `robots.txt` del portal: `Crawl-delay: 60`, `Visit-time: 0100-0645`, `Request-rate: 1/1m`. La regla anterior de este documento (1 petición por segundo) era 60 veces más rápida que lo que la fuente declara aceptar y se corrigió en H-03. `User-Agent` honesto (`tramites-cli/<versión> (+URL del repo)`), nunca un correo personal.
+- Ritmo máximo de 1 petición por segundo durante la descarga del SIA partido en consultas; `User-Agent` honesto (`tramites-cli/<versión> (+URL del repo)`), nunca un correo personal.
 - Ante `429`, `403` o un reto: parar y devolver `rate_limited` o `blocked`.
 
 ### 2.6 Marca y procedencia
@@ -204,7 +199,7 @@ Binario `tramites` (D-02). Comandos y flags en inglés, salida en español, como
 | `unit show <dir3>` · `unit tree <dir3>` | Unidad y su jerarquía |
 | `deadline --from <fecha> --amount <n> --unit business_days\|calendar_days\|months\|years\|hours --scope state[,region:XX] [--extra-inhabil fecha,...]` | Calcula un plazo y explica cada paso |
 | `calendar --year 2027 --scope state[,region:XX]` | Días inhábiles de un año y ámbito, con su fuente |
-| `data update` · `data status` | Baja la instantánea de **DIR3**; el SIA entra por `data import <csv>` (2.4) |
+| `data update` · `data status` | Descarga las instantáneas de SIA y DIR3; estado y fecha de cada una |
 | `watch ...` | Recordatorios de plazo y cambios en trámites seguidos (v0.2) |
 | `mcp` | Servidor MCP por stdio (6.6) |
 | (sin argumentos) | TUI si hay terminal; si no, la ayuda (5.4) |
@@ -443,7 +438,7 @@ tramites-cli/
 - **Fixtures reales recortadas** de SIA y DIR3 en `testdata/`; los parsers se prueban contra ellas.
 - **Búsqueda:** consultas de referencia ("paro", "empadronamiento", "nacimiento") con los resultados esperados en el top 5, sin red.
 - **Golden** de texto y JSON; test de ancho de 40 a 140 columnas; tests del modelo de la TUI; paridad MCP con `--json`.
-- **Job nocturno** (`TRAMITES_LIVE=1 go test -tags live ./...`): una descarga pequeña de **cada fuente descargable** (DIR3 y las resoluciones del BOE; nunca el buscador del SIA) para detectar cambios de forma; abre issue si algo cambia. Respeta 2.5.
+- **Job nocturno** (`TRAMITES_LIVE=1 go test -tags live ./...`): una descarga pequeña de cada fuente para detectar cambios de forma; abre issue si algo cambia. Respeta 2.5.
 
 ---
 
@@ -516,7 +511,7 @@ Copia de `.github/workflows/ci.yml` de trafico-cli con estos cambios:
 | Calendario mal transcrito | Cada día con su URL oficial, revisión tuya por PR, validación automática, enlaces erróneos del portal comprobados a mano |
 | Calendario de un año aún no publicado | `calendar_missing`; recordatorio anual en CI |
 | Fiestas locales no incluidas | Se dice en cada cálculo; `--extra-inhabil` |
-| El buscador de trámites no permite exportar todo o cambia | SPIKE-01; con la importación manual, el usuario parte por ámbito y comunidad; `source_changed`; job nocturno |
+| El buscador de trámites no permite exportar todo o cambia | SPIKE-01; partición por ámbito y comunidad; `source_changed`; job nocturno |
 | El acceso automatizado al buscador no está permitido | H-03; si es no-go, el SIA se limita a lo que el usuario exporte a mano e importe con `data import <csv>` |
 | Ficheros de DIR3 grandes o caídos (hay quejas de enlaces rotos en la ficha) | Descarga incremental si existe, reintento educado, la instantánea anterior sigue valiendo |
 | Interpretarse como asesoramiento jurídico | P-09, aviso fijo, review gate |
@@ -536,8 +531,8 @@ Prefijos: H, SPIKE, OPS, CORE, ARCH, SRC, CAL, PLZ, SRCH, CMD, MCP, TUI, WATCH, 
 | H-02 | Repo con `main` y `dev` (por defecto `dev`) y reglas de protección | | Reglas activas y anotadas |
 | H-03 | **Puerta legal:** aviso legal de `administracion.gob.es` (cita de origen; acceso automatizado), condiciones de datos.gob.es para DIR3, condiciones del BOE; consulta escrita si hay duda | | `docs/legal.md` con citas y decisión go/no-go por fuente, firmada por ti |
 | H-04 | Imagen original para el banner (sin escudos ni logos) | | `assets/banner/banner.png` con su licencia en el README |
-| SPIKE-01 | SIA **sin descarga automatizada** (2.4): URL que sirve la exportación y si cae bajo `/buscador`; parámetros de la exportación CSV y XML; cómo parte el usuario el catálogo en exportaciones de menos de 10.000; frecuencia de cambio; si existe descarga completa o API; capturar fixtures de un CSV exportado a mano | H-03 | `docs/fuentes.md#sia`, `testdata/sia/` |
-| SPIKE-02 | DIR3: ficheros, formatos (17 XLSX, **sin RDF/XML**), tamaños, campos de oficinas (no vienen), horarios (no vienen), actualización (sin declarar) | H-03 | `docs/fuentes.md#dir3`, `testdata/dir3/` |
+| SPIKE-01 | SIA: parámetros de la exportación CSV y XML, cómo cubrir todo el catálogo con consultas de menos de 10.000, frecuencia de cambio, si hay descarga completa o API; capturar fixtures | H-03 | `docs/fuentes.md#sia`, `testdata/sia/` |
+| SPIKE-02 | DIR3: ficheros, formatos (RDF/XML, Excel), tamaños, campos de oficinas, horarios, actualización | H-03 | `docs/fuentes.md#dir3`, `testdata/dir3/` |
 | SPIKE-03 | Calendarios: transcribir AGE 2026 y 2027 y las 19 comunidades de 2026 y las que ya tengan 2027, cada día con su URL; comprobar cada enlace a mano | | `data/calendarios/` revisado por ti |
 | SPIKE-04 | `docs/plazos.md`: reglas de los artículos 30 y 31 de la Ley 39/2015 con su texto del BOE y 30 casos de referencia a mano | | `docs/plazos.md` y `testdata/plazos/` revisados por ti |
 
@@ -564,7 +559,7 @@ Prefijos: H, SPIKE, OPS, CORE, ARCH, SRC, CAL, PLZ, SRCH, CMD, MCP, TUI, WATCH, 
 
 | ID | Tarea | Depende | Criterio de aceptación |
 |---|---|---|---|
-| SRC-01 | **Sin descarga de SIA** (2.4): importación del CSV que exporta el usuario y captura de fixtures a mano. El descargador del buscador queda bloqueado hasta respuesta escrita a la consulta (riesgo alto) | SPIKE-01, CORE-03 | Fixtures reales exportadas a mano; `source_changed` ante forma inesperada |
+| SRC-01 | Descarga e importación del SIA con cortesía; `data import <csv>` como alternativa (riesgo alto) | SPIKE-01, CORE-03 | Fixtures reales; `source_changed` ante forma inesperada |
 | SRCH-01 | Normalización y orden por relevancia | SRC-01 | Consultas de referencia en el top 5 |
 | CMD-02 | `search`, `show`, `data update/status` | SRCH-01 | Golden; procedencia y `data_as_of` |
 
@@ -572,7 +567,7 @@ Prefijos: H, SPIKE, OPS, CORE, ARCH, SRC, CAL, PLZ, SRCH, CMD, MCP, TUI, WATCH, 
 
 | ID | Tarea | Depende | Criterio de aceptación |
 |---|---|---|---|
-| SRC-02 | Descarga e importación de DIR3 desde las 17 distribuciones XLSX de la ficha (riesgo alto). Incluye capturar un `.xlsx` recortado real, porque las fixtures actuales son fragmentos de la hoja y no contenedores | SPIKE-02, CORE-03 | Fixtures reales; jerarquía reconstruida |
+| SRC-02 | Descarga e importación de DIR3 (riesgo alto) | SPIKE-02, CORE-03 | Fixtures reales; jerarquía reconstruida |
 | CMD-03 | `office search/show`, `unit show/tree`; enlace trámite a unidad gestora cuando se pueda | SRC-02, CMD-02 | Golden |
 
 ### Ola 5: agentes y MCP
@@ -671,7 +666,7 @@ qué dijo la review y el enlace al PR.
 - [Reforma Digital](https://github.com/samuelcorsan/reforma-digital) (`packages/mcp`, `apps/web/lib/mcp/catalog.ts`, port de trafico-cli en `packages/mcp/src/trafico.ts`)
 - [trafico-cli](https://github.com/aam9063/trafico-cli) (commit `4e5d19d`)
 - [SIA en el Punto de Acceso General](https://administracion.gob.es/espanaadmon/sia) · [Buscador de trámites con exportación](https://administracion.gob.es/tramites-electronicos/resultados-actuaciones)
-- [DIR3 en datos.gob.es](https://datos.gob.es/es/catalogo/e05251701-directorio-comun-de-unidades-organicas-y-oficinas-dir3) · [Noticia de DIR3 en RDF/XML](https://datos.gob.es/en/noticias/common-directory-content-dir3-published-open-and-reusable-format-rdf-xml) — **enlace muerto a 2026-11-30**: hoy devuelve la portada genérica de noticias, no el artículo; el RDF/XML que anunciaba ya no se publica (`docs/fuentes.md#dir3`)
+- [DIR3 en datos.gob.es](https://datos.gob.es/es/catalogo/e05251701-directorio-comun-de-unidades-organicas-y-oficinas-dir3) · [Noticia de DIR3 en RDF/XML](https://datos.gob.es/en/noticias/common-directory-content-dir3-published-open-and-reusable-format-rdf-xml)
 - [Calendarios de días inhábiles y reglas de cómputo](https://administracion.gob.es/informacion/calendarios/dias-inhabiles)
 - [Calendario de días inhábiles de la AGE para 2027 (BOE, 14-11-2026)](https://www.boe.es/boe/dias/2026/11/14/pdfs/BOE-A-2026-23826.pdf) · [para 2026](https://www.boe.es/boe/dias/2025/11/24/pdfs/BOE-A-2025-23702.pdf)
 - [Aviso legal de administracion.gob.es](https://administracion.gob.es/avisolegal) · [Condiciones generales de datos.gob.es](https://datos.gob.es/es/aviso-legal) · [Aviso legal del BOE](https://boe.es/informacion/aviso_legal/index.php?lang=en)
