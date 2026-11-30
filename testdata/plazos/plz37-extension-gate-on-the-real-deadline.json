@@ -1,0 +1,50 @@
+{
+  "id": "plz37-extension-gate-on-the-real-deadline",
+  "title_es": "Ampliación concedida después del vencimiento nominal pero antes del real tras el empuje del art. 30.5: no se cuenta como fuera de plazo; el resultado es pendiente de decisión por el tope de meses (cabo suelto de §3.0, ficha de §3.2).",
+  "rule_ref": "art. 30.5, 30.4 y 32.1",
+  "covers": ["extension", "extension_after_deadline_gate", "art_30_5_push"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-04-11",
+    "amount": 1,
+    "unit": "month",
+    "extension": {
+      "requested_on": "2031-05-05",
+      "granted_on": "2031-05-12",
+      "agreement_notified": true,
+      "amount": 1,
+      "unit": "month"
+    }
+  },
+  "calendar": {
+    "kind": "fixture",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": ["2031-05-12"],
+    "note": "Calendario de prueba inventado para el ejemplo: solo lunes 2031-05-12 declarado inhábil, más fines de semana. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.4 + art. 32.1",
+    "status": "pending_human_decision",
+    "starts_on": null,
+    "skipped": [],
+    "deadline": null,
+    "original_deadline": "2031-05-13"
+  },
+  "reasoning": [
+    "Notificación el 2031-04-11; plazo de un mes anclado en el día de la notificación (art. 30.4): vencimiento nominal el domingo 2031-05-11.",
+    "El domingo 2031-05-11 y el lunes 2031-05-12 (día inhábil del calendario de prueba) son inhábiles, así que el art. 30.5 empuja el vencimiento real al martes 2031-05-13.",
+    "La ampliación se pidió el 2031-05-05 y se concedió el 2031-05-12: es un día después del vencimiento nominal pero un día antes del vencimiento real.",
+    "El cierre del art. 32.3 («un plazo vencido no se amplía») compara la concesión con el día en que el plazo vence de verdad, el ya empujado por el 30.5 — el 2031-05-13, que el resultado declara como original_deadline —, no con el ancla nominal: por eso no se activa extension_after_deadline.",
+    "Una vez pasado el cierre, el tope del art. 32.1 sobre un plazo de meses no es computable (§3.0, decisión 3: el texto no dice cómo se parte la mitad de un mes), y el motor devuelve pending_human_decision sin vencimiento de ampliación."
+  ],
+  "notes": [
+    "El punto de contrato de la ficha es el ancla del cierre de 32.3: una implementación anclada al vencimiento nominal (2031-05-11) habría dicho extension_after_deadline para una concesión del 2031-05-12. El estado original_deadline 2031-05-13 declara contra qué día se comparó la concesión.",
+    "El mismo comportamiento está fijado en el test unitario TestExtensionGateUsesTheRealDeadline; esta ficha lo lleva al contrato de los casos."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

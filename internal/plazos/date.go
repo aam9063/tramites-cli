@@ -126,6 +126,17 @@ func (dt DateTime) String() string {
 	return dt.On.String() + "T" + dt.Time.String() + ":00"
 }
 
+// after reports whether dt is later than o, first by civil date, then by
+// hour and minute (minute precision is the most the package works at,
+// docs/plazos.md §2.1; the filing comparison of docs/plazos.md §3.2
+// row 2 needs it).
+func (dt DateTime) after(o DateTime) bool {
+	if dt.On != o.On {
+		return dt.On.After(o.On)
+	}
+	return dt.Time.Hour*60+dt.Time.Minute > o.Time.Hour*60+o.Time.Minute
+}
+
 // daysInMonth gives the number of days of a civil month (28 to 31, and 29
 // on February of a leap year).
 func daysInMonth(year, month int) int {

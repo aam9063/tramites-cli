@@ -1,0 +1,46 @@
+{
+  "id": "plz34-electronic-filing-hours-working-day-on-time",
+  "title_es": "Presentación electrónica en día hábil con plazo de horas del interesado: se compara el instante de presentación con el vencimiento (fila 2 de §3.2) y la presentación del 15:41 cabe frente al vencimiento de las 15:42.",
+  "rule_ref": "art. 31.2 y 30.1",
+  "covers": ["electronic_filing", "filing_on_working_day", "hours", "on_time"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "electronic_filing",
+    "deadline_of": "interested_party",
+    "act_notified_date": "2031-03-05",
+    "act_notified_time": "10:42",
+    "filed_at": "2031-03-05T15:41:00",
+    "amount": 5,
+    "unit": "hour"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 31.2 + art. 30.1",
+    "status": "computed",
+    "type": "filing_check",
+    "starts_on": "2031-03-05T10:42:00",
+    "skipped": [],
+    "deadline": {"date": "2031-03-05", "time": "15:42", "type": "datetime"},
+    "on_time": true
+  },
+  "reasoning": [
+    "El acto se notificó el miércoles 2031-03-05 a las 10:42; plazo del interesado de 5 horas.",
+    "Art. 30.1: el plazo en horas se cuenta «de hora en hora y de minuto en minuto desde la hora y minuto» de la notificación, y son hábiles todas las horas del día hábil (interpretación marcada de §2.1: la banda hábil es el día civil completo).",
+    "Vencimiento: 10:42 + 5 horas = 15:42 del mismo día hábil (miércoles 2031-03-05).",
+    "Fila 2 de la tabla de §3.2: presentación en día hábil con plazo de horas del interesado. El art. 31.2.b no traslada nada (solo traslada presentaciones en día inhábil, y solo para plazos en días hábiles); el art. 31.2 mide la presentación por la fecha y hora oficial de la sede electrónica.",
+    "Presentación a las 15:41 del 2031-03-05, dentro del vencimiento de las 15:42: on_time es true y no hay traslado."
+  ],
+  "notes": [
+    "Fila 2 de §3.2 (dentro de plazo). El resultado es un vencimiento calculado de verdad con el instante de presentación comparado; no se traslada nada porque el día de presentación es hábil. Su caso hermano, plz35, presenta un minuto después del vencimiento y sale on_time false."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

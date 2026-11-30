@@ -1,0 +1,50 @@
+{
+  "id": "plz36-electronic-filing-administration-hours",
+  "title_es": "Plazo de la Administración fijado en horas, presentado en día hábil: el cómputo empieza en la hora efectiva de presentación y solo cuentan las horas de días hábiles; de un viernes a las 23:00 vence el lunes a las 23:00 (fila 4 de §3.2).",
+  "rule_ref": "art. 31.2.c y 30.1",
+  "covers": ["electronic_filing", "administration_deadline", "hours", "row_4"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "electronic_filing",
+    "deadline_of": "administration",
+    "filed_at": "2031-03-07T23:00:00",
+    "amount": 24,
+    "unit": "hour"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 31.2.c + art. 30.1",
+    "status": "computed",
+    "starts_on": "2031-03-07T23:00:00",
+    "skipped": [
+      {"date": "2031-03-08", "motive": "weekend"},
+      {"date": "2031-03-09", "motive": "weekend"}
+    ],
+    "deadline": {"date": "2031-03-10", "time": "23:00", "type": "datetime"},
+    "warnings": [
+      {"code": "interpretation", "message_es": "la primera hora contada es la primera de un día hábil"}
+    ]
+  },
+  "reasoning": [
+    "Fila 4 de la tabla de §3.2: un plazo que ha de cumplir la Administración. El art. 31.2.c fija el inicio del cómputo en la fecha y hora de presentación en el registro electrónico: viernes 2031-03-07 a las 23:00; la presentación es de la propia Administración en el registro, y el calendario que responde es el único del titular del registro (art. 31.3, sin comparación del 30.6).",
+    "Art. 30.1: las horas del plazo son hábiles, es decir, las del día hábil; se cuentan de minuto en minuto desde ese instante.",
+    "Viernes 23:00: queda 1 hora de día hábil. El plazo de 24 horas no cabe entero (no supera el tope del 30.1: son exactamente 24).",
+    "Sábado 2031-03-08 y domingo 2031-03-09 son inhábiles (art. 30.2): el reloj no corre y entran en skipped con su motivo.",
+    "El lunes 2031-03-10 cuentan las 23 horas restantes desde las 00:00: el vencimiento es el lunes 2031-03-10 a las 23:00.",
+    "Lectura marcada como interpretación en §3.2 (la primera hora contada es la primera de un día hábil): es lo que ya hacen plz22 y plz27 y lo que el resultado declara en sus avisos."
+  ],
+  "notes": [
+    "Fila 4 de §3.2 con presentación en día hábil. El tope del art. 30.1 (nada superior a 24 horas) rige igual para el plazo de la Administración: exactamente 24 horas es el máximo que cabe en la unidad de horas.",
+    "Si el vencimiento agotara el día hasta la hora 24:00, el instante de cierre se escribe como 00:00 del día civil siguiente, como ya declaran plz23 y plz26; para los plazos en horas no se aplica el empuje del art. 30.5, igual que en los casos de la entrega C."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

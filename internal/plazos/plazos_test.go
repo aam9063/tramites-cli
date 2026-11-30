@@ -281,34 +281,58 @@ func TestHoursFiledOnNonworkingDayAreRefused(t *testing.T) {
 	}
 }
 
-// TestHoursFilingRefusalTellsTheTruth: an hours deadline filed electronically
-// is refused in both worlds — §3.2 only fixes the non-working case — but the
-// warning must say which one it is. The first version asserted the filing
-// "fell on a non-working day" without asking the calendar, which is a lie when
-// the filing happened on a working day.
+// TestHoursFilingRefusalTellsTheTruth: the rows of docs/plazos.md §3.2
+// differ honestly about what they do. Since L8, row 2 (interested party,
+// hours, filing on a working day) is computed and compared; row 3 (filing on
+// a non-working day) is still refused, and the warning must say which row
+// it is in. The first version asserted the filing "fell on a non-working
+// day" without asking the calendar, which is a lie when the filing happened
+// on a working day — the honesty guard stays.
 func TestHoursFilingRefusalTellsTheTruth(t *testing.T) {
 	base := Input{
 		Trigger:        TriggerElectronicFiling,
 		OccurredOn:     Date{Year: 2031, Month: 3, Day: 6},
+		OccurredTime:   TimeOfDay{Hour: 12},
 		Amount:         6,
 		Unit:           UnitHour,
 		Calendar:       weekendCalendar{},
 		FilingDeadline: Date{Year: 2031, Month: 3, Day: 10},
 	}
 
+	// Row 2: the filing day is working, so the entry is computed and the
+	// filing instant is compared with the deadline art. 30.1 counts from
+	// the notification (cases plz34 and plz35).
 	working := base
 	working.FiledAt = DateTime{On: Date{Year: 2031, Month: 3, Day: 7}, Time: TimeOfDay{Hour: 10}} // Friday
 	resWorking := Compute(working)
-	if resWorking.Status != StatusPendingHumanDecision {
-		t.Fatalf("working-day filing: want %q, got %q", StatusPendingHumanDecision, resWorking.Status)
+	if resWorking.Status != StatusComputed {
+		t.Fatalf("working-day filing: want %q, got %q", StatusComputed, resWorking.Status)
 	}
-	if !warningsContain(resWorking.Warnings, "on a working day has no rule") {
-		t.Errorf("a working-day filing must not be described as a non-working one; warnings were %v", resWorking.Warnings)
+	if resWorking.DeadlineAt == nil || resWorking.DeadlineAt.String() != "2031-03-06T18:00:00" {
+		t.Errorf("the deadline counts from the notification: 12:00 + 6 hours = 18:00, got %+v", resWorking.DeadlineAt)
 	}
-	if len(resWorking.Warnings) > 0 && warningsContain(resWorking.Warnings, "fell on a non-working day") {
-		t.Errorf("the refusal claims the filing fell on a non-working day, and it did not: %v", resWorking.Warnings)
+	if resWorking.OnTime {
+		t.Error("a Friday filing of a deadline that ran out by Wednesday cannot be in time")
+	}
+	if warningsContain(resWorking.Warnings, "fell on a non-working day") {
+		t.Errorf("the result claims the filing fell on a non-working day, and it did not: %v", resWorking.Warnings)
 	}
 
+	// Row 2 without the notification instant the count needs: refused,
+	// saying exactly what is missing.
+	withoutNotice := working
+	withoutNotice.OccurredOn = Date{}
+	withoutNotice.OccurredTime = TimeOfDay{}
+	resNoNotice := Compute(withoutNotice)
+	if resNoNotice.Status != StatusPendingHumanDecision {
+		t.Fatalf("row 2 without the notification instant: want %q, got %q", StatusPendingHumanDecision, resNoNotice.Status)
+	}
+	if !warningsContain(resNoNotice.Warnings, "date and time of that notification") {
+		t.Errorf("the refusal must say the entry needs the notification instant, got %v", resNoNotice.Warnings)
+	}
+
+	// Row 3: the filing fell on a non-working day; refused, and the
+	// warning must say so.
 	nonWorking := base
 	nonWorking.FiledAt = DateTime{On: Date{Year: 2031, Month: 3, Day: 8}, Time: TimeOfDay{Hour: 10}} // Saturday
 	resNonWorking := Compute(nonWorking)
@@ -317,5 +341,71 @@ func TestHoursFilingRefusalTellsTheTruth(t *testing.T) {
 	}
 	if !warningsContain(resNonWorking.Warnings, "fell on a non-working day") {
 		t.Errorf("a non-working filing must say so; warnings were %v", resNonWorking.Warnings)
+	}
+	if !slicesArticle(resNonWorking.Articles, article31_2b) || !slicesArticle(resNonWorking.Articles, article30_1) {
+		t.Errorf("the row 3 refusal must name arts. 31.2.b and 30.1, got %v", resNonWorking.Articles)
+	}
+}
+
+// TestAdministrationDeadlineCountsFromTheFiling: row 4 of docs/plazos.md
+// §3.2 — the Administration's own deadline — starts at the effective
+// instant of the filing (art. 31.2.c) and only the hours of working days
+// run (art. 30.1). When the filing falls on a non-working day, the first
+// counted hour is the first of the next working day, the marked
+// interpretation quoted in the results' warnings.
+func TestAdministrationDeadlineCountsFromTheFiling(t *testing.T) {
+	// Filed Friday 23:00 + 24 hours: one working hour on Friday, Saturday
+	// and Sunday skipped, 23 hours on Monday — the same walk plz36 pins
+	// as a case.
+	filedAt, err := ParseDateTime("2031-03-07T23:00:00") // a Friday
+	if err != nil {
+		t.Fatalf("parse filed_at: %v", err)
+	}
+	res := Compute(Input{
+		Trigger:    TriggerElectronicFiling,
+		FiledAt:    filedAt,
+		Amount:     24,
+		Unit:       UnitHour,
+		Calendar:   weekendCalendar{},
+		DeadlineOf: DeadlineOfAdministration,
+	})
+	if res.Status != StatusComputed {
+		t.Fatalf("want %q, got %q", StatusComputed, res.Status)
+	}
+	if res.StartsAt == nil || res.StartsAt.String() != "2031-03-07T23:00:00" {
+		t.Errorf("the count starts at the effective instant of the filing, got %+v", res.StartsAt)
+	}
+	if res.DeadlineAt == nil || res.DeadlineAt.String() != "2031-03-10T23:00:00" {
+		t.Errorf("want the deadline Monday 2031-03-10 23:00, got %+v", res.DeadlineAt)
+	}
+	if len(res.Skipped) != 2 || !warningsContain(res.Warnings, "la primera hora contada es la primera de un día hábil") {
+		t.Errorf("the crossed weekend must be skipped with motive and the interpretation carried, got %+v / %v", res.Skipped, res.Warnings)
+	}
+
+	// Filed on a non-working day: the count starts at the instant the
+	// filing was made, but no hour of a non-working day runs, so the
+	// first counted minute falls at 00:00 of the next working day.
+	filedSaturday, err := ParseDateTime("2031-03-08T10:00:00")
+	if err != nil {
+		t.Fatalf("parse filed_at: %v", err)
+	}
+	resSaturday := hoursCount(Input{
+		Trigger:  TriggerElectronicFiling,
+		FiledAt:  filedSaturday,
+		Amount:   1,
+		Unit:     UnitHour,
+		Calendar: weekendCalendar{},
+	}, []string{}, filedSaturday)
+	if resSaturday.Status != StatusComputed {
+		t.Fatalf("want %q, got %q (%v)", StatusComputed, resSaturday.Status, resSaturday.Warnings)
+	}
+	// Saturday skipped entirely; one hour from 00:00 of Monday.
+	if resSaturday.DeadlineAt == nil || resSaturday.DeadlineAt.String() != "2031-03-10T01:00:00" {
+		t.Errorf("the first counted hour starts at 00:00 of the first working day, got %+v", resSaturday.DeadlineAt)
+	}
+	// Saturday skipped entirely, and Sunday too: the first counted hour
+	// starts at 00:00 of the first working day, Monday.
+	if len(resSaturday.Skipped) != 2 || resSaturday.Skipped[0].Date.String() != "2031-03-08" {
+		t.Errorf("the Saturday filing must skip the non-working day(s), got %+v", resSaturday.Skipped)
 	}
 }

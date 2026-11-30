@@ -726,6 +726,10 @@ fuente del BOE, y no ficha alguna se marca como validada hasta que el propietari
 | plz31 | arts. 122.1 y 124.1 (fuera de los arts. 30 y 31) | recurso contra acto presunto: sin vencimiento, `no_deadline` (§3.1) |
 | plz32 | art. 32.3 (fuera de los arts. 30 y 31) | ampliación pedida **y concedida** después del vencimiento: error `extension_after_deadline` (§3.1 puntos 1 y 3) |
 | plz33 | art. 32.1 (fuera de los arts. 30 y 31) | tope de ampliación: la mitad de 5 días hábiles redondeada hacia abajo, máximo 2 (§3.1) |
+| plz34 | arts. 31.2 y 30.1 | **fila 2**: plazo de horas del interesado presentado en día hábil, dentro de plazo: calcula y marca `on_time` (§3.2) |
+| plz35 | arts. 31.2 y 30.1 | **fila 2**: el mismo caso un minuto después del vencimiento: calcula y marca `on_time` falso |
+| plz36 | art. 31.2.c | **fila 4**: plazo de la Administración de 24 horas presentado en viernes: cuenta desde la hora efectiva, con el fin de semana saltado e interpretación marcada |
+| plz37 | arts. 30.4 y 32.1 | el ancla del art. 32.3 es el vencimiento **real**, ya prorrogado por el 30.5: una concesión anterior a ese día no dispara el error |
 
 La interpretación marcada en cada ficha queda descrita en el propio JSON y en §2 de este
 documento; la revisión humana la confirmará o la corregirá. Nada de esto es asesoramiento
@@ -755,5 +759,6 @@ jurídico (S7).
    plz31 a plz33, ya creadas. Ninguna se marca como validada.
 5. Fuentes de §3: BOE (API de datos abiertos) para el texto legal; el resto son comentarios y doctrina,
    **no fuente legal**, y se citan como tales.
-6. Si aceptas la tabla de §3.2: el motor distingue las filas 1 a 4, se reescribe el mensaje de
-   `pending_human_decision` para que cite solo la fila 3, y se crean plz34 a plz37.
+6. Tabla de §3.2 **aplicada** el 2026-11-30: el motor distingue las filas 1 a 4, el mensaje de
+   `pending_human_decision` cita la fila 3, y plz34 a plz37 existen en `testdata/plazos/`. Los 37 casos
+   están en verde y ninguno se salta.

@@ -46,6 +46,19 @@ const (
 	UnitHour Unit = "hour"
 )
 
+// Whose deadline the entry is (the four-row table of docs/plazos.md
+// §3.2).
+const (
+	// DeadlineOfInterestedParty: the deadline is the interested party's,
+	// who has to comply with it. It is what art. 30.3 and letter b) of
+	// art. 31.2 speak of, and the default when the entry says nothing.
+	DeadlineOfInterestedParty = "interested_party"
+	// DeadlineOfAdministration: the deadline is one the Administration
+	// itself has to comply with (art. 31.2.c: its count starts at the
+	// date and hour of the filing in the electronic register).
+	DeadlineOfAdministration = "administration"
+)
+
 // Status is the conceptual state of one computation result (T1 of PLZ-01).
 // The rest of the contract is defined here once, and later slices produce
 // the states their rules reach.
@@ -88,6 +101,17 @@ const (
 	// day to the first hour of the next working day — but only for
 	// deadlines fixed in working days (docs/plazos.md §2.9).
 	article31_2b = "art. 31.2.b"
+	// article31_2 is the general rule the electronic registers are ruled
+	// by for deadline counting: the official date and hour of the
+	// electronic seat of access (art. 31.2, first paragraph), which is
+	// what measures a filing made on a working day (docs/plazos.md
+	// §3.2, row 2).
+	article31_2 = "art. 31.2"
+	// article31_2c starts the count of the deadlines that the
+	// Administration itself has to comply with at the date and hour of
+	// the filing in the electronic register (docs/plazos.md §3.2,
+	// row 4), without letter b)'s restriction to working days.
+	article31_2c = "art. 31.2.c"
 	// articleAppeal covers the appeal deadlines of the Ley 39/2015 arts.
 	// 122.1 and 124.1, outside the arts. 30-31 this project transcribes;
 	// the cases declare that external dependency (docs/plazos.md §3.1).
@@ -133,6 +157,11 @@ type Input struct {
 	// FilingDeadline is the day the underlying deadline ran out; art.
 	// 31.2.b places the filing in time against that day.
 	FilingDeadline Date
+	// DeadlineOf says whose deadline the entry computes (docs/plazos.md
+	// §3.2, rows of the table): the interested party (the default, what
+	// arts. 30.3 and 31.2.b speak of) or the Administration itself, whose
+	// count starts at the effective instant of the filing (art. 31.2.c).
+	DeadlineOf string
 	// DeadlineKind and ActKind carry the appeal-deadline entries that live
 	// outside arts. 30-31 (arts. 122.1 and 124.1): an express act gets a
 	// counted base deadline; a presumed act has no closed deadline
@@ -389,19 +418,34 @@ func refusal(articles []string, warning string) Result {
 // docs/plazos.md §2.1 (the text sets no time band inside the day).
 const minutesPerDay = 24 * 60
 
-// computeHours computes a deadline measured in hours (art. 30.1, case
-// plz21 and docs/plazos.md §2.1). Two text facts drive it: the count starts
-// at the hour and minute of the trigger itself — not the day after, unlike
-// the day units of art. 30.3 — and only the hours of a working day are
-// working hours. The marked interpretation of §2.1 fixes the working band
-// of a working day to its whole civil day (00:00 to 24:00), so the walk of
-// hoursWalk consumes the rest of the trigger day first, records every
-// non-working day it crosses in skipped[] (the clock does not run there,
-// cases plz22 and plz26) and resumes at 00:00 of the next working day.
-// Over 24 hours art. 30.1 says the deadline must be expressed in days, so
-// the entry is rejected with input_rejected and nothing is computed (case
-// plz24); exactly 24 hours stands (case plz23).
+// computeHours computes the interested party's hours deadline of art. 30.1,
+// counted from the very instant of the trigger (see hoursCount).
 func computeHours(in Input, articles []string) Result {
+	return hoursCount(in, articles, DateTime{On: in.OccurredOn, Time: in.OccurredTime})
+}
+
+// hoursCount computes a deadline measured in hours (art. 30.1, case
+// plz21 and docs/plazos.md §2.1) that starts at the instant start. Two
+// entries share it — the rules of art. 30.1 are the same for both; only
+// the starting instant differs:
+//
+//   - the interested party's hours deadline, which starts at the hour and
+//     minute of the trigger itself — not the day after, unlike the day
+//     units of art. 30.3 (called by computeHours);
+//   - the Administration's own deadline, which starts at the effective
+//     instant of the filing (art. 31.2.c, called by
+//     computeAdministrationDeadline, docs/plazos.md §3.2 row 4).
+//
+// Only the hours of a working day are working hours. The marked
+// interpretation of §2.1 fixes the working band of a working day to its
+// whole civil day (00:00 to 24:00), so the walk of hoursWalk consumes the
+// rest of the starting day first, records every non-working day it crosses
+// in skipped[] (the clock does not run there, cases plz22 and plz26) and
+// resumes at 00:00 of the next working day. Over 24 hours art. 30.1 says
+// the deadline must be expressed in days, so the entry is rejected with
+// input_rejected and nothing is computed (case plz24); exactly 24 hours
+// stands (case plz23).
+func hoursCount(in Input, articles []string, start DateTime) Result {
 	out := withArticle(articles, article30_1)
 	if in.Amount > 24 {
 		return Result{
@@ -412,11 +456,10 @@ func computeHours(in Input, articles []string) Result {
 			Warnings: []string{"a deadline in hours cannot last more than 24 hours (art. 30.1: hours periods 'no podrán tener una duración superior a veinticuatro horas, en cuyo caso se expresarán en días'); express it in days"},
 		}
 	}
-	if !in.OccurredTime.valid() {
+	if !start.Time.valid() {
 		return refusal(out, "invalid hour or minute for the time of the trigger (art. 30.1 counts from the hour and minute of the notification)")
 	}
 
-	start := DateTime{On: in.OccurredOn, Time: in.OccurredTime}
 	res := Result{
 		Articles: out,
 		Rule:     strings.Join(out, " + "),
@@ -475,34 +518,64 @@ func hoursWalk(in Input, res *Result, start DateTime) (DateTime, string) {
 	}
 }
 
-// computeFiling places an electronic filing in time (art. 31.2.b, cases
-// plz16 and plz28, docs/plazos.md §2.9). A filing made on a working day
-// counts at its own effective instant; a filing made on a non-working day
-// counts at the first hour (00:00, an assumption marked in §3.3, since the
-// register is open 24 hours a day by art. 31.2.a) of the first working day
-// after it. The calendar consulted is the single one of the register's
-// owner: art. 31.3 makes it the only calendar of the electronic registers,
-// without the art. 30.6 comparison. Every crossed non-working day is
-// recorded in skipped[] with motive and source. The letter b) limits the
-// relocation to deadlines "fixed in working days", so an hour deadline
-// filed on a non-working day has no rule: the engine refuses instead of
-// guessing (case plz17, §3.2).
+// computeFiling resolves an entry of the electronic register (art. 31.2)
+// by the four-row table of docs/plazos.md §3.2, which distinguishes the
+// rows by the unit of the deadline, by whether the filing fell on a
+// working day, and by whose deadline it is (input DeadlineOf):
+//
+//   - rows 1 to 3 are the interested party's. A deadline in days, filed on
+//     a non-working day, is relocated to the first hour of the next
+//     working day (art. 31.2.b, row 1, cases plz16 and plz28). An hours
+//     deadline filed on a non-working day has no textual rule and is
+//     refused (row 3, case plz17). An hours deadline filed on a working
+//     day is computed and compared (row 2, cases plz34 and plz35).
+//   - row 4 is the Administration's own deadline: the count starts at the
+//     effective instant of the filing (art. 31.2.c,
+//     computeAdministrationDeadline, case plz36).
+//
+// The calendar consulted is the single one of the register's owner: art.
+// 31.3 makes it the only calendar of the electronic registers, without
+// the art. 30.6 comparison. A filing made on a working day counts at its
+// own effective instant; a filing made on a non-working day counts at the
+// first hour (00:00, an assumption marked in §3.3, since the register is
+// open 24 hours a day by art. 31.2.a) of the first working day after it.
+// Every crossed non-working day is recorded in skipped[] with motive and
+// source.
 func computeFiling(in Input) Result {
+	// Row 4 takes its own path: art. 31.2.c fixes where the
+	// Administration's count starts, and letter b) does not apply to it.
+	if in.DeadlineOf == DeadlineOfAdministration {
+		return computeAdministrationDeadline(in)
+	}
+	if in.DeadlineOf != "" && in.DeadlineOf != DeadlineOfInterestedParty {
+		return refusal([]string{article31_2b},
+			"unknown deadline owner "+in.DeadlineOf+": a register deadline is either the interested party's or the Administration's (docs/plazos.md §3.2)")
+	}
+	if in.FiledAt.On.isZero() {
+		return refusal([]string{article31_2b}, "an electronic filing entry needs the instant of the filing (filed_at, art. 31.2)")
+	}
 	switch in.Unit {
 	case UnitHour:
-		// §3.2 fixes the non-working case. The working-day case is not
-		// covered by any rule or reference case either, so the engine declines
-		// in both worlds — but it must say which world it is in: the first
-		// version asserted "fell on a non-working day" without asking the
-		// calendar, which is a lie whenever the filing was on a working day.
 		if in.Calendar != nil {
-			if v, ok := in.Calendar.NonWorking(in.FiledAt.On); ok && !v.NonWorking {
-				return refusal([]string{article31_2b, article30_1},
-					"an hours deadline filed electronically on a working day has no rule in art. 31.2.b, which only speaks of filings on non-working days; no reference case covers it, so the engine declines to compute until the owner decides (docs/plazos.md §3.2)")
+			if v, ok := in.Calendar.NonWorking(in.FiledAt.On); ok {
+				if v.NonWorking {
+					// §3.2 row 3: interested party, hours, filing on a
+					// non-working day. No legal source resolves the case, so
+					// the engine refuses — the behaviour plz17 pins.
+					return refusal([]string{article31_2b, article30_1},
+						"the electronic filing fell on a non-working day with an hours deadline: art. 31.2.b limits the relocation to deadlines fixed in working days and art. 30.1 does not resolve the case either, so the engine declines to compute (docs/plazos.md §3.2, row 3)")
+				}
+				// §3.2 row 2: the filing day is working, letter b) has
+				// nothing to relocate, and the entry is computed.
+				return computeInterestedHoursFiling(in)
 			}
 		}
-		return refusal([]string{article31_2b, article30_1},
-			"the electronic filing fell on a non-working day with an hours deadline: art. 31.2.b limits the relocation to deadlines fixed in working days and art. 30.1 does not resolve the case either, so the engine declines to compute (docs/plazos.md §3.2)")
+		return withCalendarMissing(Result{
+			Articles: []string{article31_2b, article30_1},
+			Rule:     strings.Join([]string{article31_2b, article30_1}, " + "),
+			Skipped:  []SkippedDay{},
+			Warnings: []string{},
+		}, "the calendar cannot say whether the filing day "+in.FiledAt.On.String()+" is working, so the engine cannot say which row of docs/plazos.md §3.2 the entry falls in")
 	case "", UnitBusinessDay:
 		// The exercised paths: the case files give the underlying deadline
 		// day without a unit, and deadlines in working days are what letter
@@ -510,9 +583,6 @@ func computeFiling(in Input) Result {
 	default:
 		return refusal([]string{article31_2b},
 			"art. 31.2.b restricts the relocation of a filing to deadlines fixed in working days; a "+string(in.Unit)+" deadline is outside its wording (docs/plazos.md §2.9)")
-	}
-	if in.FiledAt.On.isZero() {
-		return refusal([]string{article31_2b}, "an electronic filing entry needs the instant of the filing (filed_at, art. 31.2)")
 	}
 	if in.FilingDeadline.isZero() {
 		return refusal([]string{article31_2b}, "an electronic filing entry needs the day the underlying deadline ran out, or the engine cannot state whether the filing is in time")
@@ -552,6 +622,77 @@ func computeFiling(in Input) Result {
 	res.OnTime = onTime
 	res.Status = StatusComputed
 	return res
+}
+
+// computeInterestedHoursFiling implements row 2 of the table in
+// docs/plazos.md §3.2: an hours deadline of the interested party, filed
+// electronically on a working day. Letter b) of art. 31.2 relocates only
+// filings made on non-working days, so nothing is relocated here; art.
+// 31.2 rules the count by the official date and hour of the electronic
+// seat, which is the very instant of the filing, and art. 30.1 counts the
+// deadline from the hour and minute of the notification of the act. The
+// result is the comparison of both instants: the deadline stays computed
+// and on_time says whether the filing precedes or equals the closing
+// instant (cases plz34 and plz35). If the count crosses days the calendar
+// cannot answer for, the result is calendar_missing and on_time is left
+// unstated.
+func computeInterestedHoursFiling(in Input) Result {
+	if in.OccurredOn.isZero() || !in.OccurredTime.valid() {
+		return refusal([]string{article31_2, article30_1},
+			"an interested-party hours deadline counts from the hour and minute of the notification of the act (art. 30.1): the entry needs the date and time of that notification")
+	}
+	res := computeHours(in, []string{article31_2})
+	if res.Status == StatusComputed && res.DeadlineAt != nil {
+		res.OnTime = !in.FiledAt.after(*res.DeadlineAt)
+	}
+	return res
+}
+
+// administrationHoursInterpretation is the reading of row 4 of
+// docs/plazos.md §3.2 that the text does not fix, carried in the warnings
+// with the document's own wording quoted: only the hours of working days
+// run, and when the filing falls on a non-working day the first counted
+// hour is the first of a working day — the reading plz22 and plz27
+// already declare for art. 30.1. It is doctrine, not law.
+const administrationHoursInterpretation = "interpretation (marked, docs/plazos.md §3.2 row 4): for a deadline the Administration itself has to comply with, the count starts at the effective instant of the filing (art. 31.2.c) and only the hours of working days run (art. 30.1); when the filing falls on a non-working day the first counted hour is the first of the next working day (la primera hora contada es la primera de un día hábil)"
+
+// computeAdministrationDeadline implements row 4 of the table in
+// docs/plazos.md §3.2: a deadline the Administration itself has to comply
+// with (art. 31.2.c, case plz36). The count starts at the effective
+// instant of the filing, and the single calendar of the register's owner
+// answers for the days (art. 31.3: no art. 30.6 comparison). For an hours
+// deadline only the hours of working days run, and when the filing falls
+// on a non-working day the first counted hour is the first hour of the
+// next working day — a reading the document marks as an interpretation,
+// carried in the warnings of every computed result.
+func computeAdministrationDeadline(in Input) Result {
+	if in.FiledAt.On.isZero() {
+		return refusal([]string{article31_2c},
+			"an Administration deadline starts at the effective instant of the filing (art. 31.2.c): the entry needs filed_at")
+	}
+	if in.Amount < 1 {
+		return refusal([]string{article31_2c}, "amount must be at least 1")
+	}
+	switch in.Unit {
+	case UnitHour:
+		res := hoursCount(in, []string{article31_2c}, in.FiledAt)
+		if res.Status == StatusComputed {
+			res.Warnings = append(res.Warnings, administrationHoursInterpretation)
+		}
+		return res
+	case UnitBusinessDay:
+		// The day count keeps the start rule of art. 30.3: art. 31.2.c
+		// fixes the instant the Administration's count runs from, and the
+		// days of art. 30.2 are counted from the day after it.
+		res := computeBusinessDays(in, in.FiledAt.On.AddDays(1), withArticles([]string{article31_2c}, article30_2, article30_3))
+		if res.Status == StatusComputed {
+			res.Warnings = append(res.Warnings, administrationHoursInterpretation)
+		}
+		return res
+	default:
+		return refusal([]string{article31_2c},
+			"row 4 of docs/plazos.md §3.2 (the Administration's own deadline) is implemented for deadlines in hours and in business days; a "+string(in.Unit)+" deadline has no reference case and no transcribed rule here, so the engine declines to compute")
+	}
 }
 
 // computeAppeal resolves the appeal deadlines that the Ley 39/2015 fixes
@@ -658,8 +799,14 @@ func computeExtension(in Input, articles []string) Result {
 		if r, hit := extensionAfterDeadline(in, monthsArticles(in), *base.Deadline); hit {
 			return r
 		}
-		return refusal(withArticles(monthsArticles(in), article32_1),
+		// The refusal states which deadline the grant was compared with:
+		// the real one — the anchored day as art. 30.5 pushed it — which is
+		// exactly what the gate above checked (case plz37).
+		pendingCap := refusal(withArticles(monthsArticles(in), article32_1),
 			"the cap of an extension over a deadline of months or years cannot be computed: the text does not say how half a month or half a year is parted (docs/plazos.md §3.0, decision 3), so the engine declines and no deadline for the extension is computed")
+		real := *base.Deadline
+		pendingCap.OriginalDeadline = &real
+		return pendingCap
 	case UnitBusinessDay, UnitNaturalDay:
 		if ext.Unit != in.Unit {
 			return refusal(withArticle(articles, article32_1),
