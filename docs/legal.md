@@ -292,23 +292,28 @@ la respuesta escrita autoriza un canal, se abre un PR que cambie este documento 
 
 ## 7. Boletines autonómicos: estado de la puerta
 
-Los calendarios de las comunidades se transcriben de su boletín oficial, y hasta ahora `docs/legal.md`
-no cubría esas fuentes. Estado real, a 2026-11-30:
+Los calendarios de las comunidades se transcriben de su boletín oficial. Estado real, a 2026-11-30,
+leído en la fuente:
 
-**BOJA (Andalucía) — leído y en GO con atribución.** Su aviso jurídico dice, literalmente:
+**En GO con atribución (leídos y verificados)**
 
-> «Se autoriza la fiel reproducción de los contenidos de la edición del BOJA para uso particular y
-> para la comunicación pública y gratuita de los mismos, citando la fuente.»
-> — https://www.juntadeandalucia.es/eboja/sobre-boja/aviso-juridico.html
+| Boletín | Condición | Cita que exige |
+|---|---|---|
+| BOJA (Andalucía) | «Se autoriza la fiel reproducción de los contenidos de la edición del BOJA para uso particular y para la comunicación pública y gratuita de los mismos, citando la fuente.» — https://www.juntadeandalucia.es/eboja/sobre-boja/aviso-juridico.html | «Información obtenida del Portal de la Junta de Andalucía» |
+| BOA (Aragón) | Licencia **Creative Commons-Reconocimiento (CC-by 4.0)**: «Que se cite la fuente. Que se mencione la fecha de la última actualización.» — https://opendata.aragon.es/informacion/terminos-de-uso-licencias | «Fuente de los datos: Gobierno de Aragón» |
+| BOPA (Asturias) | Licencia **CC-by 4.0**: «la obligación de reconocer la autoría y citar a la Administración del Principado de Asturias como la fuente», más «mencionar la fecha de la última actualización». — https://transparencia.asturias.es/licencias-y-terminos-de-uso | «Origen de los datos: Administración del Principado de Asturias» + enlace |
 
-**BOA (Aragón), BOPA (Asturias) y BOC (Cantabria) — NO leídos.** No se ha podido acceder a sus
-condiciones de reutilización: las direcciones obtenidas en la primera búsqueda devolvieron 404 y la
-búsqueda web quedó limitada por cuota en el momento de intentarlo.
+**Sin resolver (no se mergean sus datos)**
 
-Lo que eso significa, sin adornos: los ficheros de esos tres ámbitos **no se mergean** hasta que sus
-condiciones estén leídas y citadas aquí, con la decisión del propietario. Los datos están transcritos y
-verificados contra sus resoluciones, y cada día lleva su URL; lo que falta es la puerta legal, que no es
-lo mismo.
+- **BOC Canarias**: no se ha leído su aviso. El fichero cita la resolución del BOC canario; la condición
+  de reutilización de ese boletín sigue pendiente.
+- **BOC Cantabria**: su aviso legal dice, literalmente, «La reproducción total o parcial de los contenidos
+  publicados en el sitio web corresponderá al tipo de licencia que se indique en el mismo.»
+  (https://www.cantabria.es/aviso-legal). Es una remisión: la licencia aplicable es la que declare cada
+  contenido, y la del anuncio del BOC no se ha podido leer.
+
+Lo que eso significa, sin adornos: de las cinco comunidades de la primera tanda, **tres tienen la puerta
+abierta y dos no**. Sus datos están transcritos y verificados contra sus resoluciones, y cada día lleva su
+URL; lo que falta es la puerta legal, que no es lo mismo.
 
 Nadie debe interpretar este hueco como permiso.
-
