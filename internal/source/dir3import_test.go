@@ -433,3 +433,28 @@ func openStore(t *testing.T) *store.Store {
 	t.Cleanup(func() { _ = s.Close() })
 	return s
 }
+
+// TestImportRefusesAListingWithNoRecords: a sheet that matches the recorded
+// header but carries zero rows is not a shape the source publishes. Accepting
+// it would keep the previous data of that kind in the store — nothing produced
+// this run, so nothing is deleted — and the run would report success while
+// serving stale records.
+func TestImportRefusesAListingWithNoRecords(t *testing.T) {
+	st := openStore(t)
+	stub := fullFiles(t)
+	seed := seedCompleteRun(t, st, stub)
+
+	empty := buildBookBytes(t, "Unidades AGE V+T", [][]string{
+		{},
+		{"", "C_ID_UD_ORGANICA", "C_DNM_UD_ORGANICA", "C_ID_NIVEL_ADMON", "C_ID_TIPO_ENT_PUBLICA", "N_NIVEL_JERARQUICO", "C_ID_DEP_UD_SUPERIOR", "C_DNM_UD_ORGANICA", "C_ID_DEP_UD_PRINCIPAL", "C_DNM_UD_ORGANICA", "B_SW_DEP_EDP_PRINCIPAL", "C_ID_DEP_EDP_PRINCIPAL", "EDP.C_DNM_UD_ORGANICA", "C_ID_ESTADO", "D_VIG_ALTA_OFICIAL", "NIF_CIF"},
+	})
+	broken := fullFiles(t)
+	broken.files[testUnitsURL] = empty
+
+	if _, err := importDir3(st, broken, testCatalogue()); err == nil {
+		t.Fatal("an empty listing must be refused, not imported as a successful empty run")
+	} else if typed := isSourceChanged(t, err); typed.Type != errs.TypeSourceChanged {
+		t.Fatalf("error type = %q, want %q", typed.Type, errs.TypeSourceChanged)
+	}
+	requireContentUnchanged(t, st, seed)
+}

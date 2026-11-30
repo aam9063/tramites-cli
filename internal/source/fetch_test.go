@@ -97,7 +97,7 @@ func TestHTTPFetcherMapsRefusalsToTypedFailures(t *testing.T) {
 		{http.StatusTooManyRequests, errs.TypeRateLimited},
 		{http.StatusForbidden, errs.TypeBlocked},
 		{http.StatusUnauthorized, errs.TypeBlocked},
-		{http.StatusNotFound, errs.TypeUpstreamUnavailable},
+		{http.StatusNotFound, errs.TypeSourceChanged}, // docs/fuentes.md: a broken link is a shape change, not an outage
 		{http.StatusInternalServerError, errs.TypeUpstreamUnavailable},
 	} {
 		f := newTestFetcher(&tripperStub{code: tc.code})
@@ -177,7 +177,7 @@ func TestClassifyHTTPStatusIsTotal(t *testing.T) {
 		{http.StatusTooManyRequests, errs.TypeRateLimited},
 		{http.StatusForbidden, errs.TypeBlocked},
 		{http.StatusUnauthorized, errs.TypeBlocked},
-		{http.StatusNotFound, errs.TypeUpstreamUnavailable},
+		{http.StatusNotFound, errs.TypeSourceChanged}, // docs/fuentes.md: a broken link is a shape change, not an outage
 		{http.StatusServiceUnavailable, errs.TypeUpstreamUnavailable},
 	} {
 		err := classifyHTTPStatus("u", tc.code)

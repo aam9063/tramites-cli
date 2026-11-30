@@ -16,7 +16,6 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"os"
 	"sync"
 	"time"
 
@@ -136,6 +135,13 @@ func classifyHTTPStatus(url string, status int) error {
 		return errs.Blocked(
 			fmt.Sprintf("%s answered %d (refused outright)", url, status),
 			"the source refuses the client; stop updating this run and do not retry")
+	case status == http.StatusNotFound:
+		// docs/fuentes.md records the rule: a broken link is a shape change of
+		// the source, not a passing outage, and it must not be retried forever
+		// as if the portal would come back.
+		return errs.SourceChanged(
+			fmt.Sprintf("%s answered 404 (the distribution is gone or moved)", url),
+			fmt.Sprintf("file the source change: %s/issues/new?title=source_changed%%20(DIR3)", dir3.RepoURL))
 	default:
 		return upstreamUnavailable(url, fmt.Errorf("answered HTTP %d", status))
 	}
@@ -171,5 +177,3 @@ func timeoutString(err error) string {
 func reason(err error) string {
 	return err.Error()
 }
-
-var _ = os.Getenv //nolint:staticcheck // placeholder removed by the real timeout/reporting below

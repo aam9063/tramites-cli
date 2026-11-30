@@ -109,6 +109,16 @@ var stateTokens = []string{"42", "44", "14", "11", "V"}
 // prefix (the header prefixes C_DNM_UD_ORGANICA onto C_ID_ESTADO, a
 // field of the organic-unit listing, not of the UGEP record), and the
 // UGEP's own denomination arrives intact in C_DNM_UNIDAD.
+// splitFusedDenominationState separates the denomination and the state of a
+// UGEP row from the fused cell the AGE file carries.
+//
+// Known limitation, recorded in docs/fuentes.md#dir3: the split looks for the
+// recorded state vocabulary ({42,44,14,11,V}) at the END of the cell, so a
+// legitimate denomination that happens to end in one of those tokens — or in a
+// lone "V" — would be split there and its state read wrong. The source fuses
+// the two values itself, so this cannot be avoided by parsing harder; when a
+// false positive becomes real, the fix is to cross-check the split against the
+// denomination column of the same row, not to widen the vocabulary.
 func splitFusedDenominationState(fused string) (name, state string, err error) {
 	for _, tok := range stateTokens {
 		if len(tok) >= len(fused) || !endsWithToken(fused, tok) {

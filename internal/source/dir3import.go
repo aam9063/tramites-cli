@@ -40,6 +40,11 @@ type Dir3ImportStats struct {
 	UGEPCount int
 	Services  int
 	Deleted   int
+	// Declared counts the distributions the catalogue declares but this
+	// importer does not read (their layout was never observed). The report
+	// must be able to say "declared, not parsed" instead of implying full
+	// coverage.
+	Declared int
 }
 
 // dir3Source is one parsed distribution: its documents plus the url they
@@ -54,7 +59,16 @@ type dir3Source struct {
 // the §2.5 courtesy; the run writes nothing before every file parsed and
 // deletes no stale id before the upserts are done.
 func ImportDir3(st *store.Store, fetch Fetcher) (Dir3ImportStats, error) {
-	return importDir3(st, fetch, dir3.Catalogue())
+	stats, err := importDir3(st, fetch, dir3.Catalogue())
+	// The catalogue declares more than the importer reads: their layouts were
+	// never observed, so they are listed but not fetched. The report says the
+	// count instead of implying full coverage.
+	for _, d := range dir3.Catalogue() {
+		if d.Reader == dir3.ReaderNone {
+			stats.Declared++
+		}
+	}
+	return stats, err
 }
 
 // importDir3 is the same run over an explicit distribution list — the
@@ -112,6 +126,16 @@ func parseDistribution(data []byte, d dir3.Distribution) ([]store.Document, erro
 		docs, err := parseSheet(book, sheet, d.Reader, d.URL)
 		if err != nil {
 			cause = errors.Join(cause, fmt.Errorf("sheet %q: %w", sheet, err))
+			continue
+		}
+		// A sheet with the recorded header and ZERO data rows is not something
+		// the source publishes: the DIR3 listings always carry entities. If a
+		// run accepted it as valid, the previous data of that kind would stay
+		// in the store — nothing produced this run means nothing gets deleted —
+		// and the run would report success while serving stale records.
+		if len(docs) == 0 {
+			cause = errors.Join(cause, fmt.Errorf("sheet %q: %w: the header matches but the sheet has no records",
+				sheet, dir3.ErrUnexpectedLayout))
 			continue
 		}
 		switch {
