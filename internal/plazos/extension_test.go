@@ -2,6 +2,7 @@ package plazos
 
 import (
 	"testing"
+	"time"
 )
 
 // Slice D unit tests: the extension rules of docs/plazos.md §3.0 that the
@@ -220,4 +221,96 @@ func slicesArticle(articles []string, article string) bool {
 		}
 	}
 	return false
+}
+
+// TestExtensionGateUsesTheRealDeadline (plz37, docs/plazos.md §3.0 loose end):
+// when the anchored day is non-working, art. 30.5 pushes the deadline, and the
+// art. 32.3 gate must compare the grant with the day the deadline really
+// expires — not with the nominal anchor. Before this, a grant falling between
+// the nominal and the pushed day was refused with a claim ("el plazo ya venció")
+// that was false.
+func TestExtensionGateUsesTheRealDeadline(t *testing.T) {
+	// Notification 2031-04-11 + 1 month anchors to Sunday 2031-05-11; with
+	// Monday 05-12 a holiday, art. 30.5 pushes the deadline to Tuesday 05-13.
+	cal := holidayCalendar{
+		"2031-05-12": {NonWorking: true, Motive: MotiveHoliday, Source: "fixture"},
+	}
+	base := Input{
+		Trigger:    TriggerNotification,
+		OccurredOn: Date{Year: 2031, Month: 4, Day: 11},
+		Amount:     1,
+		Unit:       UnitMonth,
+		Calendar:   cal,
+	}
+	res := Compute(base)
+	if res.Deadline == nil || res.Deadline.String() != "2031-05-13" {
+		t.Fatalf("base deadline = %v, want 2031-05-13 (Sunday pushed by the Monday holiday)", res.Deadline)
+	}
+
+	// A grant on the holiday, one day before the real deadline, is in time.
+	withExt := base
+	withExt.Extension = &Extension{
+		RequestedOn: Date{Year: 2031, Month: 5, Day: 5},
+		GrantedOn:   Date{Year: 2031, Month: 5, Day: 12},
+		Amount:      1,
+		Unit:        UnitMonth,
+	}
+	got := Compute(withExt)
+	if got.Status == StatusExtensionAfterDeadline {
+		t.Fatalf("a grant before the real deadline must not be reported as after it (it was dated against the nominal anchor): %+v", got.Warnings)
+	}
+	if got.Status != StatusPendingHumanDecision {
+		t.Errorf("want the month-cap refusal %q, got %q", StatusPendingHumanDecision, got.Status)
+	}
+
+	// A grant on the real deadline day is after it, and must fire.
+	lateExt := base
+	lateExt.Extension = &Extension{
+		RequestedOn: Date{Year: 2031, Month: 5, Day: 5},
+		GrantedOn:   Date{Year: 2031, Month: 5, Day: 13},
+		Amount:      1,
+		Unit:        UnitMonth,
+	}
+	if late := Compute(lateExt); late.Status != StatusExtensionAfterDeadline {
+		t.Errorf("a grant on the deadline day must fire %q, got %q", StatusExtensionAfterDeadline, late.Status)
+	}
+}
+
+// TestContradictoryExtensionEntryIsRefused: a grant dated before its own
+// request is not a decision the law describes; the engine refuses rather than
+// computing on nonsense.
+func TestContradictoryExtensionEntryIsRefused(t *testing.T) {
+	res := Compute(Input{
+		Trigger:    TriggerNotification,
+		OccurredOn: Date{Year: 2031, Month: 3, Day: 3},
+		Amount:     10,
+		Unit:       UnitBusinessDay,
+		Calendar:   weekendCalendar{},
+		Extension: &Extension{
+			RequestedOn: Date{Year: 2031, Month: 3, Day: 12},
+			GrantedOn:   Date{Year: 2031, Month: 3, Day: 9},
+			Amount:      2,
+			Unit:        UnitBusinessDay,
+		},
+	})
+	if res.Status != StatusPendingHumanDecision && res.Status != StatusInputRejected {
+		t.Fatalf("a contradictory entry must be refused, got %q", res.Status)
+	}
+	if !warningsContain(res.Warnings, "cannot precede the request") {
+		t.Errorf("the refusal must say why; warnings were %v", res.Warnings)
+	}
+}
+
+// holidayCalendar answers weekends from the weekly rule plus whatever extra
+// non-working days the test declares, which is what a real calendar looks like.
+type holidayCalendar map[string]DayVerdict
+
+func (h holidayCalendar) NonWorking(d Date) (DayVerdict, bool) {
+	if v, ok := h[d.String()]; ok {
+		return v, true
+	}
+	if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+		return DayVerdict{NonWorking: true, Motive: MotiveWeekend, Source: "fixture"}, true
+	}
+	return DayVerdict{NonWorking: false}, true
 }

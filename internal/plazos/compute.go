@@ -620,6 +620,10 @@ func computeExtension(in Input, articles []string) Result {
 	if ext.Amount < 1 {
 		return refusal(withArticle(articles, article32_1), "an extension entry must request at least one day (art. 32.1)")
 	}
+	if !ext.GrantedOn.isZero() && !ext.RequestedOn.isZero() && ext.RequestedOn.After(ext.GrantedOn) {
+		return refusal(withArticle(articles, article32_1),
+			"the extension entry says it was granted on "+ext.GrantedOn.String()+" and requested on "+ext.RequestedOn.String()+": a grant cannot precede the request it answers, so the entry is self-contradictory and the engine will not use it")
+	}
 
 	// The grant date is what makes the entry a granted extension (art. 32,
 	// docs/plazos.md §3.1 point 1). Without it the entry records a request
@@ -639,10 +643,19 @@ func computeExtension(in Input, articles []string) Result {
 		return refusal(withArticles(articles, article30_1, article32_1),
 			"no reference case and no transcription covers the extension of a deadline fixed in hours (art. 30.1), and the cap of art. 32.1 cannot be applied to a 24-hour span without guessing, so the engine declines to compute (docs/plazos.md §3.0)")
 	case UnitMonth, UnitYear:
-		// The art. 32.3 gate comes first: the anchored deadline needs no
-		// calendar, so an extension granted on or after the deadline is an
-		// error whatever the unit is.
-		if r, hit := extensionAfterDeadline(in, monthsArticles(in), anchoredDeadline(in.OccurredOn, in.Amount, in.Unit)); hit {
+		// The art. 32.3 gate compares the grant with the day the deadline
+		// really expires — which is the anchored day pushed by art. 30.5 when
+		// that day is non-working, not the nominal anchor. "El vencimiento del
+		// plazo" in art. 32.3 is the date the deadline falls on, and the
+		// engine's own result for the same entry is the pushed one; using the
+		// nominal date told a user with a valid grant that the deadline had
+		// already passed. docs/plazos.md §3.0 (cabo suelto, reading proposed by
+		// the owner) and plz37 rest on this.
+		base := computeBase(in, monthsArticles(in))
+		if base.Status != StatusComputed || base.Deadline == nil {
+			return base
+		}
+		if r, hit := extensionAfterDeadline(in, monthsArticles(in), *base.Deadline); hit {
 			return r
 		}
 		return refusal(withArticles(monthsArticles(in), article32_1),
@@ -767,7 +780,7 @@ func applyExtension(in Input, base Result, capAmount int) Result {
 		res.Skipped = append(res.Skipped, s)
 	}
 	res.Warnings = append(res.Warnings,
-		"interpretation (marked, docs/plazos.md §3.0 decision 1): the granted extension days run from the day after the original deadline; art. 32 does not fix the day they start on")
+		"interpretation (marked, docs/plazos.md §3.0 decision 1 and its loose end): the granted extension days run from the day after the original deadline as it really falls — that is, after the art. 30.5 push when the anchored day is non-working; art. 32 does not fix the day they start on")
 	res.OriginalDeadline = &original
 	res.ExtensionCap = &ExtensionCap{
 		Amount: capAmount,
