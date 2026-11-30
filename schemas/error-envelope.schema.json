@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/aam9063/tramites-cli/schemas/error-envelope.schema.json",
+  "title": "tramites-cli error envelope",
+  "description": "The single JSON value a failed tramites command prints with --json (docs/ARRANQUE.md 6.3).",
+  "type": "object",
+  "required": ["error"],
+  "additionalProperties": false,
+  "properties": {
+    "error": {
+      "type": "object",
+      "required": ["type", "message", "exit_code"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "internal",
+            "usage",
+            "cancelled",
+            "confirmation_required",
+            "not_found",
+            "data_missing",
+            "calendar_missing",
+            "upstream_unavailable",
+            "rate_limited",
+            "blocked",
+            "network",
+            "source_changed",
+            "interrupted"
+          ]
+        },
+        "message": { "type": "string", "minLength": 1 },
+        "exit_code": {
+          "description": "The §6.3 codes; 0 means success and never appears here, 3 does not exist.",
+          "type": "integer",
+          "enum": [1, 2, 4, 5, 6, 7, 130]
+        },
+        "hint": { "type": "string" }
+      }
+    }
+  }
+}
