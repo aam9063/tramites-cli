@@ -35,6 +35,16 @@ type caseDoc struct {
 		// the day the underlying deadline ran out.
 		FiledAt            string `json:"filed_at"`
 		FilingDeadlineDate string `json:"filing_deadline_date"`
+		// Whose deadline the entry computes (docs/plazos.md §3.2, four-row
+		// table): "administration" is row 4 (plz36); rows 1-3 leave it
+		// empty, and rows 2 (plz34, plz35) may declare
+		// "interested_party" for the record.
+		DeadlineOf string `json:"deadline_of"`
+		// Row 2 (plz34, plz35): the date and time of the act's
+		// notification, which is what the art. 30.1 hours deadline counts
+		// from; the filing instant is compared against it.
+		ActNotifiedDate string `json:"act_notified_date"`
+		ActNotifiedTime string `json:"act_notified_time"`
 		// Appeal-deadline cases outside arts. 30-31 (slice C, slice D).
 		DeadlineKind string `json:"deadline_kind"`
 		ActKind      string `json:"act_kind"`
@@ -262,24 +272,58 @@ func runCase(t *testing.T, path string) {
 	}
 }
 
-// parseFilingInput fills the art. 31.2.b fields of an input: the instant
-// of the filing and the day the underlying deadline ran out (the unit, when
-// the case carries one, names the underlying deadline, so plz17 carries an
-// hours deadline).
+// parseFilingInput fills the art. 31.2 fields of an input. The three
+// shapes of the filing cases are:
+//
+//   - rows 1-3 (plz16, plz17, plz28): the instant of the filing and the
+//     day the underlying deadline ran out, which letter b) places the
+//     filing against (the unit, when the case carries one, names the
+//     underlying deadline, so plz17 carries an hours deadline);
+//   - row 2 (plz34, plz35): the act's notification instant — what the
+//     art. 30.1 hours deadline counts from — plus the filing instant,
+//     compared against it;
+//   - row 4 (plz36): the filing instant alone starts the Administration's
+//     count (art. 31.2.c).
 func parseFilingInput(t *testing.T, doc caseDoc, in *Input) {
 	t.Helper()
 	filedAt, err := ParseDateTime(doc.Input.FiledAt)
 	if err != nil {
 		t.Fatalf("parse filed_at: %v", err)
 	}
+	in.FiledAt = filedAt
+	in.Amount = doc.Input.Amount
+	in.Unit = Unit(doc.Input.Unit)
+	switch doc.Input.DeadlineOf {
+	case "":
+	case DeadlineOfInterestedParty:
+		// The engine's default; the case declares it for the record.
+	case DeadlineOfAdministration:
+		in.DeadlineOf = doc.Input.DeadlineOf
+	default:
+		t.Fatalf("unknown deadline_of %q", doc.Input.DeadlineOf)
+	}
+	if doc.Input.ActNotifiedDate != "" {
+		countFrom, err := ParseDate(doc.Input.ActNotifiedDate)
+		if err != nil {
+			t.Fatalf("parse act_notified_date: %v", err)
+		}
+		countTime, err := ParseTimeOfDay(doc.Input.ActNotifiedTime)
+		if err != nil {
+			t.Fatalf("parse act_notified_time: %v", err)
+		}
+		in.OccurredOn = countFrom
+		in.OccurredTime = countTime
+		return
+	}
+	if in.DeadlineOf == DeadlineOfAdministration {
+		// Row 4 needs only the filing instant: the count starts there.
+		return
+	}
 	filingDeadline, err := ParseDate(doc.Input.FilingDeadlineDate)
 	if err != nil {
 		t.Fatalf("parse filing_deadline_date: %v", err)
 	}
-	in.FiledAt = filedAt
 	in.FilingDeadline = filingDeadline
-	in.Amount = doc.Input.Amount
-	in.Unit = Unit(doc.Input.Unit)
 }
 
 // parseHoursInput fills the art. 30.1 fields of an input: the hour deadline
@@ -348,6 +392,13 @@ func compareResult(t *testing.T, doc caseDoc, res Result) {
 
 	compareStartsOn(t, doc, res)
 	compareDeadline(t, doc, res)
+
+	// on_time: the case pins it whenever the result must state whether
+	// the filing counts as in time — the relocations of art. 31.2.b and
+	// the comparisons of rows 2 and 4 of docs/plazos.md §3.2 alike.
+	if doc.Expected.OnTime != nil && res.OnTime != *doc.Expected.OnTime {
+		t.Errorf("want on_time %v, got %v", *doc.Expected.OnTime, res.OnTime)
+	}
 
 	// Skipped[: full list, in order, with motive.
 	if got, want := len(res.Skipped), len(doc.Expected.Skipped); got != want {
@@ -549,8 +600,9 @@ func compareDeadline(t *testing.T, doc caseDoc, res Result) {
 	}
 }
 
-// compareEffectiveFilingAt checks the art. 31.2.b relocation target and the
-// on-time statement of the filing cases.
+// compareEffectiveFilingAt checks the art. 31.2.b relocation target of the
+// filing cases (the on-time statement is checked in compareResult, where
+// cases without a relocation pin it too).
 func compareEffectiveFilingAt(t *testing.T, doc caseDoc, res Result) {
 	t.Helper()
 	if want := doc.Expected.EffectiveFilingAt; want != "" {
@@ -559,9 +611,6 @@ func compareEffectiveFilingAt(t *testing.T, doc caseDoc, res Result) {
 		} else if got := res.EffectiveFilingAt.String(); got != want {
 			t.Errorf("want effective_filing_at %s, got %s", want, got)
 		}
-	}
-	if doc.Expected.OnTime != nil && res.OnTime != *doc.Expected.OnTime {
-		t.Errorf("want on_time %v, got %v", *doc.Expected.OnTime, res.OnTime)
 	}
 }
 
