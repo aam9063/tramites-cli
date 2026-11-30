@@ -149,9 +149,13 @@ func appliedArticles(in Input) []string {
 	}
 	// Art. 30.2 rules both day units: it excludes the non-working days
 	// from business days and it is what lets natural days be an entry.
-	// Month and year units build their own list (art. 30.4) in
-	// monthsArticles.
-	articles = append(articles, article30_2)
+	// Month and year units are governed by art. 30.4 and build their own
+	// list in monthsArticles, so citing 30.2 in a refused month input
+	// would name an article that does not apply.
+	switch in.Unit {
+	case UnitBusinessDay, UnitNaturalDay:
+		articles = append(articles, article30_2)
+	}
 	return articles
 }
 
