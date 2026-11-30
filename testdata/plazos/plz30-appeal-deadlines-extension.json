@@ -2,7 +2,12 @@
   "id": "plz30-appeal-deadlines-extension",
   "title_es": "Plazo de recurso contra acto expreso: mes base (arts. 122.1 y 124.1) computado y aviso extension_not_assumed (una petición de ampliación no suspende el plazo ni se entiende concedida).",
   "rule_ref": "arts. 122.1 y 124.1 (fuera de los arts. 30 y 31)",
-  "covers": ["extension", "appeal_deadlines", "extension_not_assumed", "external_rule"],
+  "covers": [
+    "extension",
+    "appeal_deadlines",
+    "extension_not_assumed",
+    "external_rule"
+  ],
   "orientative": true,
   "not_affiliated": true,
   "input": {
@@ -20,7 +25,10 @@
   },
   "calendar": {
     "kind": "weekends_only",
-    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_weekdays": [
+      "saturday",
+      "sunday"
+    ],
     "excluded_dates": [],
     "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
   },
@@ -30,12 +38,15 @@
     "warnings": [
       {
         "code": "extension_not_assumed",
-        "message_es": "Una solicitud de ampliación no suspende el plazo ni se entiende concedida."
+        "message_es": "una solicitud de ampliación no suspende el plazo ni se entiende concedida"
       }
     ],
     "starts_on": "2031-03-04",
     "skipped": [],
-    "deadline": {"date": "2031-04-03", "type": "date"}
+    "deadline": {
+      "date": "2031-04-03",
+      "type": "date"
+    }
   },
   "reasoning": [
     "Recurso contra acto expreso notificado el lunes 2031-03-03: los arts. 122.1 y 124.1 fijan el plazo base para recurrir en un mes (punto 4 de §3.1 de docs/plazos.md).",
@@ -46,8 +57,16 @@
     "Los arts. 122.1 y 124.1 están fuera de los arts. 30 y 31 transcritos en docs/plazos.md; el caso declara esa dependencia externa, como PLZ-29, y no extiende la autoridad de ese documento.",
     "La cita de la sentencia del Tribunal Supremo de 2026 a la que remite §3.1 no entra aquí: no está verificada en el CENDOJ (§3.1)."
   ],
-  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "review": {
+    "status": "pending_human_review",
+    "validated": false,
+    "reviewed_by": null
+  },
   "sources": [
-    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
-  ]
+    {
+      "citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+    }
+  ],
+  "external_rule_warning": "Los arts. 122.1 y 124.1 regulan el plazo del recurso y están fuera de los arts. 30 y 31 que este proyecto transcribe; el cómputo se hace con las reglas del 30.3 y el 30.4. El caso declara esa dependencia externa y no extiende la autoridad de docs/plazos.md."
 }
