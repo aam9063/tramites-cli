@@ -1,0 +1,77 @@
+# SPIKE-04 · Reglas de plazos y casos de referencia
+
+- **Estado**: abierta
+- **Depende de**: H-03 (cerrada: `docs/legal.md` §5, BOE en **GO** con cita obligatoria)
+- **Criterio de aceptación**: `docs/plazos.md` y `testdata/plazos/` revisados por el propietario
+
+## Specs
+
+### S1 — Contenido exigido por el backlog
+
+De `docs/ARRANQUE.md` §14, fila SPIKE-04, literal:
+
+> | SPIKE-04 | `docs/plazos.md`: reglas de los artículos 30 y 31 de la Ley 39/2015 con su texto del BOE y 30 casos de referencia a mano | | `docs/plazos.md` y `testdata/plazos/` revisados por ti |
+
+### S2 — Reglas que el documento debe cubrir
+
+De `docs/ARRANQUE.md` §2.3, literal:
+
+> - Días: hábiles por defecto, sin sábados, domingos ni festivos; naturales solo si se dice expresamente. Se cuenta desde el día siguiente a la notificación, la publicación o el silencio.
+> - Meses y años: desde el día siguiente a la notificación, terminan el mismo día del mes o año de vencimiento; si ese día no existe, el último día del mes.
+> - Si el último día es inhábil, el plazo pasa al siguiente hábil.
+> - Si un día es hábil donde vive el interesado e inhábil en la sede del órgano, o al revés, cuenta como inhábil.
+> - Una presentación electrónica en día inhábil se entiende hecha a primera hora del siguiente hábil, salvo norma en contra.
+> - Horas: hábiles las de un día hábil; más de 24 horas se expresa en días.
+> - Ampliación: hasta la mitad del plazo, antes de que venza; los plazos de recurso en general no se amplían.
+
+### S3 — Los casos son independientes del lenguaje
+
+De `docs/ARRANQUE.md` §3, P-12, literal:
+
+> | P-12 | **Portable.** El motor de plazos y sus casos de referencia (`testdata/plazos/*.json`) son independientes del lenguaje, para que un port (por ejemplo a TypeScript en Reforma Digital) los reutilice tal cual. |
+
+### S4 — Un caso de referencia no se toca para que pase un test
+
+De `docs/ARRANQUE.md` §9, literal:
+
+> **Nunca se edita un caso para que pase un test.**
+
+### S5 — Citas del BOE
+
+De `docs/legal.md` §5: reutilización **GO**, con la cita «Fuente de los datos: Agencia Estatal Boletín Oficial del Estado» y enlace, y la marca de que el texto consolidado es «de carácter meramente informativo» cuando se reproduzca.
+
+### S6 — Si una regla no está en el texto legal, se para
+
+De `AGENTS.md` §4, literal:
+
+> **Plazos:** la fuente de verdad son `docs/plazos.md` (con el texto de los artículos 30 y 31 de la Ley 39/2015) y `testdata/plazos/`. Si una regla no está ahí, no la deduzcas: para y pregunta.
+
+### S7 — Aviso de orientativo
+
+De `AGENTS.md` §9: cada cálculo dice que es orientativo y que manda la notificación y el órgano. Ningún texto aconseja recurrir o no.
+
+## Tareas
+
+| ID | Tarea | Specs | Ruta | Commit |
+|---|---|---|---|---|
+| T1 | Descargar del BOE el texto consolidado de la Ley 39/2015 y transcribir literalmente los artículos 30 y 31, con URL, fecha de consolidación y la marca de texto informativo | S1, S2, S5 | `docs/plazos.md` | — |
+| T2 | Redactar la sección de reglas: qué dice la ley, qué añade la interpretación y qué **no** está en el texto (lista explícita de lo que hay que preguntar) | S1, S2, S6 | `docs/plazos.md` | — |
+| T3 | Escribir 30 casos de referencia en JSON, calculados a mano, uno por archivo, con su razonamiento paso a paso: días hábiles cruzando Navidad y Semana Santa, naturales, meses con día inexistente (31 de enero más un mes), años bisiestos, último día inhábil, discrepancia de ámbito interesado/órgano, horas, presentación electrónica en día inhábil, cambio de año | S1, S3, S7 | `testdata/plazos/` | — |
+| T4 | Dejar cada caso marcado como pendiente de revisión humana, sin dar por validado ninguno | S1, S4 | `testdata/plazos/` | — |
+
+## Reglas para quien lo ejecute
+
+- Un caso de referencia incluye: entrada, resultado esperado, y el razonamiento día a día con el calendario usado.
+- Los calendarios oficiales no están transcritos todavía (SPIKE-03). Los casos que necesiten festivos concretos usan un calendario **declarado en el propio caso** y lo dicen; no se inventa ningún día inhábil real.
+- Si un caso depende de un artículo de la Ley 39/2015 que no es el 30 ni el 31, se dice y se para.
+- No se escribe código Go en esta tarea.
+
+## Log
+
+### L1 — Petición del propietario, literal (2026-11-30)
+
+> ejecuta el gentle-ai sync y dale con lo otro
+
+### L2 — Continuación, literal (2026-11-30)
+
+> ok
