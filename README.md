@@ -6,6 +6,8 @@ is (the official SIA catalog), **where** it is filed (offices and units of
 DIR3), and **when** its deadline expires (computing against official
 non-business-day calendars, explained step by step).
 
+![tramites-cli banner](assets/banner/banner.png)
+
 Read-only by design: nothing is filed and nothing is signed. The project is
 independent, is not affiliated with any public administration, and is not
 legal advice.
@@ -40,3 +42,10 @@ A published release does not exist yet. When it does
 MIT for the source code; see [LICENSE](LICENSE). The served public data keeps
 the attribution its sources require. See [AGENTS.md](AGENTS.md) for the
 operating manual (in Spanish).
+
+## Credits
+
+The banner in `assets/banner/banner.png` is original artwork for this project,
+provided by its owner on 2026-11-30. It contains no official shields, logos or
+institutional colours, and it is covered by the same MIT licence as the code.
+The terminal version is rendered from it with `tools/img2blocks.go`.
