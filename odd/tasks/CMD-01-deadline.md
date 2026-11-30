@@ -49,7 +49,7 @@ ningún test de PR toca la red.
 | ID | Tarea | Specs | Ruta | Commit |
 |---|---|---|---|---|
 | T1 | `internal/app`: caso de uso del plazo que toma la entrada del CLI, resuelve los calendarios por ámbito y llama al motor | S3, S5 | `internal/app/` | — |
-| T2 | Calendarios en el binario con `go:embed` de `data/calendarios/` | S5 | `internal/app/` o `internal/calendar/` | — |
+| T2 | Calendarios en el binario: `//go:embed` **dentro de `data/calendarios/`**, en un paquete `calendarios` que expone los ficheros como bytes; `internal/app` lo importa y `internal/calendar` sigue puro | S5 | `data/calendarios/` | — |
 | T3 | `internal/cli`: comando `deadline` con sus flags, ayuda en inglés, mensajes de error tipados | S2, S4 | `internal/cli/` | — |
 | T4 | Salida legible: el ejemplo de §5.2 con el calendario dibujado y la explicación, usando las piezas de CORE-01 | S3 | `internal/cli/`, `internal/output/` | — |
 | T5 | Chequeo de ámbito: `--scope state` y `--scope region:AN` (los tokens que existen hoy), y error `calendar_missing` cuando no hay | S2, S3 | `internal/cli/` | — |
@@ -70,3 +70,23 @@ ningún test de PR toca la red.
 ### L1 — Instrucción del propietario, literal (2026-11-30)
 
 > ok a todo
+
+### L2 — Dos decisiones del orquestador (2026-11-30)
+
+**`go:embed` no puede salir de su directorio.** Verificado por el worker: un patrón con `..` es
+sintaxis inválida, y la directiva solo ve ficheros del propio paquete. El encargo decía «`internal/app/`
+o `internal/calendar/`» y era imposible desde ahí.
+
+**Decisión: el embed vive con los datos.** Un `embed.go` dentro de `data/calendarios/`, paquete
+`calendarios`, con `//go:embed 2026 2027` y una función que devuelve los bytes. `internal/app` lo importa
+y `internal/calendar` sigue puro. Se descarta copiar los YAML a otro sitio: dos copias de datos revisados
+a mano solo se mantienen iguales hasta que alguien olvide copiar.
+
+**La hora del ejemplo de §5.2 no se imprime.** El ejemplo del arranque termina el bloque con «(hasta las
+23:59 en presentación electrónica)», y el propio documento lo declara *inventado*: no hay regla
+transcrita que fije esa hora para un plazo en días. Imprimirla en la salida real sería inventar una
+regla, que es justo lo que prohíben `AGENTS.md` §4 y §9. La salida dice `Vence: <fecha>` y nada más. Si
+el proyecto quiere un corte horario para la presentación electrónica, necesita su regla y su fuente, y
+eso es una tarea aparte.
+
+La desviación respecto del ejemplo queda dicha aquí y en el PR, no escondida.
