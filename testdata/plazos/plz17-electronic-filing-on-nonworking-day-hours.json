@@ -1,12 +1,12 @@
 {
   "id": "plz17-electronic-filing-on-nonworking-day-hours",
-  "title_es": "Presentación electrónica un sábado con plazo de horas: el texto no resuelve cómo gira el cómputo.",
+  "title_es": "Presentación electrónica un sábado con plazo de horas: el motor se niega a computarlo (art. 31.2.b se limita a los plazos en días hábiles).",
   "rule_ref": "art. 31.2.b y 30.1",
   "covers": [
     "electronic_filing",
     "filing_on_nonworking_day",
     "hours",
-    "unsettled"
+    "refusal"
   ],
   "orientative": true,
   "not_affiliated": true,
@@ -29,31 +29,24 @@
   "expected": {
     "rule": "art. 31.2.b + art. 30.1",
     "status": "pending_human_decision",
-    "type": "filing_replacement_with_hours",
+    "type": "refusal",
+    "provisions": {
+      "art_31_2_b": "A los efectos del cómputo de plazo fijado en días hábiles, y en lo que se refiere al cumplimiento de plazos por los interesados, la presentación en un día inhábil se entenderá realizada en la primera hora del primer día hábil siguiente salvo que una norma permita expresamente la recepción en día inhábil.",
+      "art_30_1": "Cuando los plazos se señalen por horas, se entiende que éstas son hábiles. Son hábiles todas las horas del día que formen parte de un día hábil.",
+      "motive": "El art. 31.2.b se limita a plazos fijados en días hábiles: no alcanza a un plazo en horas presentado en día inhábil, y el art. 30.1 tampoco lo resuelve. En consecuencia, el motor se niega a computar el plazo y devuelve este resultado sin vencimiento (§3.2 de docs/plazos.md)."
+    },
     "starts_on": null,
     "effective_filing_at": null,
     "skipped": [],
-    "deadline": null,
-    "question": "El giro del art. 31.2.b (presentación en día inhábil) está limitado al «plazo fijado en días hábiles». Para un plazo en horas, el texto no resuelve si se gira el punto de partida, y el art. 30.1 cuenta desde la hora de la notificación/presentación con todas las horas del día hábil. Nada queda decidido aquí.",
-    "options": [
-      {
-        "label": "Aplicar 31.2.b también en plazos de horas: se entiende presentado a las 00:00 del lunes 2031-03-10 y el plazo de 6 horas vence a las 06:00 de ese lunes.",
-        "rationale": "El giro es una reubicación de la presentación en un día hábil; coincide además con que el sábado no tiene horas hábiles."
-      },
-      {
-        "label": "No aplicar el giro: el plazo debería correr desde el instante de presentación real, y como el sábado no tiene horas hábiles, el cómputo empezaría las 00:00 del lunes igual (mismo resultado), con el instante efectivo de partida 00:00.",
-        "rationale": "La letra b) limita su alcance a plazos de días hábiles en cuanto al cumplimiento, y el art. 30.1 manda contar por hora y minuto desde la hora de presentación."
-      }
-    ],
-    "uncertainty_note": "Ambas lecturas conducen al lunes 2031-03-10 06:00 en este escenario concreto, pero el fundamento es distinto y cada una deja su propio rastro en la ficha: la CLI necesita una decisión del propietario para fijar cuál es la aplicable."
+    "deadline": null
   },
   "reasoning": [
     "El sábado 2031-03-08 no es día hábil (art. 30.2): no tiene horas hábiles.",
-    "El documento se presenta a las 10:00 del sábado; el art. 30.1 manda contar por horas desde la hora de presentación, y el art. 31.2.b manda entender la presentación en día inhábil a la primera hora del primer día hábil siguiente, pero la letra b) limita su alcance a plazos «fijado en días hábiles».",
-    "El texto no resuelve la combinación: se queda marcado como pending_human_decision y no se computa."
+    "El documento se presenta a las 10:00 del sábado; el art. 30.1 manda contar el plazo por horas desde la hora de presentación, y el art. 31.2.b manda entender la presentación en día inhábil hecha en la primera hora del primer día hábil siguiente, pero solo «a los efectos del cómputo de plazo fijado en días hábiles».",
+    "El texto no resuelve la combinación de un plazo en horas con la presentación en día inhábil: el motor se niega a calcularlo y devuelve pending_human_decision con el texto de ambos preceptos y el motivo (el 31.2.b se limita a plazos en días hábiles), según §3.2 de docs/plazos.md."
   ],
   "notes": [
-    "Los campos deadline, starts_on y effective_filing_at quedan a null a propósito: no hay resultado válido sin decisión humana."
+    "Los campos deadline, starts_on y effective_filing_at quedan a null a propósito: no hay resultado válido; el motor no computa y su salida es la del rechazo."
   ],
   "review": {
     "status": "pending_human_review",

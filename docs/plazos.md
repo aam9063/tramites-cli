@@ -368,7 +368,8 @@ Cada regla se separa en tres bloques, como exige AGENTS.md §4:
   (letra a del 31.2); la CLI la representará como las 00:00 del primer día hábil y así lo
   marca como `assumed` en los casos PLZ‑16 y PLZ‑28. La letra b) restringe el giro a plazos
   «fijado en días hábiles»: qué pasa con un plazo **de horas** presentado en día inhábil
-  queda abierto; ver PLZ‑17 (caso no resuelto).
+  no lo dice el texto; §3.2 fija abajo su comportamiento en el motor y PLZ‑17 lo ejercita
+  (el motor se niega a computar).
 
 ### 2.10 Plazos de la Administración y calendario único del registro (arts. 31.2.c y 31.3)
 
@@ -460,9 +461,9 @@ CENDOJ y comprobar número y fecha.
   regla (puntos 1 a 3).
 - **plz30** (recursos): deja de ser "sin resolver". Pasa a "comportamiento definido" (punto 4) y sigue
   pendiente de revisión humana.
-- Fichas nuevas propuestas, **no creadas todavía**: plz31 (acto presunto, `no_deadline`), plz32
-  (ampliación pedida después del vencimiento, error), plz33 (tope redondeado hacia abajo en plazo de 5
-  días).
+- Fichas nuevas: plz31 (acto presunto, `no_deadline`), plz32 (ampliación pedida después del vencimiento,
+  error) y plz33 (tope redondeado hacia abajo en plazo de 5 días). Están creadas en `testdata/plazos/`
+  con esa resolución aplicada; todas quedan en `pending_human_review` y ninguna validada.
 
 ### 3.2 Plazo por horas presentado en un registro en día inhábil (era la 2) · abierta con comportamiento definido
 
@@ -645,8 +646,11 @@ fuente del BOE, y no ficha alguna se marca como validada hasta que el propietari
 | plz26 | art. 30.1 | horas cruzando cambio de año (31 dic 22:00 + 2 h) |
 | plz27 | art. 30.1 | horas cruzando la medianoche entre dos días hábiles (interpretación marcada) |
 | plz28 | art. 31.2.b | presentación electrónica el último día del año inhábil y salto a enero |
-| plz29 | art. 32.1 (fuera de los arts. 30 y 31) | ampliación de la mitad, declarada como dependencia externa |
-| plz30 | arts. 122.1 y 124.1 (fuera de los arts. 30 y 31) | plazos de recurso: plazo base más aviso `extension_not_assumed` (§3.1); pendiente de revisión |
+| plz29 | art. 32.1 (fuera de los arts. 30 y 31) | ampliación de la mitad, declarada como dependencia externa; con regla en §3.1 (puntos 1 a 3) |
+| plz30 | arts. 122.1 y 124.1 (fuera de los arts. 30 y 31) | plazos de recurso sobre acto expreso: plazo base de un mes más aviso `extension_not_assumed` (§3.1); pendiente de revisión |
+| plz31 | arts. 122.1 y 124.1 (fuera de los arts. 30 y 31) | recurso contra acto presunto: sin vencimiento, `no_deadline` (§3.1) |
+| plz32 | art. 32.3 (fuera de los arts. 30 y 31) | ampliación pedida en el día del vencimiento: error `extension_after_deadline` (§3.1) |
+| plz33 | art. 32.1 (fuera de los arts. 30 y 31) | tope de ampliación: la mitad de 5 días hábiles redondeada hacia abajo, máximo 2 (§3.1) |
 
 La interpretación marcada en cada ficha queda descrita en el propio JSON y en §2 de este
 documento; la revisión humana la confirmará o la corregirá. Nada de esto es asesoramiento
@@ -672,7 +676,7 @@ jurídico (S7).
 3. Motor de plazos (`internal/plazos`): añadir los resultados `no_deadline`, `extension_after_deadline`,
    `out_of_scope`, `provisional`, y los avisos `extension_not_assumed` y `natural_days_not_declared` al
    contrato y a los esquemas.
-4. Fichas: plz17 (resultado esperado: error), plz30 (nuevo comportamiento) y las tres propuestas plz31 a
-   plz33. Ninguna se marca como validada.
+4. Fichas: plz17 (resultado esperado: error), plz30 (nuevo comportamiento) y las tres fichas nuevas
+   plz31 a plz33, ya creadas. Ninguna se marca como validada.
 5. Fuentes de §3: BOE (API de datos abiertos) para el texto legal; el resto son comentarios y doctrina,
    **no fuente legal**, y se citan como tales.

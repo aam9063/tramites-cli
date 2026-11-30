@@ -1,0 +1,38 @@
+{
+  "id": "plz31-presumed-act-no-deadline",
+  "title_es": "Recurso contra acto presunto: el motor no devuelve vencimiento (arts. 122.1 y 124.1: «en cualquier momento»).",
+  "rule_ref": "arts. 122.1 y 124.1 (fuera de los arts. 30 y 31)",
+  "covers": ["appeal_deadlines", "presumed_act", "no_deadline", "external_rule"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "administrative_silence",
+    "trigger_date": "2031-03-04",
+    "deadline_kind": "appeal",
+    "act_kind": "presumed"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "arts. 122.1 y 124.1 (fuera de los arts. 30 y 31)",
+    "status": "no_deadline",
+    "starts_on": null,
+    "skipped": [],
+    "deadline": null,
+    "reason": "Los arts. 122.1 y 124.1 disponen que, si el acto no es expreso, el plazo de recurso puede interponerse «en cualquier momento» desde el día siguiente a aquel en que se produzcan los efectos del silencio administrativo. No hay vencimiento que calcular: el motor no devuelve fecha y remite al precepto."
+  },
+  "reasoning": [
+    "El silencio administrativo (acto presunto) se produce el martes 2031-03-04.",
+    "Los arts. 122.1 y 124.1 no fijan un plazo de un mes en este supuesto: esa cifra vale solo para el acto expreso; para el acto presunto el recurso puede interponerse «en cualquier momento».",
+    "El motor no devuelve vencimiento: devuelve no_deadline con referencia a los arts. 122.1 y 124.1 (punto 5 de §3.1 de docs/plazos.md).",
+    "Los arts. 122.1 y 124.1 están fuera de los arts. 30 y 31 transcritos en docs/plazos.md; el caso declara esa dependencia externa, como PLZ-29 y PLZ-30, y no extiende la autoridad de ese documento."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

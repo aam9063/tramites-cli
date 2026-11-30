@@ -1,0 +1,48 @@
+{
+  "id": "plz32-extension-after-deadline",
+  "title_es": "Ampliación pedida el día del vencimiento (o después): el motor responde con el error extension_after_deadline (art. 32.3).",
+  "rule_ref": "art. 32.3 (fuera de los arts. 30 y 31)",
+  "covers": ["extension", "extension_after_deadline", "error", "external_rule"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-03-03",
+    "amount": 10,
+    "unit": "business_day",
+    "extension": {
+      "requested_on": "2031-03-17",
+      "amount": 5,
+      "unit": "business_day"
+    }
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 32.3",
+    "status": "extension_after_deadline",
+    "original_deadline": "2031-03-17",
+    "requested_on": "2031-03-17",
+    "starts_on": null,
+    "skipped": [],
+    "deadline": null,
+    "reason": "El art. 32.3 exige que la petición y la decisión de ampliación se produzcan antes del vencimiento y que un plazo vencido no se amplía. La petición se registró el 2031-03-17, el mismo día del vencimiento: no hubo petición anterior al vencimiento, así que el motor no computa ampliación alguna y responde con el error extension_after_deadline citando el art. 32.3."
+  },
+  "reasoning": [
+    "Plazo base: notificación el lunes 2031-03-03; arranque martes 2031-03-04 (art. 30.3).",
+    "Cuenta del plazo base: 04 (1), 05 (2), 06 (3), 07 viernes (4); sábado 08 y domingo 09 excluidos; 10 (5), 11 (6), 12 (7), 13 jueves (8), 14 viernes (9); sábado 15 y domingo 16 excluidos; 17 lunes (10). Vencimiento original: lunes 2031-03-17.",
+    "La solicitud de ampliación se pidió el 2031-03-17, el mismo día del vencimiento. El art. 32.3 exige petición y decisión antes del vencimiento y manda que un plazo vencido no se amplía (punto 3 de §3.1 de docs/plazos.md).",
+    "El motor no computa ampliación ninguna y no devuelve vencimiento: responde con el error extension_after_deadline citando el art. 32.3. El resultado no guarda fecha de vencimiento ampliado ni resto de datos de ampliación."
+  ],
+  "notes": [
+    "El caso fija el límite del 32.3: la petición en el día del vencimiento o después hace imposible que la ampliación valga, y el error se emite siempre; la decisión del órgano no se simula."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}
