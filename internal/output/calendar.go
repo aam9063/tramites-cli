@@ -211,10 +211,11 @@ func weeks(mm MonthMark) [][]int {
 	return rows
 }
 
-// monthTitle is "Diciembre 2026" in Spanish full month names.
+// monthTitle is "Diciembre 2026": the same wording FormatMonthYearES
+// renders, so the drawn month blocks and the monthly sections of the
+// calendar page cannot drift apart.
 func monthTitle(mm MonthMark) string {
-	return strings.ToUpper(esMonths[int(mm.Month)-1][:1]) + esMonths[int(mm.Month)-1][1:] +
-		fmt.Sprintf(" %d", mm.Year)
+	return FormatMonthYearES(mm.Year, mm.Month)
 }
 
 // weekdayHeader is the Monday-first header of the §5.2 example.

@@ -106,7 +106,7 @@ go test -count=1 ./internal/output/ -run TestReadableGolden
 step "golden — deadline command readable, 100/60/52 columns, color/no-color, UTF-8/ASCII, and the --json envelope (CMD-01 T6)"
 go test -count=1 ./internal/cli/ -run TestDeadlineGolden
 
-step "esquema — goldens del contrato JSON validados contra schemas/ (REF-01 T4, CORE-01)"
+step "esquema — goldens del contrato JSON validados contra schemas/ (REF-01 T4, CMD-01b T5, CORE-01)"
 go test -count=1 ./internal/output/ -run 'TestGoldenValidatesAgainstSchemas|TestPopulatedEnvelopeValidatesAgainstSchema'
 
 step "ancho — deadline page fits 40 to 140 columns in cells (CMD-01 T6 on the AGENTS width rule)"
@@ -119,6 +119,14 @@ step "plazos — reference cases in testdata/plazos/ against the engine (PLZ-01)
 # The 37 reference cases are the hard gate of AGENTS.md §5.1: one test file
 # runs them all; without them there is no deadline anyone may trust.
 go test -count=1 ./internal/plazos/
+
+step "golden — calendar command readable, 100/60/52 columns, color/no-color, UTF-8/ASCII, and the --json envelope (CMD-01b T5)"
+# -count=1: the goldens pin byte-exact renders; a cached run could hide a
+# rendering change in code the cache does not track as an input.
+go test -count=1 ./internal/cli/ -run TestCalendarGolden
+
+step "calendar width — calendar page fits 40 to 140 columns in cells (CMD-01b T5 on the AGENTS width rule)"
+go test -count=1 ./internal/cli/ -run TestCalendarRenderFitsEveryWidth
 
 echo "PENDIENTE checks not implemented yet (this list is expected to shrink)"
 echo "PENDIENTE: cli-spec — docs/cli-spec.md checked against the binary (CMD-01 leaves it open; tramites docs spec --check)."

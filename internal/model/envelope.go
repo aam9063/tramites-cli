@@ -9,16 +9,23 @@ const SchemaVersion = 2
 // Envelope is the single JSON value every command prints with --json
 // (docs/ARRANQUE.md §6.1). It carries the contract frame — version,
 // provenance and warnings — beside the command payload that it embeds
-// when the command computed one: *DeadlinePayload is anonymous, so the
-// §4.3 deadline fields sit at the TOP LEVEL of the object (S1: never
-// inside a data object), in wire order after the frame's head. Plain
-// data: no logic, and no os, no net/http, no time.Now (ARCH-01; today's
-// date and snapshot stamps come in as filled fields, never computed
-// here).
+// when the command computed one. The §4.3 deadline payload and the
+// CMD-01b calendar payload are both anonymous, so their fields sit at
+// the TOP LEVEL of the object (S1: never inside a data object), in wire
+// order after the frame's head, and their fields never overlap, so one
+// struct type serves both commands. Plain data: no logic, and no os, no
+// net/http, no time.Now (ARCH-01; today's date and snapshot stamps come
+// in as filled fields, never computed here).
 type Envelope struct {
 	SchemaVersion int  `json:"schema_version"`
 	Meta          Meta `json:"meta"`
 	*DeadlinePayload
+	// *CalendarPayload carries the calendar command's payload (CMD-01b)
+	// the same way: anonymous, so its fields sit at the TOP LEVEL. Its
+	// field names never overlap the deadline payload's (the calendar echo
+	// uses year/scopes, not input), so one envelope serves both commands
+	// without a discriminator key.
+	*CalendarPayload
 	Sources  []Source  `json:"sources"`
 	Warnings []Warning `json:"warnings"`
 }

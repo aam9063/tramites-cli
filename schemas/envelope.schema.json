@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/aam9063/tramites-cli/schemas/envelope.schema.json",
   "title": "tramites-cli success envelope",
-  "description": "The single JSON value a tramites command prints with --json (docs/ARRANQUE.md 6.1): contract frame, provenance and warnings beside the command payload at the top level of one object (REF-01; the 4.3 deadline payload is not nested).",
+  "description": "The single JSON value a tramites command prints with --json (docs/ARRANQUE.md 6.1): contract frame, provenance and warnings beside the command payload at the top level of one object (REF-01; the 4.3 deadline payload and the CMD-01b calendar payload are not nested, and their payload families are told apart by their disjoint key sets: the deadline echo is `input`, the calendar echo is `year`/`scopes`).",
   "type": "object",
   "required": ["schema_version", "meta", "sources", "warnings"],
   "additionalProperties": false,
@@ -28,7 +28,7 @@
       }
     },
     "input": {
-      "description": "Echo of the deadline query as the command received it (docs/ARRANQUE.md 4.3): same spellings, nothing normalised behind the user.",
+      "description": "Echo of the deadline query as the command received it (docs/ARRANQUE.md 4.3): same spellings, nothing normalised behind the user. The calendar command (CMD-01b) does not use this echo object: two `input` echoes of one shared object would conflict, so the calendar query echoes as the top-level `year`/`scopes` pair instead.",
       "type": "object",
       "required": ["from", "amount", "unit", "scopes", "extra_non_working"],
       "additionalProperties": false,
@@ -99,6 +99,57 @@
             "minLength": 1
           }
         }
+      }
+    },
+    "year": {
+      "description": "Civil year the calendar command lists (CMD-01b), echoed as the number itself.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "scopes": {
+      "description": "Echo of the calendar command's territories (CMD-01b), as entered, in order: the first is the interested party's calendar, the second the organ seat's (art. 30.6). The deadline echo carries its territories inside `input`.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "days": {
+      "description": "Every non-working day of the civil year the calendar command lists, in chronological order (CMD-01b). An empty array states the fact 'the transcribed calendar declares no non-working day', never null.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "motive", "reason", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "description": "The day, ISO.",
+            "type": "string",
+            "format": "date"
+          },
+          "motive": {
+            "description": "Why the day is non-working, in the engine's tokens: the weekly rule, an official declared holiday, or an art. 30.6 conflict.",
+            "type": "string",
+            "enum": ["weekend", "holiday", "scope_conflict"]
+          },
+          "reason": {
+            "description": "The transcribed Spanish text the calendar carries for the day, or the motive's fixed wording.",
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "description": "Provenance of the verdict: the identifier of the official resolution (the citation the BOE demands); with two territories, both sides' identifiers joined.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "weekly_non_working": {
+      "description": "The calendar's weekly rule as transcribed (CMD-01b): the days of week that are non-working without being declared one by one, deduped and sorted. Every transcribed calendar declares the rule, so the array is never empty in a success answer.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": ["saturday", "sunday"]
       }
     },
     "status": {
