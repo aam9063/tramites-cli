@@ -59,6 +59,7 @@ De `AGENTS.md` §9: cada cálculo dice que es orientativo y que manda la notific
 | T3 | Escribir 30 casos de referencia en JSON, calculados a mano, uno por archivo, con su razonamiento paso a paso: días hábiles cruzando Navidad y Semana Santa, naturales, meses con día inexistente (31 de enero más un mes), años bisiestos, último día inhábil, discrepancia de ámbito interesado/órgano, horas, presentación electrónica en día inhábil, cambio de año | S1, S3, S7 | `testdata/plazos/` | — |
 | T4 | Dejar cada caso marcado como pendiente de revisión humana, sin dar por validado ninguno | S1, S4 | `testdata/plazos/` | — |
 | T5 | Ronda de corrección tras el review gate: recalcular PLZ‑09, barrer los artefactos de máquina que quedaron en la prosa, restaurar los acentos y `anno`/`ano` → `año`, y añadir a §3 la tensión interna del 30.4 | S1, S3, S6 | `docs/plazos.md`, `testdata/plazos/` | — |
+| T6 | Bajar las resoluciones de §3 del propietario a las fichas: PLZ‑17 pasa a error con su motivo, PLZ‑30 pasa a comportamiento definido con `extension_not_assumed`, y se crean PLZ‑31 (`no_deadline` en acto presunto), PLZ‑32 (`extension_after_deadline`) y PLZ‑33 (mitad redondeada hacia abajo en plazo de 5 días). Actualizar el índice de §5 y las referencias de §3 | S1, S3, S4, S6 | `docs/plazos.md`, `testdata/plazos/` | — |
 
 ## Reglas para quien lo ejecute
 
@@ -90,3 +91,15 @@ Además: el worker declaró haber barrido los tokens de máquina y no lo hizo; q
 Hallazgo propio de esta ronda, no del revisor: el 30.4 se contradice a sí mismo — «el mismo día en que
 se produjo la notificación» frente al fallback «día equivalente a aquel en que comienza el cómputo».
 Va a §3 como pregunta abierta, porque de ahí salen dos vencimientos distintos para el mismo caso.
+
+### L4 — Documentos nuevos del propietario (2026-11-30)
+
+El propietario reescribe §3 de `docs/plazos.md` con ocho resoluciones (resuelta por el texto / por
+interpretación / abierta con comportamiento definido) y sustituye la viñeta de ampliación de
+`docs/ARRANQUE.md` §2.3 por la regla del art. 32 con los arts. 122.1 y 124.1. Su §7 enumera los
+efectos en las fichas. Instrucción literal recibida:
+
+> continua. No pares hasta terminar, solo pregunta cuando sea necesario
+
+T6 baja esas resoluciones a `testdata/plazos/`, sin cambiar ninguna resolución y sin validar ninguna
+ficha.
