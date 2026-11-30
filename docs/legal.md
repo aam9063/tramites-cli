@@ -289,3 +289,26 @@ Consecuencias inmediatas de B:
 
 Ninguna de estas condiciones permite eludir un bloqueo, un `429` o un reto: P-03 no se negocia. Si
 la respuesta escrita autoriza un canal, se abre un PR que cambie este documento antes que el código.
+
+## 7. Boletines autonómicos: estado de la puerta
+
+Los calendarios de las comunidades se transcriben de su boletín oficial, y hasta ahora `docs/legal.md`
+no cubría esas fuentes. Estado real, a 2026-11-30:
+
+**BOJA (Andalucía) — leído y en GO con atribución.** Su aviso jurídico dice, literalmente:
+
+> «Se autoriza la fiel reproducción de los contenidos de la edición del BOJA para uso particular y
+> para la comunicación pública y gratuita de los mismos, citando la fuente.»
+> — https://www.juntadeandalucia.es/eboja/sobre-boja/aviso-juridico.html
+
+**BOA (Aragón), BOPA (Asturias) y BOC (Cantabria) — NO leídos.** No se ha podido acceder a sus
+condiciones de reutilización: las direcciones obtenidas en la primera búsqueda devolvieron 404 y la
+búsqueda web quedó limitada por cuota en el momento de intentarlo.
+
+Lo que eso significa, sin adornos: los ficheros de esos tres ámbitos **no se mergean** hasta que sus
+condiciones estén leídas y citadas aquí, con la decisión del propietario. Los datos están transcritos y
+verificados contra sus resoluciones, y cada día lleva su URL; lo que falta es la puerta legal, que no es
+lo mismo.
+
+Nadie debe interpretar este hueco como permiso.
+
