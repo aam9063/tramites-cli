@@ -80,6 +80,12 @@ func decode(data []byte) (*Config, error) {
 // asUsage wraps a decode failure as a usage error, keeping the TOML
 // detail: a malformed file is always the user's to fix.
 func asUsage(err error) error {
+	// A typed error already says what is wrong and carries its own hint:
+	// wrapping it again produces "usage: ... toml: usage: ..." for the user.
+	var typed errs.Error
+	if errors.As(err, &typed) {
+		return typed
+	}
 	return errs.Usage(
 		fmt.Sprintf("config: the config file is not valid: %v", err),
 		"Fix the config file and try again.")

@@ -23,6 +23,11 @@ func Save(path string, cfg *Config) error {
 			fmt.Sprintf("config: cannot save a nil config to %s", path),
 			"This is a programmer error: Save must receive a real configuration.")
 	}
+	// Never write a config this program would refuse to load: validation
+	// first, serialisation after.
+	if err := cfg.Validate(); err != nil {
+		return err
+	}
 	data, err := toml.Marshal(cfg)
 	if err != nil {
 		return errs.Internal(
@@ -31,12 +36,18 @@ func Save(path string, cfg *Config) error {
 	}
 
 	dir := filepath.Dir(path)
-	// The directory holds personal locations, so it must be private. It
-	// is created only here and idempotently.
+	// The directory holds personal locations, so it must be private. MkdirAll
+	// creates it 0700 but never narrows a directory that already exists (one
+	// made by hand, or by an older version), and Load refuses a file wider
+	// than 0600 while nobody was checking the directory. So: create, then
+	// narrow if needed, and fail loudly if that is not possible.
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return errs.Internal(
 			fmt.Sprintf("config: cannot create the config directory %s: %v", dir, err),
 			fmt.Sprintf("Check the permissions of the parent directories of %s.", path))
+	}
+	if err := ensurePrivateDir(dir); err != nil {
+		return err
 	}
 
 	tmp, err := os.CreateTemp(dir, "."+filepath.Base(path)+".*.tmp")
@@ -99,6 +110,30 @@ func syncDir(dir string) error {
 		return errs.Internal(
 			fmt.Sprintf("config: cannot sync the config directory %s: %v", dir, err),
 			fmt.Sprintf("Check the health of the disk holding %s.", dir))
+	}
+	return nil
+}
+
+// ensurePrivateDir narrows an existing directory to 0700. On Windows the
+// POSIX bits do not exist, so the check is skipped there for the same reason
+// the permission tests are.
+func ensurePrivateDir(dir string) error {
+	if runtime.GOOS == "windows" {
+		return nil
+	}
+	info, err := os.Stat(dir)
+	if err != nil {
+		return errs.Internal(
+			fmt.Sprintf("config: cannot stat the config directory %s: %v", dir, err),
+			fmt.Sprintf("Check the permissions of %s.", dir))
+	}
+	if info.Mode().Perm()&0o077 == 0 {
+		return nil
+	}
+	if err := os.Chmod(dir, 0o700); err != nil {
+		return errs.Internal(
+			fmt.Sprintf("config: the config directory %s is readable by others and cannot be narrowed: %v", dir, err),
+			fmt.Sprintf("Run chmod 700 %s and try again.", dir))
 	}
 	return nil
 }
