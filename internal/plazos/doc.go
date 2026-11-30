@@ -16,6 +16,9 @@
 // of art. 30.1 (no more than 24 hours, working hours only), the placement
 // of an electronic filing on a non-working day (art. 31.2.b) and the
 // no_deadline result of an appeal against a presumed act (arts. 122.1 and
-// 124.1). The extension rules of art. 32 (slice D) stay a refusal with
-// pending_human_decision until they land.
+// 124.1). Slice D completes the contract with the extensions of art. 32:
+// an explicit entry with its grant date, the cap of half the deadline
+// rounded down (docs/plazos.md §3.0), the extension_after_deadline error
+// of art. 32.3 and the computed_with_external_rule status of the results
+// that lean on articles outside arts. 30-31.
 package plazos
