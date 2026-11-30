@@ -126,6 +126,10 @@ func TestValidatorCatchesSchemaViolations(t *testing.T) {
 		{"not_affiliated false", success, deadlineEnvelope(func(d map[string]any) {
 			d["meta"] = map[string]any{"not_affiliated": false}
 		})},
+		{"amount below the declared minimum", success, deadlineEnvelope(func(d map[string]any) {
+			in := d["input"].(map[string]any)
+			in["amount"] = json.Number("-5") // schema says minimum 1
+		})},
 		{"unknown top-level property", success, deadlineEnvelope(func(d map[string]any) {
 			d["data"] = d["input"] // §4.3: the payload never nests
 			delete(d, "input")
