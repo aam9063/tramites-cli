@@ -105,8 +105,8 @@ lo dice en su cuerpo. La protección se pide en la review de OPS-02, no antes.
 | RDD | `on` por decisión global; `clone-local` sin definir |
 | Agentes configurados por gentle-ai | cursor, vscode-copilot, claude-code, pi |
 
-`gentle-ai doctor` → 6 comprobaciones OK, 0 fallos, 5 avisos, estado `degraded`. Avisos y qué hacer
-con ellos:
+`gentle-ai doctor` el 2026-11-30 antes de `sync` → 6 comprobaciones OK, 0 fallos, 5 avisos, estado
+`degraded`. Avisos y qué hacer con ellos:
 
 1. **`tool:gentle-ai` duplicado en PATH** (`C:\Users\alber\go\bin\gentle-ai.exe` 5.1.0 y
    `C:\Users\alber\AppData\Local\gentle-ai\bin\gentle-ai.exe`). Resuelve la 5.1.0. Deuda de entorno
@@ -117,15 +117,22 @@ con ellos:
 3. **`tool:claude` duplicado** (`C:\nvm4w\nodejs\claude.cmd` y `AppData\Roaming\npm\claude.cmd`).
    `claude` no se usa en este proyecto; se ignora.
 4. **`installed:asset_version`** — los assets están configurados por gentle-ai 5.0.0 y el binario es
-   5.1.0. Requiere `gentle-ai sync`. **No se ha ejecutado**: es una operación de mantenimiento sobre
-   el entorno del propietario, no sobre este repositorio, y se decide aparte. Mientras no se
-   ejecute, los assets de gentle-pi siguen siendo los de 5.0.0.
+   5.1.0. Requiere `gentle-ai sync`. **Resuelto el 2026-11-30**: el propietario autorizó `sync` y se
+   ejecutó; `installed:asset_version` pasó a `installed assets match running binary version
+   (5.1.0)` y el doctor a 7 OK, 0 fallos, 4 avisos. Efectos colaterales, todos esperados: los 8
+   agentes nativos de review de `~/.claude/agents/` (`jd-fix-agent`, `jd-judge-a`, `jd-judge-b`,
+   `review-readability`, `review-refuter`, `review-reliability`, `review-resilience`, `review-risk`)
+   se **preservaron sin actualizar** porque su ownership no se pudo verificar. Siguen funcionando;
+   adoptarlos exige borrarlos uno a uno tras respaldarlos, y es decisión del propietario del
+   entorno, no de este repositorio. El paquete `gentle-pi` sigue en 5.0.0: `sync` actualiza los
+   assets configurados, no ese paquete. La integración CodeGraph queda pendiente de verificación
+   automática en esta versión de Pi.
 5. **`pi:mcp`** — Pi tiene MCP deshabilitado en `settings.json` y `pi-mcp-adapter` no está. Engram
    responde por su propia integración, así que no bloquea nada de este repositorio. El servidor MCP
    propio (`tramites mcp`) se prueba con la sonda stdio de `docs/mcp.md`, no con Pi.
 
-Ninguno de los cinco avisos bloquea el trabajo. Los tres duplicados y los assets son deuda de
-entorno del usuario; este repositorio no los toca.
+Ninguno de los avisos que quedan bloquea el trabajo. Los tres duplicados son deuda de entorno del
+usuario; este repositorio no los toca.
 
 ## Consecuencias
 
@@ -140,7 +147,8 @@ entorno del usuario; este repositorio no los toca.
 ## Verificación
 
 - `pi --version` → 1.7.0; `gentle-ai --version` → 5.1.0; `go version` → go1.26.1.
-- `gentle-ai doctor` → 6 OK, 0 fallos, 5 avisos (arriba, uno por uno).
+- `gentle-ai doctor` antes de `sync` → 6 OK, 0 fallos, 5 avisos (arriba, uno por uno); después de
+  `sync` → 7 OK, 0 fallos, 4 avisos, `installed assets match running binary version (5.1.0)`.
 - `gentle-ai review mode status` → `on` global, `clone-local: unset`.
 - `git ls-remote --heads origin` → `main` y `dev` en el remoto, mismo commit inicial.
 - `gh repo view aam9063/tramites-cli --json defaultBranchRef` → `main`, repositorio no vacío.
