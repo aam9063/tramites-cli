@@ -1,6 +1,6 @@
-SIA 000000 · Solicitud de ejemplo  * Tramitación electrónica
+SIA 000000 - Solicitud de ejemplo  * Tramitación electrónica
 
-Organismo       Ministerio de Ejemplo · Dirección General de
+Organismo       Ministerio de Ejemplo - Dirección General de
                 Ejemplo
 Ámbito          Administración del Estado
 Inicio          A solicitud del interesado
@@ -15,6 +15,6 @@ Enlace          https://sede.ejemplo.gob.es/tramites/solicit
                 ud-ejemplo
 
 Fuente: Punto de Acceso General (administracion.gob.es), SIA
-· datos del 27 nov 2026
+- datos del 27 nov 2026
 Proyecto independiente, sin vinculación con ninguna
 Administración.

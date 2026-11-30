@@ -87,3 +87,72 @@ de mergear.
 
 La matriz de tres sistemas en Actions: el workflow todavía no ha corrido para esta rama. El
 comportamiento de `sources[]` con datos reales: no hay comando que los produzca.
+
+---
+
+# Segunda entrega: T6, salida legible (PR #13)
+
+- **Revisor**: subagente de contexto limpio que midió los 16 goldens con su propia cuenta de celdas y
+  comparó el resultado contra los ejemplos de `docs/ARRANQUE.md` §5.2
+- **Rondas**: 1
+
+## Lo que aguantó
+
+**Ninguna línea se sale de su ancho**: medido a mano, los 16 ficheros quedan entre una y dos celdas
+por debajo de su límite. Sin dependencia del reloj, del locale ni de la zona horaria: los goldens se
+regeneran idénticos bajo `TZ=Australia/Sydney`, `TZ=UTC` y `LANG=C`. Los goldens sin color no llevan
+ni un escape, y los que llevan color tienen sus secuencias SGR balanceadas.
+
+## Hallazgos
+
+### 1. Las columnas de la semana se desalineaban — blocker — corregido
+
+El defecto que la medición de ancho no puede ver. En el golden de 100 columnas, el jueves 7 caía en
+la columna 45 y el jueves 14 en la 42; diciembre acumulaba tres columnas de desfase. Causa: celdas
+marcadas de tres celdas y normales de dos, unidas por un espacio.
+
+**Corrección**: cada día ocupa una ranura fija de tres celdas, con el número alineado a la derecha y
+el símbolo en la tercera, y el separador se colapsa como en el ejemplo de §5.2. Se añade
+`TestCalendarWeekdayColumnsAlign` y `TestCalendarWeekdayHeaderAlignsWithGrid`: si el mismo día de la
+semana no cae en la misma columna que el de la semana anterior, o si no cae bajo su nombre en el
+encabezado, fallan.
+
+**Verificado por el orquestador** con un comprobador propio que deduce las columnas del encabezado y
+comprueba día a día en 100, 60 y 52 columnas: los 62 días de los dos meses caen en su ranura.
+
+*Nota honesta: mis tres primeros intentos de ese comprobador dieron «desalineado» y los tres eran
+errores míos —contaban números de la tabla inferior y de los dos meses a la vez—. El defecto original
+era real, según el revisor y según el golden anterior; el estado actual está alineado.*
+
+### 2. El modo ASCII era medio ASCII — should-fix — corregido
+
+Los símbolos se sustituían bien, pero quedaba un `·` en el encabezado mientras el calendario imprimía
+`-` para el mismo glifo en la misma página.
+
+**Regla fijada**: sin dibujos, emoji ni símbolos no-ASCII, pero **el texto español conserva sus
+tildes**: convertir «días» en «dias» sería corromper el idioma del producto. Se aplica en cada punto
+de entrada de texto y se fija con `TestASCIIMode`, que comprueba que no hay escapes, que no sobrevive
+ningún símbolo no-ASCII y que las tildes siguen ahí.
+
+### 3. La paleta se fijaba en un `init()` global — should-fix — corregido
+
+`lipgloss.SetColorProfile` al importar cambiaba el renderer por defecto del proceso entero: la TUI o
+cualquier comando futuro habría perdido su propia detección sin enterarse. Ahora el perfil se fija por
+llamada, en un renderer propio, y `Mode.Color` es lo único que decide color en este paquete.
+
+### 4. Nits corregidos
+
+Encabezado con anchura mínima antes de apilar el estado (antes se rompía una letra por línea), el
+`2026` huérfano del pie, la coherencia del `Vence:` con dos puntos, y **ocho goldens nuevos a 52
+columnas** para que el diseño vertical tenga algo que mirar.
+
+## Veredicto
+
+**CAMBIOS en la primera ronda; aprobado tras corregir.** La medición de ancho estaba bien y no bastaba:
+el calendario es la función estrella de §5.2 y sus columnas mentían. Es el mejor argumento que ha dado
+este proceso para que el review gate mida lo que el test no mide.
+
+### No verificado
+
+La legibilidad de los layouts verticales por debajo de 60 columnas a ojo humano, más allá del golden a
+52; y el aspecto en un terminal real con fuentes distintas de la del entorno de desarrollo.

@@ -1,7 +1,10 @@
 package output
 
 import (
+	"io"
 	"os"
+	"strings"
+	"sync"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
@@ -12,14 +15,6 @@ import (
 // DetectColor and Mode.Color, so a piped run and a NO_COLOR run render
 // the same bytes.
 
-func init() {
-	// output applies styles only when the caller said Color, and it must
-	// then always emit the requested colour rather than downgrading it
-	// through lipgloss's terminal auto-detection (which would strip
-	// escapes in tests and pipes and make the contract untestable).
-	lipgloss.SetColorProfile(termenv.TrueColor)
-}
-
 // Mode is the dressing a renderer needs: the target width in terminal
 // cells, whether colour escapes are allowed, whether symbols must stay
 // ASCII, and how many spaces each line is prefixed with.
@@ -28,6 +23,23 @@ type Mode struct {
 	Color  bool // SGR colour escapes allowed
 	ASCII  bool // ASCII substitutes for the UTF-8 symbols
 	Indent int  // spaces prefixed to every produced line
+}
+
+// The ASCII rule (§5.2 "alternativa ASCII"): ASCII mode means no
+// box-drawing, no emoji and no non-ASCII symbols — Spanish text keeps
+// its accents, because transliterating "días" to "dias" would corrupt
+// the language of the product. Every glyph and the · separator render
+// in their ASCII substitutes (· becomes -, as GlyphWeekend does), and a
+// page never mixes the two sets on the same lines.
+//
+// text applies that rule to a piece of caller-provided Spanish text. It
+// is a symbol substitution, not a transliteration: accented letters and
+// the es-ES words pass through untouched.
+func (m Mode) text(s string) string {
+	if !m.ASCII {
+		return s
+	}
+	return strings.ReplaceAll(s, "·", "-")
 }
 
 // narrowBelow is the vertical-layout threshold of §5.2: below 60 columns
@@ -127,18 +139,77 @@ const (
 	colorDimmed  = "#7E8791" // weekends, keys and the footer
 )
 
-// Renderers resolve their palette here. lipgloss carries the table work
-// of §5.2 and the styles; output owns the deciding between colour and
-// plain, so the escape sequence application below is the only path.
+// styleSet is the palette built for one colour decision. Colour is a
+// property of the call, never a process-wide state: lipgloss styles
+// resolve through a renderer whose colour profile follows Mode.Color —
+// TrueColor when the caller allowed colour, Ascii when it did not — so
+// the package pins nothing global. Importing it no longer flips the
+// default lipgloss renderer, and the TUI (or any other lipgloss user of
+// the process) keeps its own detection intact.
+type styleSet struct {
+	title  lipgloss.Style
+	key    lipgloss.Style
+	dimmed lipgloss.Style
+	notify lipgloss.Style
+	count  lipgloss.Style
+	inhab  lipgloss.Style
+	end    lipgloss.Style
+}
+
+// glyph resolves a glyph's style from this palette.
+func (p styleSet) glyph(g Glyph) lipgloss.Style {
+	switch g {
+	case GlyphNotify:
+		return p.notify
+	case GlyphCounted:
+		return p.count
+	case GlyphInhabil:
+		return p.inhab
+	case GlyphWeekend:
+		return p.dimmed
+	case GlyphDeadline:
+		return p.end
+	}
+	return lipgloss.NewStyle()
+}
+
+// newStyleSet builds the palette for one profile. The profile is pinned
+// explicitly on this call-local renderer so the styles always emit what
+// the caller asked for, never a downgraded auto-detection of whatever
+// terminal a test or a pipe ran in.
+func newStyleSet(p termenv.Profile) styleSet {
+	renderer := lipgloss.NewRenderer(io.Discard)
+	renderer.SetColorProfile(p)
+	return styleSet{
+		title:  renderer.NewStyle().Bold(true).Foreground(lipgloss.Color(colorTitle)),
+		key:    renderer.NewStyle().Foreground(lipgloss.Color(colorDimmed)),
+		dimmed: renderer.NewStyle().Foreground(lipgloss.Color(colorDimmed)),
+		notify: renderer.NewStyle().Foreground(lipgloss.Color(colorNotify)),
+		count:  renderer.NewStyle().Foreground(lipgloss.Color(colorCounted)),
+		inhab:  renderer.NewStyle().Foreground(lipgloss.Color(colorInhabil)),
+		end:    renderer.NewStyle().Bold(true).Foreground(lipgloss.Color(colorTitle)),
+	}
+}
+
+// Mode.Color is the only thing that decides colour in this package: two
+// palettes, one per decision, built once and reused read-only.
 var (
-	styleTitle  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color(colorTitle))
-	styleKey    = lipgloss.NewStyle().Foreground(lipgloss.Color(colorDimmed))
-	styleDimmed = lipgloss.NewStyle().Foreground(lipgloss.Color(colorDimmed))
-	styleNotify = lipgloss.NewStyle().Foreground(lipgloss.Color(colorNotify))
-	styleCount  = lipgloss.NewStyle().Foreground(lipgloss.Color(colorCounted))
-	styleInhab  = lipgloss.NewStyle().Foreground(lipgloss.Color(colorInhabil))
-	styleEnd    = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color(colorTitle))
+	stylesOnce  sync.Once
+	colorStyles styleSet
+	plainStyles styleSet
 )
+
+// stylesFor resolves the palette the call renders with.
+func stylesFor(m Mode) styleSet {
+	stylesOnce.Do(func() {
+		colorStyles = newStyleSet(termenv.TrueColor)
+		plainStyles = newStyleSet(termenv.Ascii)
+	})
+	if m.Color {
+		return colorStyles
+	}
+	return plainStyles
+}
 
 // styled applies a style to s only when the mode allows colour. An
 // empty string stays empty: no escape pair around nothing.
@@ -147,21 +218,4 @@ func styled(m Mode, st lipgloss.Style, s string) string {
 		return s
 	}
 	return st.Render(s)
-}
-
-// glyphStyle maps a glyph to its style in the palette.
-func glyphStyle(g Glyph) lipgloss.Style {
-	switch g {
-	case GlyphNotify:
-		return styleNotify
-	case GlyphCounted:
-		return styleCount
-	case GlyphInhabil:
-		return styleInhab
-	case GlyphWeekend:
-		return styleDimmed
-	case GlyphDeadline:
-		return styleEnd
-	}
-	return lipgloss.NewStyle()
 }

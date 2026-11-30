@@ -1,6 +1,6 @@
-[1;38;2;230;182;115mSIA 000000 · Solicitud de ejemplo  [0m[38;2;126;135;145m* Tramitación electrónica[0m
+[1;38;2;230;182;115mSIA 000000 - Solicitud de ejemplo  [0m[38;2;126;135;145m* Tramitación electrónica[0m
 
-[38;2;126;135;145mOrganismo     [0m  Ministerio de Ejemplo · Dirección General de
+[38;2;126;135;145mOrganismo     [0m  Ministerio de Ejemplo - Dirección General de
                 Ejemplo
 [38;2;126;135;145mÁmbito        [0m  Administración del Estado
 [38;2;126;135;145mInicio        [0m  A solicitud del interesado
@@ -15,6 +15,6 @@
                 ud-ejemplo
 
 [38;2;126;135;145mFuente: Punto de Acceso General (administracion.gob.es), SIA[0m
-[38;2;126;135;145m· datos del 27 nov 2026[0m
+[38;2;126;135;145m- datos del 27 nov 2026[0m
 [38;2;126;135;145mProyecto independiente, sin vinculación con ninguna[0m
 [38;2;126;135;145mAdministración.[0m

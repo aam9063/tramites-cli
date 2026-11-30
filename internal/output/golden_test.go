@@ -17,7 +17,8 @@ import (
 var updateGolden = flag.Bool("update", false, "rewrite the readable golden files")
 
 // goldenConfigs are the documented modes the contract pins: 100 and 60
-// columns, colour on and off, UTF-8 and ASCII.
+// columns, colour on and off, UTF-8 and ASCII — plus 52 columns, so the
+// below-60 vertical design has a pinned artefact to look at.
 var goldenConfigs = []struct {
 	name string
 	mode Mode
@@ -30,6 +31,10 @@ var goldenConfigs = []struct {
 	{"w60-plain-utf8", Mode{Width: 60}},
 	{"w60-color-ascii", Mode{Width: 60, Color: true, ASCII: true}},
 	{"w60-plain-ascii", Mode{Width: 60, ASCII: true}},
+	{"w52-color-utf8", Mode{Width: 52, Color: true}},
+	{"w52-plain-utf8", Mode{Width: 52}},
+	{"w52-color-ascii", Mode{Width: 52, Color: true, ASCII: true}},
+	{"w52-plain-ascii", Mode{Width: 52, ASCII: true}},
 }
 
 // TestReadableGolden pins the readable §5.2 samples byte for byte against

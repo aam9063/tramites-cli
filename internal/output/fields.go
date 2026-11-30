@@ -17,6 +17,7 @@ func RenderFields(fields []Field, m Mode) string {
 		return ""
 	}
 	w := m.cells()
+	p := stylesFor(m)
 	var lines []string
 	if m.Narrow() {
 		for i, f := range fields {
@@ -27,9 +28,9 @@ func RenderFields(fields []Field, m Mode) string {
 			// keyless field is a plain sentence: value only, as the
 			// explanation lines of the example.
 			if f.Key != "" {
-				lines = append(lines, appendIndent(styled(m, styleKey, f.Key), m))
+				lines = append(lines, appendIndent(styled(m, p.key, m.text(f.Key)), m))
 			}
-			for _, l := range wrapPlain(f.Value, w-2) {
+			for _, l := range wrapPlain(m.text(f.Value), w-2) {
 				lines = append(lines, appendIndent("  "+l, m))
 			}
 		}
@@ -51,11 +52,12 @@ func RenderFields(fields []Field, m Mode) string {
 	indentStr := strings.Repeat(" ", m.Indent)
 	pad := strings.Repeat(" ", valueX)
 	for _, f := range fields {
+		key, value := m.text(f.Key), m.text(f.Value)
 		first := true
-		for _, l := range wrapPlain(f.Value, w-valueX) {
+		for _, l := range wrapPlain(value, w-valueX) {
 			if first {
-				if f.Key != "" {
-					lines = append(lines, indentStr+styled(m, styleKey, padRight(f.Key, keyW))+"  "+l)
+				if key != "" {
+					lines = append(lines, indentStr+styled(m, p.key, padRight(key, keyW))+"  "+l)
 				} else {
 					lines = append(lines, indentStr+pad+l)
 				}
