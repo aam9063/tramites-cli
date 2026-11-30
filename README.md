@@ -20,7 +20,9 @@ make build
 ./bin/tramites
 ```
 
-No data has been downloaded yet and no deadline rule is implemented yet.
+No local snapshot (the SIA and DIR3 databases) has been built yet and no deadline
+rule is implemented yet. The trimmed DIR3 fixtures in `testdata/dir3/` are static
+copies for tests, not a data snapshot.
 `make check` runs every existing check and prints the not-yet-implemented
 ones as `PENDIENTE` with the backlog task that brings each one.
 

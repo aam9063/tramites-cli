@@ -10,9 +10,19 @@ on:
 #   calendars once data/calendarios/ exists (SPIKE-03; job lands with OPS-02).
 # - live: nightly TRAMITES_LIVE=1 go test -tags live ./... once
 #   internal/source/... downloads anything (SRC-*).
+# - security: weekly govulncheck plus a license review, promised by
+#   docs/ARRANQUE.md §12. Absent until there are dependencies to watch beyond
+#   cobra and the Go standard library (CORE-01 pulls the store and the TUI in).
+#   govulncheck already runs inside scripts/check.sh on every push.
 
 jobs:
   check:
+    # Read-only on purpose: this job runs linters over PR code from any branch.
+    # release.yml pins actions to full SHAs because it publishes binaries with a
+    # token; here the actions are tag-pinned and the token is drained of every
+    # write permission, which is the same guarantee with half the maintenance.
+    permissions:
+      contents: read
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
