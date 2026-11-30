@@ -18,10 +18,24 @@ func RenderTable(tb Table, m Mode) string {
 	if len(tb.Headers) == 0 || len(tb.Rows) == 0 {
 		return ""
 	}
+	tb.Headers = applyText(m, tb.Headers)
+	for i, row := range tb.Rows {
+		tb.Rows[i] = applyText(m, row)
+	}
 	if m.Narrow() {
 		return tableCards(tb, m)
 	}
 	return tableColumns(tb, m)
+}
+
+// applyText applies the mode's text rule (the ASCII separator) to a row
+// of cells, so no cell of the table can reintroduce a non-ASCII symbol.
+func applyText(m Mode, cells []string) []string {
+	out := make([]string, len(cells))
+	for i, c := range cells {
+		out[i] = m.text(c)
+	}
+	return out
 }
 
 // tableCards renders the vertical (<60 columns) form: each record as an
@@ -29,6 +43,7 @@ func RenderTable(tb Table, m Mode) string {
 // between records.
 func tableCards(tb Table, m Mode) string {
 	w := m.cells()
+	p := stylesFor(m)
 	keyW := 0
 	for _, h := range tb.Headers {
 		if k := stringCellWidth(h); k > keyW {
@@ -48,7 +63,7 @@ func tableCards(tb Table, m Mode) string {
 			if c < len(row) {
 				v = row[c]
 			}
-			label := styled(m, styleKey, padRight(h, keyW)) + "  "
+			label := styled(m, p.key, padRight(h, keyW)) + "  "
 			wrapped := wrapPlain(v, valueW)
 			for i, l := range wrapped {
 				if i == 0 {
@@ -71,6 +86,7 @@ func tableCards(tb Table, m Mode) string {
 func tableColumns(tb Table, m Mode) string {
 	w := m.cells()
 	n := len(tb.Headers)
+	p := stylesFor(m)
 
 	// Natural column widths, plus the width below which a column cannot
 	// go without inverting a word (its widest single word).
@@ -145,7 +161,7 @@ func tableColumns(tb Table, m Mode) string {
 
 	var out []string
 	for _, l := range align(tb.Headers) {
-		out = append(out, appendIndent(clip(strings.TrimRight(styled(m, styleTitle, l), " ")), m))
+		out = append(out, appendIndent(clip(strings.TrimRight(styled(m, p.title, l), " ")), m))
 	}
 	for _, row := range tb.Rows {
 		for _, l := range align(row) {

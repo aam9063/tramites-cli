@@ -19,13 +19,14 @@ type Footer struct {
 // that order, each wrapped to the width and kept within it. The footer
 // closes the page with no blank line of its own: the caller separates it.
 func RenderFooter(f Footer, m Mode) string {
+	p := stylesFor(m)
 	var lines []string
 	for _, text := range []string{f.Note, f.Source, f.Notice} {
 		if strings.TrimSpace(text) == "" {
 			continue
 		}
-		for _, l := range wrapPlain(text, m.cells()) {
-			lines = append(lines, appendIndent(styled(m, styleDimmed, l), m))
+		for _, l := range wrapPlain(m.text(text), m.cells()) {
+			lines = append(lines, appendIndent(styled(m, p.dimmed, l), m))
 		}
 	}
 	return strings.Join(lines, "\n")

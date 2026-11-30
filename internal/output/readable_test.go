@@ -1,6 +1,7 @@
 package output
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -184,6 +185,208 @@ func TestCalendarLegendListsOnlyUsedKinds(t *testing.T) {
 	if !containsExactly(strings.Split(out, "\n"),
 		"○ notificación   ◆ vencimiento") {
 		t.Errorf("legend order and content wrong:\n%s", out)
+	}
+}
+
+// --- calendar column alignment ---
+
+// monthDays is the number of days a month covers, for the alignment test.
+func monthDays(mm MonthMark) int {
+	return time.Date(mm.Year, mm.Month+1, 0, 0, 0, 0, 0, time.UTC).Day()
+}
+
+// dayColumn returns the terminal column where day's cell starts in one
+// drawn week row, or -1 when the row does not carry that day. Every
+// visible rune of the stripped row occupies exactly one cell, so the
+// rune index is the column; each day cell is a right-aligned two-digit
+// number followed by a symbol, a space, or the end of the (trimmed) row.
+func dayColumn(row string, day int) int {
+	line := []rune(stripANSI(row))
+	tok := []rune(fmt.Sprintf("%2d", day))
+	after := map[rune]bool{' ': true}
+	for _, g := range []Glyph{GlyphNotify, GlyphCounted, GlyphInhabil, GlyphWeekend, GlyphDeadline} {
+		after[[]rune(g.Symbol(false))[0]] = true
+		after[[]rune(g.Symbol(true))[0]] = true
+	}
+	for c := 0; c+1 < len(line); c++ {
+		if line[c] != tok[0] || line[c+1] != tok[1] {
+			continue
+		}
+		if c+2 >= len(line) || after[line[c+2]] {
+			return c
+		}
+	}
+	return -1
+}
+
+// TestCalendarWeekdayColumnsAlign pins §5.2: each weekday keeps the same
+// column in every row of a month block — the cell holding day D starts
+// where the cell holding day D-7 starts — in both months and in every
+// mode. A marked day must not widen its cell and shift the weekdays after
+// it, as T7 found in the w100 golden.
+func TestCalendarWeekdayColumnsAlign(t *testing.T) {
+	modes := []struct {
+		name string
+		m    Mode
+	}{
+		{"plain-utf8", Mode{Width: 100}},
+		{"color-utf8", Mode{Width: 100, Color: true}},
+		{"plain-ascii", Mode{Width: 100, ASCII: true}},
+		{"color-ascii", Mode{Width: 100, Color: true, ASCII: true}},
+		{"narrow", Mode{Width: 40}},
+	}
+	cal := deadlineSampleCalendar()
+	for _, month := range []struct {
+		name  string
+		block MonthMark
+	}{{"December", cal.From}, {"January", cal.To}} {
+		for _, tc := range modes {
+			rows := monthBlock(month.block, tc.m)[2:] // title and weekday header
+			cols := map[int]int{}
+			for _, row := range rows {
+				for day := 1; day <= monthDays(month.block); day++ {
+					if c := dayColumn(row, day); c >= 0 {
+						if _, seen := cols[day]; seen {
+							t.Errorf("%s %s: day %d appears twice", month.name, tc.name, day)
+						}
+						cols[day] = c
+					}
+				}
+			}
+			for day := 1; day <= monthDays(month.block); day++ {
+				if _, ok := cols[day]; !ok {
+					t.Errorf("%s %s: day %d not found in the drawn grid", month.name, tc.name, day)
+					continue
+				}
+				if day >= 8 && cols[day] != cols[day-7] {
+					t.Errorf("%s %s: day %d sits in column %d but day %d, one week before, sits in column %d — weekday columns drift",
+						month.name, tc.name, day, cols[day], day-7, cols[day-7])
+				}
+			}
+		}
+	}
+}
+
+// TestCalendarWeekdayHeaderAlignsWithGrid pins the header sitting on the
+// grid: the weekday column of the header matches the first week row's.
+func TestCalendarWeekdayHeaderAlignsWithGrid(t *testing.T) {
+	cal := deadlineSampleCalendar()
+	lines := monthBlock(cal.From, Mode{Width: 100})
+	header := []rune(stripANSI(lines[1]))
+	firstRow := lines[3]                                                    // the week holding days 7–13: one day per weekday
+	for i, wd := range []string{"lu", "ma", "mi", "ju", "vi", "sá", "do"} { // the header, Monday first
+		hc := runeIndex(header, []rune(wd))
+		if hc < 0 {
+			t.Fatalf("weekday header lost %q: %q", wd, header)
+		}
+		// Weekday i (Monday first) owns the grid column of the day that
+		// falls there: December 2026 opens on a Monday week, so day 7+i
+		// sits in it.
+		day := 7 + i
+		if dc := dayColumn(firstRow, day); dc != hc {
+			t.Errorf("weekday %q starts at column %d but day %d's cell at %d", wd, hc, day, dc)
+		}
+	}
+}
+
+// runeIndex is strings.Index in runes: the column measure of a calendar
+// row is terminal cells, and every rune there is one cell wide.
+func runeIndex(hay, needle []rune) int {
+	for i := 0; i+len(needle) <= len(hay); i++ {
+		if string(hay[i:i+len(needle)]) == string(needle) {
+			return i
+		}
+	}
+	return -1
+}
+
+// --- ASCII mode ---
+
+// nonASCIISymbols are the UTF-8 glyphs and separators ASCII mode must
+// never print, plus the non-breaking space that must never reach the
+// output at all. Accented letters are deliberately not here: Spanish text
+// keeps its accents.
+var nonASCIISymbols = []string{"○", "●", "✕", "◆", "·", "\u00a0"}
+
+// TestASCIIMode pins the canonical rule: ASCII mode means no box-drawing,
+// no emoji and no non-ASCII symbols — Spanish text keeps its accents, so
+// "días" stays "días" while the · separator becomes its ASCII equivalent.
+// (a) no escape sequences when colour is off, (b) every symbol is ASCII,
+// (c) accents survive in text.
+func TestASCIIMode(t *testing.T) {
+	accents := map[string]string{
+		"deadline": "días",
+		"show":     "Ejemplo",
+	}
+	modes := []struct {
+		name string
+		m    Mode
+	}{
+		{"plain", Mode{Width: 100, ASCII: true}},
+		{"color", Mode{Width: 100, Color: true, ASCII: true}},
+	}
+	for name, build := range sampleBuilders() {
+		for _, tc := range modes {
+			out := build(tc.m)
+			if !tc.m.Color && strings.ContainsRune(out, '\x1b') {
+				t.Errorf("%s %s-ascii: escape sequence in an uncoloured ASCII render: %q", name, tc.name, out)
+			}
+			for _, sym := range nonASCIISymbols {
+				if strings.Contains(out, sym) {
+					t.Errorf("%s %s-ascii: non-ASCII symbol %q survived the ASCII mode", name, tc.name, sym)
+				}
+			}
+			if !strings.Contains(out, accents[name]) {
+				t.Errorf("%s %s-ascii: accented text was transliterated or lost", name, tc.name)
+			}
+		}
+	}
+}
+
+// --- heading headroom ---
+
+// TestHeadingStacksStatusWhenTitleRunsOutOfHeadroom pins the fallback:
+// when a status nearly as wide as the line would wrap the title into one
+// letter per line, the headroom floor makes the status stack below the
+// title instead, like the wider-than-line status already does.
+func TestHeadingStacksStatusWhenTitleRunsOutOfHeadroom(t *testing.T) {
+	title := "Plazo de 10 días hábiles desde la notificación de la resolución"
+	status := "● Tramitación presencial en ventanilla" // 38 cells: fits, with no headroom to seat on
+	out := RenderHeading(title, status, Mode{Width: 40})
+	if strings.Contains(out, "\n\n") {
+		t.Errorf("stacked heading must not gain blank lines:\n%s", out)
+	}
+	for _, l := range strings.Split(out, "\n") {
+		if c := stringCellWidth(stripANSI(l)); c > 40 {
+			t.Errorf("stacked heading line %d cells wide:\n%s", c, l)
+		}
+	}
+	// No line degraded to a lone letter: the title keeps its words.
+	for _, l := range strings.Split(out, "\n") {
+		if s := strings.TrimSpace(stripANSI(l)); len([]rune(s)) < 4 {
+			t.Errorf("heading degraded to a near-empty line %q:\n%s", l, out)
+		}
+	}
+}
+
+// --- footer date as one unit ---
+
+// TestFooterKeepsShortDateWhole pins the wrap nit: the short snapshot
+// date ("28 nov 2026") wraps as one unit, never leaving the year alone,
+// and the glue never reaches the output: the bytes stay plain spaces.
+func TestFooterKeepsShortDateWhole(t *testing.T) {
+	source := "Basado en datos de la Agencia Estatal Boletín Oficial del Estado" +
+		" · calendarios revisados el 28\u00a0nov\u00a02026"
+	for w := minWidth; w <= 100; w++ {
+		out := RenderFooter(Footer{Source: source}, Mode{Width: w})
+		for _, l := range strings.Split(out, "\n") {
+			if s := strings.TrimSpace(stripANSI(l)); s == "2026" {
+				t.Errorf("footer at %d columns leaves the year orphaned:\n%s", w, out)
+			}
+			if strings.ContainsRune(l, '\u00a0') {
+				t.Errorf("footer at %d columns leaks a non-breaking space:\n%q", w, l)
+			}
+		}
 	}
 }
 

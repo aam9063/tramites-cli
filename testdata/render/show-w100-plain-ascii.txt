@@ -1,6 +1,6 @@
-SIA 000000 · Solicitud de ejemplo                                          * Tramitación electrónica
+SIA 000000 - Solicitud de ejemplo                                          * Tramitación electrónica
 
-Organismo       Ministerio de Ejemplo · Dirección General de Ejemplo
+Organismo       Ministerio de Ejemplo - Dirección General de Ejemplo
 Ámbito          Administración del Estado
 Inicio          A solicitud del interesado
 Silencio        Desestimatorio
@@ -10,5 +10,5 @@ Requisitos      Presentar el formulario de solicitud y la documentación acredit
 Normativa       Real Decreto 000/2026, de 2 de enero
 Enlace          https://sede.ejemplo.gob.es/tramites/solicitud-ejemplo
 
-Fuente: Punto de Acceso General (administracion.gob.es), SIA · datos del 27 nov 2026
+Fuente: Punto de Acceso General (administracion.gob.es), SIA - datos del 27 nov 2026
 Proyecto independiente, sin vinculación con ninguna Administración.

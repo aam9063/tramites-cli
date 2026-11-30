@@ -39,6 +39,12 @@ func padRight(s string, w int) string {
 // spaces between words; a single word wider than a whole line is
 // hard-broken, so an official URL longer than the terminal still stays
 // inside the width. Empty input yields one empty line.
+//
+// A non-breaking space (U+00A0) is a wrap glue, not a symbol: words are
+// split on plain spaces only, so a short date written with glue —
+// "28\u00a0nov\u00a02026" — stays one unit across the wrap, and the glue
+// is printed back as an ordinary space, never reaching the output as a
+// non-ASCII byte.
 func wrapPlain(s string, width int) []string {
 	if width < 1 {
 		width = 1
@@ -51,12 +57,17 @@ func wrapPlain(s string, width int) []string {
 		out = []string{""}
 	}
 	for i := range out {
-		out[i] = strings.TrimRight(out[i], " ")
+		out[i] = strings.ReplaceAll(strings.TrimRight(out[i], " "), nbsp, " ")
 	}
 	return out
 }
 
-// wrapLineWidth wraps one paragraph without its own newline.
+// nbsp is the wrap glue see wrapPlain.
+const nbsp = "\u00a0"
+
+// wrapLineWidth wraps one paragraph without its own newline. Words are
+// split on plain spaces only, so the non-breaking-space glue of wrapPlain
+// stays inside a word.
 func wrapLineWidth(paragraph string, width int) []string {
 	var out []string
 	var line strings.Builder
@@ -66,7 +77,7 @@ func wrapLineWidth(paragraph string, width int) []string {
 		line.Reset()
 		lineW = 0
 	}
-	for _, word := range strings.Fields(paragraph) {
+	for _, word := range strings.FieldsFunc(paragraph, func(r rune) bool { return r == ' ' }) {
 		for {
 			w := stringCellWidth(word)
 			switch {

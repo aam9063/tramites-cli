@@ -49,7 +49,7 @@ func deadlineSample(mode Mode) string {
 	body.Indent = 2
 
 	fields := RenderFields([]Field{
-		{Key: "Vence",
+		{Key: "Vence:",
 			Value: FormatDateLongES(deadlineSampleDeadline) +
 				" (hasta las " + FormatClockES(deadlineSampleDeadline) + " en presentación electrónica)"},
 		{Key: "",
@@ -69,7 +69,7 @@ func deadlineSample(mode Mode) string {
 		Note: "Orientativo. Manda lo que diga la notificación y el órgano." +
 			" No es asesoramiento jurídico.",
 		Source: "Basado en datos de la Agencia Estatal Boletín Oficial del Estado" +
-			" · calendarios revisados el 28 nov 2026",
+			" · calendarios revisados el 28\u00a0nov\u00a02026", // glue keeps the short date one unit when the line wraps
 	}, mode)
 
 	return joinBlocks(heading, RenderCalendar(deadlineSampleCalendar(), body), fields,

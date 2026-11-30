@@ -1,0 +1,47 @@
+[1;38;2;230;182;115mPlazo - 10 días hábiles desde el vie 18 dic 2026 -[0m
+[1;38;2;230;182;115mEstado + Comunitat Valenciana[0m
+
+  [1;38;2;230;182;115mDiciembre 2026[0m
+  lu ma mi ju vi sá do
+      1  2  3  4  5  6
+   7  8  9 10 11 12 13
+  14 15 16 17 18[38;2;97;175;239mo[0m19[38;2;126;135;145m-[0m20[38;2;126;135;145m-[0m
+  21[38;2;152;195;121m*[0m22[38;2;152;195;121m*[0m23[38;2;152;195;121m*[0m24[38;2;152;195;121m*[0m25[38;2;224;108;117mx[0m26[38;2;126;135;145m-[0m27[38;2;126;135;145m-[0m
+  28[38;2;152;195;121m*[0m29[38;2;152;195;121m*[0m30[38;2;152;195;121m*[0m31[38;2;152;195;121m*[0m
+
+  [1;38;2;230;182;115mEnero 2027[0m
+  lu ma mi ju vi sá do
+               1[38;2;224;108;117mx[0m 2[38;2;126;135;145m-[0m 3[38;2;126;135;145m-[0m
+   4[38;2;152;195;121m*[0m[1;38;2;230;182;115m 5[0m[1;38;2;230;182;115m#[0m 6  7  8  9 10
+  11 12 13 14 15 16 17
+  18 19 20 21 22 23 24
+  25 26 27 28 29 30 31
+
+  [38;2;97;175;239mo[0m notificación   [38;2;152;195;121m*[0m día hábil contado   [38;2;224;108;117mx[0m inhábil
+  [38;2;126;135;145m-[0m fin de semana   [1;38;2;230;182;115m#[0m vencimiento
+
+  [38;2;126;135;145mVence:[0m
+    martes 5 de enero de 2027 (hasta las 23:59 en
+    presentación electrónica)
+
+    Se cuenta desde el día siguiente a la
+    notificación (art. 30.3); el primer día hábil es
+    el lun 21 dic 2026.
+
+  [1;38;2;230;182;115mInhábiles saltados dentro del plazo:[0m
+
+      [38;2;126;135;145mFecha [0m  25 dic
+      [38;2;126;135;145mMotivo[0m  Natividad del Señor
+      [38;2;126;135;145mÁmbito[0m  Estado
+      [38;2;126;135;145mFuente[0m  BOE-A-2025-23702
+
+      [38;2;126;135;145mFecha [0m  1 ene
+      [38;2;126;135;145mMotivo[0m  Año Nuevo
+      [38;2;126;135;145mÁmbito[0m  Estado
+      [38;2;126;135;145mFuente[0m  BOE-A-2026-23826
+
+[38;2;126;135;145mOrientativo. Manda lo que diga la notificación y el[0m
+[38;2;126;135;145mórgano. No es asesoramiento jurídico.[0m
+[38;2;126;135;145mBasado en datos de la Agencia Estatal Boletín[0m
+[38;2;126;135;145mOficial del Estado - calendarios revisados el[0m
+[38;2;126;135;145m28 nov 2026[0m
