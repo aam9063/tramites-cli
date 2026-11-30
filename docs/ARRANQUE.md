@@ -99,12 +99,12 @@ No he encontrado ninguna CLI ni servidor MCP que haga esto. Repite la búsqueda 
 
 - **BOE (confirmado).** Reutilización libre con cita: "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado" o, si se transforma, "Basado en datos de la Agencia Estatal Boletín Oficial del Estado". Sin sugerir carácter oficial ni respaldo.
 - **`administracion.gob.es` (confirmado).** Su aviso legal prohíbe reproducir los contenidos sin citar su origen o pedir autorización, y dice que la información procede de fuentes públicas. Se cumple citando el origen en cada respuesta.
-- **Acceso automatizado al buscador: decidido en H-03 (2026-11-30), `docs/legal.md`.** El aviso legal no lo menciona, pero el `robots.txt` del portal sí y es explícito: abre todo el sitio a cualquier bot y «Se exceptua la URI /buscador», que es donde vive el buscador de trámites y su exportación. **Decisión: opción B.** Se pide autorización escrita a la Dirección General de Gobernanza Pública y, entre tanto, el SIA **no se descarga**: entra por `data import <csv>` con el fichero que exporta una persona. La consulta está redactada en `docs/consulta-sia.md`.
-- **datos.gob.es (confirmado).** Las condiciones generales permiten la reutilización comercial y no comercial, prohíben desnaturalizar la información y obligan a conservar los metadatos de fecha de actualización. H-03 confirma que la ficha de DIR3 se acoge a ellas.
+- **Acceso automatizado al buscador: decidido en H-03 (2026-11-30), `docs/legal.md`.** El aviso legal no lo menciona, pero el `robots.txt` del portal sí y es explícito: abre todo el sitio a cualquier bot y «Se exceptua la URI /buscador». **No está verificado si la exportación CSV/XML se sirve bajo esa ruta o fuera de ella**: es la primera pregunta de SPIKE-01 y una de las que van en la consulta. Mientras no haya respuesta, la ruta se trata como vedada. **Decisión: opción B.** Se redacta y se enviará la consulta escrita a la Dirección General de Gobernanza Pública, y entre tanto el SIA **no se descarga**: entra por `data import <csv>` con el fichero que exporta una persona desde su navegador. La consulta está redactada en `docs/consulta-sia.md`, pendiente de envío.
+- **datos.gob.es (confirmado).** Las condiciones generales permiten la reutilización comercial y no comercial, prohíben desnaturalizar la información y obligan a conservar los metadatos de fecha de actualización. H-03 confirma esas condiciones para el catálogo y para los ficheros servidos por el PAe; **la ficha concreta del conjunto DIR3 sigue pendiente de SPIKE-02**, no la ha confirmado H-03.
 
 ### 2.5 Cortesía
 
-- Las fuentes se **descargan en bloque** y se consultan **en local**: `tramites data update` baja SIA y DIR3 a una base SQLite. Las búsquedas no tocan la red.
+- La **descarga en bloque** existe solo para DIR3 (y para los calendarios del BOE): `tramites data update` baja **DIR3** a una base SQLite. **El SIA no se descarga** (2.4): entra por `data import <csv>`. Las búsquedas no tocan la red.
 - Por defecto, actualización como mucho una vez al día; `data update` respeta ese mínimo salvo `--force`.
 - Ritmo máximo de **1 petición por minuto**, dentro de la ventana **01:00-06:45 GMT**, como pide el `robots.txt` del portal: `Crawl-delay: 60`, `Visit-time: 0100-0645`, `Request-rate: 1/1m`. La regla anterior de este documento (1 petición por segundo) era 60 veces más rápida que lo que la fuente declara aceptar y se corrigió en H-03. `User-Agent` honesto (`tramites-cli/<versión> (+URL del repo)`), nunca un correo personal.
 - Ante `429`, `403` o un reto: parar y devolver `rate_limited` o `blocked`.
@@ -200,7 +200,7 @@ Binario `tramites` (D-02). Comandos y flags en inglés, salida en español, como
 | `unit show <dir3>` · `unit tree <dir3>` | Unidad y su jerarquía |
 | `deadline --from <fecha> --amount <n> --unit business_days\|calendar_days\|months\|years\|hours --scope state[,region:XX] [--extra-inhabil fecha,...]` | Calcula un plazo y explica cada paso |
 | `calendar --year 2027 --scope state[,region:XX]` | Días inhábiles de un año y ámbito, con su fuente |
-| `data update` · `data status` | Descarga las instantáneas de SIA y DIR3; estado y fecha de cada una |
+| `data update` · `data status` | Baja la instantánea de **DIR3**; el SIA entra por `data import <csv>` (2.4) |
 | `watch ...` | Recordatorios de plazo y cambios en trámites seguidos (v0.2) |
 | `mcp` | Servidor MCP por stdio (6.6) |
 | (sin argumentos) | TUI si hay terminal; si no, la ayuda (5.4) |
@@ -439,7 +439,7 @@ tramites-cli/
 - **Fixtures reales recortadas** de SIA y DIR3 en `testdata/`; los parsers se prueban contra ellas.
 - **Búsqueda:** consultas de referencia ("paro", "empadronamiento", "nacimiento") con los resultados esperados en el top 5, sin red.
 - **Golden** de texto y JSON; test de ancho de 40 a 140 columnas; tests del modelo de la TUI; paridad MCP con `--json`.
-- **Job nocturno** (`TRAMITES_LIVE=1 go test -tags live ./...`): una descarga pequeña de cada fuente para detectar cambios de forma; abre issue si algo cambia. Respeta 2.5.
+- **Job nocturno** (`TRAMITES_LIVE=1 go test -tags live ./...`): una descarga pequeña de **cada fuente descargable** (DIR3 y las resoluciones del BOE; nunca el buscador del SIA) para detectar cambios de forma; abre issue si algo cambia. Respeta 2.5.
 
 ---
 
@@ -560,7 +560,7 @@ Prefijos: H, SPIKE, OPS, CORE, ARCH, SRC, CAL, PLZ, SRCH, CMD, MCP, TUI, WATCH, 
 
 | ID | Tarea | Depende | Criterio de aceptación |
 |---|---|---|---|
-| SRC-01 | Descarga e importación del SIA con cortesía; `data import <csv>` como alternativa (riesgo alto) | SPIKE-01, CORE-03 | Fixtures reales; `source_changed` ante forma inesperada |
+| SRC-01 | **Sin descarga de SIA** (2.4): importación del CSV que exporta el usuario y captura de fixtures a mano. El descargador del buscador queda bloqueado hasta respuesta escrita a la consulta (riesgo alto) | SPIKE-01, CORE-03 | Fixtures reales exportadas a mano; `source_changed` ante forma inesperada |
 | SRCH-01 | Normalización y orden por relevancia | SRC-01 | Consultas de referencia en el top 5 |
 | CMD-02 | `search`, `show`, `data update/status` | SRCH-01 | Golden; procedencia y `data_as_of` |
 

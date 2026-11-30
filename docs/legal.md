@@ -21,6 +21,7 @@ Lo verificado el 2026-11-30:
 | `administracion.gob.es` | `/avisolegal` | leída |
 | `administracion.gob.es` | `/robots.txt` | leída |
 | `datos.gob.es` | `/es/aviso-legal` | leída |
+| `datos.gob.es` | `/robots.txt` | leída |
 | `administracionelectronica.gob.es` | `/pae_Home/pae_Informacion/pae_AvisoLegal.html` | leída |
 | `boe.es` | `/informacion/aviso_legal/` | leída |
 
@@ -63,8 +64,9 @@ decide justo eso:
 > — https://administracion.gob.es/robots.txt
 
 La excepción es explícita y no es un descuido: el resto del sitio queda abierto a todos los agentes
-y `/buscador` —donde vive el buscador de trámites y su exportación— queda cerrado. Cualquier
-descarga masiva por esa ruta sería exactamente lo que la fuente pide no hacer.
+y `/buscador` —donde vive el buscador de trámites— queda cerrado. Que la exportación CSV/XML se
+sirva bajo esa ruta o fuera de ella es justo lo que **no está verificado** (§3): mientras no se
+verifique, se trata como vedada, porque la carga de la prueba no está de nuestro lado.
 
 ## 3. `administracion.gob.es` (SIA: catálogo de trámites)
 
@@ -161,6 +163,8 @@ tiene su propio aviso legal. Se aplican las dos condiciones.
 - **Acceso automatizado**: ninguna de las dos páginas lo menciona (**no encontrado** en ambas, tanto
   el término «acceso automatizado» como «robots»). El `robots.txt` del PAe no veda las rutas de
   descarga de DIR3 (`/ctt/...`); sí veda idiomas distintos del castellano y `/resultado-de-busqueda`.
+  El `robots.txt` de `datos.gob.es` veda `/api/`: el catálogo se consulta con su web pública, no por
+  la API.
 - **Los enlaces de descarga de DIR3 han estado rotos** según comentarios de usuarios en la ficha del
   conjunto. Eso no es un problema legal, es operativo: el descargador debe tratar un enlace roto como
   `source_changed`, no reintentar en bucle.
@@ -250,7 +254,7 @@ tiene su propio aviso legal. Se aplican las dos condiciones.
 | Fuente | Reutilización | Atribución | Acceso automatizado |
 |---|---|---|---|
 | `boe.es` | **GO** | «Fuente de los datos: AEBOE» + enlace; «Basado en datos de la AEBOE» si se transforma | **GO** con cortesía y sin `/datos/pdfs/` ni búsquedas parametrizadas |
-| `datos.gob.es` (catálogo) | **GO** | «Origen de los datos: Secretaría de Estado de Digitalización e Inteligencia Artificial del Ministerio para la Transformación Digital y de la Función Pública» | **GO** sin rastrear `/api/` |
+| `datos.gob.es` (catálogo) | **GO** | «Origen de los datos: Secretaría de Estado de Digitalización e Inteligencia Artificial del Ministerio para la Transformación Digital y de la Función Pública» | **GO** sin rastrear `/api/` (`robots.txt` de `datos.gob.es`: «Disallow: /api/») |
 | `administracionelectronica.gob.es` (DIR3) | **GO** | «Origen de los datos: Agencia Estatal de Administración Digital del Ministerio para la Transformación Digital y de la Función Pública» | **GO** en `/ctt/...` |
 | `administracion.gob.es` (SIA) | **GO** con cita de origen | Obligatoria en cada respuesta | **CONDICIONADA**: nada bajo `/buscador`; ver §3 |
 
