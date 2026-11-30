@@ -58,6 +58,7 @@ De `AGENTS.md` §9: cada cálculo dice que es orientativo y que manda la notific
 | T2 | Redactar la sección de reglas: qué dice la ley, qué añade la interpretación y qué **no** está en el texto (lista explícita de lo que hay que preguntar) | S1, S2, S6 | `docs/plazos.md` | — |
 | T3 | Escribir 30 casos de referencia en JSON, calculados a mano, uno por archivo, con su razonamiento paso a paso: días hábiles cruzando Navidad y Semana Santa, naturales, meses con día inexistente (31 de enero más un mes), años bisiestos, último día inhábil, discrepancia de ámbito interesado/órgano, horas, presentación electrónica en día inhábil, cambio de año | S1, S3, S7 | `testdata/plazos/` | — |
 | T4 | Dejar cada caso marcado como pendiente de revisión humana, sin dar por validado ninguno | S1, S4 | `testdata/plazos/` | — |
+| T5 | Ronda de corrección tras el review gate: recalcular PLZ‑09, barrer los artefactos de máquina que quedaron en la prosa, restaurar los acentos y `anno`/`ano` → `año`, y añadir a §3 la tensión interna del 30.4 | S1, S3, S6 | `docs/plazos.md`, `testdata/plazos/` | — |
 
 ## Reglas para quien lo ejecute
 
@@ -75,3 +76,17 @@ De `AGENTS.md` §9: cada cálculo dice que es orientativo y que manda la notific
 ### L2 — Continuación, literal (2026-11-30)
 
 > ok
+
+### L3 — Review gate de SPIKE-04 (2026-11-30)
+
+Veredicto CAMBIOS. Lo grave: **PLZ‑09 estaba mal**. Notificación del 31/12/2030 más dos meses: bajo
+el anclaje del §2.4 el vencimiento sería el día 31 de febrero, que no existe, luego el **28/02/2031**
+(viernes). El caso decía 31/03/2031, un mes tarde, y sin marca de interpretación. Se corrige en T5.
+
+Además: el worker declaró haber barrido los tokens de máquina y no lo hizo; quedan en PLZ‑02, 03, 16,
+17, 20, 24 y 28, algunos en campos que el usuario llegará a leer. Y la prosa mezcla `anno`/`ano` con
+`año`.
+
+Hallazgo propio de esta ronda, no del revisor: el 30.4 se contradice a sí mismo — «el mismo día en que
+se produjo la notificación» frente al fallback «día equivalente a aquel en que comienza el cómputo».
+Va a §3 como pregunta abierta, porque de ahí salen dos vencimientos distintos para el mismo caso.
