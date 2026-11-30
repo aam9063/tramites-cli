@@ -1,0 +1,55 @@
+# Calendario de días inhábiles — Administración General del Estado (AGE), 2027.
+#
+# Fuente: Resolución de 5 de noviembre de 2026, de la Secretaría de Estado de
+# Función Pública, por la que se establece a efectos de cómputo de plazos, el
+# calendario de días inhábiles en el ámbito de la Administración General del
+# Estado para el año 2027 (BOE núm. 284, de 14/11/2026, seccion 1.a, pag. 153406).
+#
+# transcription:
+#   source_format: structured (BOE XML, https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-23826)
+#   date: 2026-11-30
+#
+# El anexo de la resolucion declara ademas, en su regla a), que son inhábiles
+# "los sábados y los domingos". No se enumeran como fechas aqui: son regla
+# semanal, no dias declarados uno a uno.
+#
+# Los dias "inhábil en las Comunidades Autonomas..." del anexo son de ambito
+# autonómico o local y NO forman parte de este calendario estatal.
+#
+# Fuente de los datos: Agencia Estatal Boletín Oficial del Estado
+# (https://www.boe.es).
+
+scope: state
+year: 2027
+source:
+  resolution: Resolución de 5 de noviembre de 2026, de la Secretaría de Estado de Función Pública
+  identifier: BOE-A-2026-23826
+  publication_date: 2026-11-14
+  url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23826
+  attribution: "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado (https://www.boe.es)"
+  transcription_date: 2026-11-30
+weekly_non_working:
+  - saturday
+  - sunday
+days:
+  - date: 2027-01-01
+    reason: "Día 1: Inhábil en todo el territorio nacional."
+    url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23826
+  - date: 2027-01-06
+    reason: "Día 6: Inhábil en todo el territorio nacional."
+    url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23826
+  - date: 2027-03-26
+    reason: "Día 26: Inhábil en todo el territorio nacional."
+    url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23826
+  - date: 2027-10-12
+    reason: "Día 12: Inhábil en todo el territorio nacional."
+    url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23826
+  - date: 2027-11-01
+    reason: "Día 1: Inhábil en todo el territorio nacional."
+    url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23826
+  - date: 2027-12-06
+    reason: "Día 6: Inhábil en todo el territorio nacional."
+    url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23826
+  - date: 2027-12-08
+    reason: "Día 8: Inhábil en todo el territorio nacional."
+    url: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23826
