@@ -1,6 +1,10 @@
 # SPIKE-02 · DIR3: ficheros, formatos, campos y fixtures
 
-- **Estado**: abierta
+- **Estado**: **cerrada** el 2026-11-30. Entregada en el PR #4, commit `fe82efd`.
+- **Cambio de plan durante la tarea**: T2 planificaba descargar el RDF/XML completo. Al comprobar la
+  ficha se vio que **esa distribución ya no existe** (17 XLSX y un PDF). T2 se rehizo como inspección
+  de los XLSX reales. La premisa falsa de S2 se conserva arriba, sin reescribir, y la corrección está
+  en `docs/ARRANQUE.md` §2.2 y en la sección de discrepancias de `docs/fuentes.md`.
 - **Depende de**: H-03 (cerrada, `docs/legal.md` §4: DIR3 en **GO** con atribución de la AEAD)
 - **Criterio de aceptación**: `docs/fuentes.md#dir3` y `testdata/dir3/`
 
@@ -42,11 +46,15 @@ De `AGENTS.md` §9: si la descarga real no coincide con `docs/fuentes.md`, no se
 
 | ID | Tarea | Specs | Ruta | Commit |
 |---|---|---|---|---|
-| T1 | Comprobar la página de descargas de DIR3: qué ficheros hay, nombre exacto, formato, tamaño, frecuencia | S1, S2, S4 | `docs/fuentes.md#dir3` | — |
-| T2 | Descargar el RDF/XML completo y el Excel de un nivel, y documentar los campos de oficina (dirección, horario, tipo, coordenadas) | S1, S2 | `docs/fuentes.md#dir3` | — |
-| T3 | Confirmar en la ficha de datos.gob.es la licencia y las condiciones del conjunto | S1, S2, S3 | `docs/fuentes.md#dir3` | — |
-| T4 | Recortar fixtures reales a `testdata/dir3/` (una unidad orgánica, una oficina, una unidad de gestión económica) con su procedencia anotada | S2, S5 | `testdata/dir3/` | — |
-| T5 | Escribir `docs/fuentes.md#dir3` con todo lo anterior y con lo que quede sin verificar | S1, S2, S6 | `docs/fuentes.md` | — |
+| T1 | Comprobar la página de descargas de DIR3: qué ficheros hay, nombre exacto, formato, tamaño, frecuencia | S1, S2, S4 | `docs/fuentes.md#dir3` | `fe82efd` |
+| T2 | Descargar el RDF/XML completo y el Excel de un nivel, y documentar los campos de oficina (dirección, horario, tipo, coordenadas) | S1, S2 | `docs/fuentes.md#dir3` | `fe82efd` |
+| T3 | Confirmar en la ficha de datos.gob.es la licencia y las condiciones del conjunto | S1, S2, S3 | `docs/fuentes.md#dir3` | `fe82efd` |
+| T4 | Recortar fixtures reales a `testdata/dir3/` (una unidad orgánica, una oficina, una unidad de gestión económica) con su procedencia anotada | S2, S5 | `testdata/dir3/` | `fe82efd` |
+| T5 | Escribir `docs/fuentes.md#dir3` con todo lo anterior y con lo que quede sin verificar | S1, S2, S6 | `docs/fuentes.md` | `fe82efd` |
+
+Todas cerradas. Lo que **no** quedó cubierto y se traspasa: no hay oficina real ni horario porque la
+descarga no los trae (T2 y T4 se cumplen con lo que existe, no con lo que el plan suponía), y el
+`.xlsx` recortado de verdad va con SRC-02 porque estas fixtures son fragmentos de hoja.
 
 ## Log
 
@@ -56,3 +64,13 @@ De `AGENTS.md` §9: si la descarga real no coincide con `docs/fuentes.md`, no se
 
 «Lo otro» se refiere a lo propuesto en la respuesta anterior: la puerta legal H-03 y, tras ella, los
 spikes que desbloquea.
+
+### L2 — Continuación, literal (2026-11-30)
+
+> ok
+
+### L3 — Evidencia que cambió el plan (2026-11-30)
+
+La ficha de `datos.gob.es` declara hoy 17 distribuciones XLSX y ninguna RDF/XML. La premisa de S2 y
+de T2 era falsa; se documenta como `source_changed` en lugar de adaptar la documentación para que el
+arranque pareciera correcto.

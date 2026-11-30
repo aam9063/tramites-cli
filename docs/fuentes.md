@@ -120,7 +120,7 @@ XLSX (OOXML). Servidor sin cabecera `Last-Modified` y con
 descargador filtra por MIME las descarta por error.
 
 **`Listado Unidades AGE.xlsx`** (1.255.373 bytes, sha256
-`33e0970f…8b3`, 08:25 GMT; hojas `Unidades AGE V+T`, `Leyenda de campos`,
+`33e0970f…a81b3`, 08:25 GMT; hojas `Unidades AGE V+T`, `Leyenda de campos`,
 `Catálogos de clasificación `):
 
 - 19.919 filas de datos (hoja `Unidades AGE V+T`, `xl/worksheets/sheet5.xml`,
@@ -165,7 +165,7 @@ hojas `UGEP AGE V`, `Leyenda de campos`, `Catálogos de clasificación `):
 - Los códigos de UGEP empiezan por `GE` (por ejemplo `GE0013742`).
 
 **`Catalogo-de-Servicios-de-Oficinas.xlsx`** (9.459 bytes, sha256
-`7419b33a…b176`, 08:33 GMT; hoja única `Catálogo Servicios Oficina`):
+`7419b33a…d3b7176`, 08:33 GMT; hoja única `Catálogo Servicios Oficina`):
 
 - 15 códigos de servicio con cabecera `Cod.` / `Servicio`: 1 Oficina de
   Registro, 2 Oficina de Información, 3 Oficina de Tramitación, 4 Registro
@@ -250,19 +250,34 @@ horarios los actualizan las propias oficinas») no quedó verificada aquí.
   2016 y comentarios de 2018, ver arriba). Si existiera otra URL no catalogada,
   no se ha encontrado con lo leído hoy.
 - **Tamaños de los 14 ficheros** que no se descargaron (la tabla los deja como
-  «sin verificar»). Solo se bajaron 3 por cortesía de 1 petición por
-  minuto.
+  «sin verificar»). Solo se bajaron 3, por cortesía: 1 petición por minuto, con
+  una excepción que se declara abajo.
 - **Campos de los listados de niveles no AGE** (CCAA, EELL, universidades,
   institucionales): si esos XLSX añaden columnas de provincia u otras no está
   comprobado.
 - **El buscador de oficinas de `administracion.gob.es`**: vedado por
   `robots.txt`; sin evidencia de horarios desde ahí.
-- **El enlace de `docs/ARRANQUE.md` §15** a la noticia «DIR3 in RDF/XML» de
+- **El enlace de `docs/ARRANQUE.md` §17** a la noticia «DIR3 in RDF/XML» de
   datos.gob.es ya no lleva al artículo: la URL de noticia devuelve la portada
   genérica de noticias (115.015 bytes, título «Noticias | datos.gob.es», sin
   H1 del artículo).
 - El significado del valor `MN` en `C_ID_TIPO_ENT_PUBLICA` y de los sufijos de
   hoja `V+T` / `V`.
+
+### Conducta de la descarga (incluidos los fallos)
+
+- `User-Agent` de todas las peticiones: `tramites-cli/0.0.0-spike
+  (+https://github.com/aam9063/tramites-cli)`.
+- Ritmo objetivo: 1 petición por minuto. **Se incumplió una vez**: un re-fetch de
+  `/ctt/dir3` salió 6 segundos después de la petición anterior. No hubo `429`,
+  `403` ni reto, y el resto de peticiones fueron a 60 s o más. Se deja escrito
+  porque el descargador no puede heredar ese comportamiento y porque un
+  documento que presume de cortesía y calla el incumplimiento no sirve.
+- Una petición a la ficha de `datos.gob.es` se quedó **sin respuesta más de 55 s**
+  y hubo que reintentar. Consecuencia para el descargador real: `--max-time`
+  obligatorio y reintento acotado, nunca bucle.
+- No se rastreó nada bajo `/buscador` de `administracion.gob.es`
+  (`docs/legal.md` §3).
 
 ### Discrepancias frente a `docs/ARRANQUE.md` (evidencia de `source_changed`)
 

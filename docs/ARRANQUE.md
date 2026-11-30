@@ -572,7 +572,7 @@ Prefijos: H, SPIKE, OPS, CORE, ARCH, SRC, CAL, PLZ, SRCH, CMD, MCP, TUI, WATCH, 
 
 | ID | Tarea | Depende | Criterio de aceptación |
 |---|---|---|---|
-| SRC-02 | Descarga e importación de DIR3 desde las 17 distribuciones XLSX de la ficha (riesgo alto). Incluye capturar un `.xlsx` recortado real, porque las fixtures actuales son fragmentos de `sheet1.xml` y no contenedores | SPIKE-02, CORE-03 | Fixtures reales; jerarquía reconstruida |
+| SRC-02 | Descarga e importación de DIR3 desde las 17 distribuciones XLSX de la ficha (riesgo alto). Incluye capturar un `.xlsx` recortado real, porque las fixtures actuales son fragmentos de la hoja y no contenedores | SPIKE-02, CORE-03 | Fixtures reales; jerarquía reconstruida |
 | CMD-03 | `office search/show`, `unit show/tree`; enlace trámite a unidad gestora cuando se pueda | SRC-02, CMD-02 | Golden |
 
 ### Ola 5: agentes y MCP
@@ -671,7 +671,7 @@ qué dijo la review y el enlace al PR.
 - [Reforma Digital](https://github.com/samuelcorsan/reforma-digital) (`packages/mcp`, `apps/web/lib/mcp/catalog.ts`, port de trafico-cli en `packages/mcp/src/trafico.ts`)
 - [trafico-cli](https://github.com/aam9063/trafico-cli) (commit `4e5d19d`)
 - [SIA en el Punto de Acceso General](https://administracion.gob.es/espanaadmon/sia) · [Buscador de trámites con exportación](https://administracion.gob.es/tramites-electronicos/resultados-actuaciones)
-- [DIR3 en datos.gob.es](https://datos.gob.es/es/catalogo/e05251701-directorio-comun-de-unidades-organicas-y-oficinas-dir3) · [Noticia de DIR3 en RDF/XML](https://datos.gob.es/en/noticias/common-directory-content-dir3-published-open-and-reusable-format-rdf-xml)
+- [DIR3 en datos.gob.es](https://datos.gob.es/es/catalogo/e05251701-directorio-comun-de-unidades-organicas-y-oficinas-dir3) · [Noticia de DIR3 en RDF/XML](https://datos.gob.es/en/noticias/common-directory-content-dir3-published-open-and-reusable-format-rdf-xml) — **enlace muerto a 2026-11-30**: hoy devuelve la portada genérica de noticias, no el artículo; el RDF/XML que anunciaba ya no se publica (`docs/fuentes.md#dir3`)
 - [Calendarios de días inhábiles y reglas de cómputo](https://administracion.gob.es/informacion/calendarios/dias-inhabiles)
 - [Calendario de días inhábiles de la AGE para 2027 (BOE, 14-11-2026)](https://www.boe.es/boe/dias/2026/11/14/pdfs/BOE-A-2026-23826.pdf) · [para 2026](https://www.boe.es/boe/dias/2025/11/24/pdfs/BOE-A-2025-23702.pdf)
 - [Aviso legal de administracion.gob.es](https://administracion.gob.es/avisolegal) · [Condiciones generales de datos.gob.es](https://datos.gob.es/es/aviso-legal) · [Aviso legal del BOE](https://boe.es/informacion/aviso_legal/index.php?lang=en)
