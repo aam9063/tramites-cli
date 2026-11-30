@@ -1,0 +1,46 @@
+{
+  "id": "plz16-electronic-filing-on-nonworking-day",
+  "title_es": "Presentacion electronica un sabado, con plazo que venció ese dia: se entiende hecha a la primera hora del lunes siguiente.",
+  "rule_ref": "art. 31.2.b",
+  "covers": ["electronic_filing", "filing_on_nonworking_day"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "electronic_filing",
+    "filing_deadline_date": "2031-03-08",
+    "filed_at": "2031-03-08T21:35:00"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 31.2.b",
+    "status": "computed",
+    "type": "filing_replacement",
+    "starts_on": "2031-03-10",
+    "effective_filing_at": "2031-03-10T00:00:00",
+    "skipped": [
+      {"date": "2031-03-08", "motive": "weekend"},
+      {"date": "2031-03-09", "motive": "weekend"}
+    ],
+    "deadline": null,
+    "on_time": true
+  },
+  "reasoning": [
+    "El ultimo dia para presentar es el sabado 2031-03-08, dia no habilitado (art. 30.2).",
+    "Art. 31.2.a: el registro electronico esta abierto todos los dias del ano, 24 horas; la presentacion se registra a las 21:35 del sabado.",
+    "Art. 31.2.b: la presentacion en dia inhabil se entiende hecha en la primera hora del primer dia habil siguiente: lunes 2031-03-10, a las 00:00 (asuncion marcada; vere docs/plazos.md §2.9).",
+    "El registro ordena por hora efectiva: este documento, presentado el sabado, se reputa anterior a los presentados el lunes (art. 31.2.b, segun orden).",
+    "La presentacion se considera en plazo."
+  ],
+  "notes": [
+    "El texto no fija que hora exacta es «la primera hora» de un registro abierto 24 horas; la CLI la toma como 00:00 y lo marca como assumed. Es un caso de entrada, no de calculo del plazo: deadline va a null."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

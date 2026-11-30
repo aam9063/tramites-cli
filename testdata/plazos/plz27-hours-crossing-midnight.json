@@ -1,0 +1,41 @@
+{
+  "id": "plz27-hours-crossing-midnight",
+  "title_es": "5 horas desde las 22:30 de un miercoles habil: cruza la medianoche y vence a las 03:30 del jueves habil.",
+  "rule_ref": "art. 30.1",
+  "covers": ["hours", "hours_across_midnight"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-03-05",
+    "trigger_time": "22:30",
+    "amount": 5,
+    "unit": "hour"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.1",
+    "starts_on": "2031-03-05T22:30:00",
+    "skipped": [],
+    "deadline": {"date": "2031-03-06", "time": "03:30", "type": "datetime"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificacion el miercoles 2031-03-05 a las 22:30, dia habil.",
+    "Horas habiles del miercoles restantes: de 22:30 a 24:00 = 1 hora y 30 minutos.",
+    "Las 3 horas y 30 minutos restantes corren ya el jueves 2031-03-06 (dia habil): vence a las 03:30.",
+    "Ningun salto: ambos dias son habiles y las horas de todo el dia habil son habiles (art. 30.1)."
+  ],
+  "notes": [
+    "INTERPRETACION MARCADA (docs/plazos.md §2.1): sin banda horaria en el texto, la CLI considera computables las horas 00:00-24:00 de todo dia habil; crossed midnight entre dos dias habiles, sin detencion del reloj. Comparar con PLZ-22, donde el sabado y el domingo detienen el reloj."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

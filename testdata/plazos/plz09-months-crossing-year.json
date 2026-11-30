@@ -1,0 +1,40 @@
+{
+  "id": "plz09-months-crossing-year",
+  "title_es": "Notificacion el 31 de diciembre + 2 meses: vence el 31 de marzo del ano siguiente.",
+  "rule_ref": "art. 30.4",
+  "covers": ["months", "year_crossing"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2030-12-31",
+    "amount": 2,
+    "unit": "month"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.4",
+    "starts_on": "2031-01-01",
+    "skipped": [],
+    "deadline": {"date": "2031-03-31", "type": "date"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificacion el martes 2030-12-31.",
+    "El computo arranca el miercoles 2031-01-01 (art. 30.4).",
+    "El plazo concluye el dia 31 (el de la notificacion) en el segundo mes siguiente: marzo de 2031.",
+    "El 31 de marzo de 2031 existe (lunes) y es dia habil: vence el 2031-03-31 y no hay prorroga."
+  ],
+  "notes": [
+    "Cambio de anno en medio, sin efecto en meses: no se apoya en contar dias: queda en el anno de vencimiento, no los tramos intermedios."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}
