@@ -241,6 +241,13 @@ horarios los actualizan las propias oficinas») no quedó verificada aquí.
 - El sufijo de los nombres de hoja ("V+T" en unidades y "V" en UGEP):
   presumiblemente «vigentes» frente a «vigentes + total», no documentado en el
   fichero y sin verificar.
+- De este listado de trampas se ocupa el lector `internal/source/dir3`
+  (SRC-02a, 2026-11-30): lectura por posición con la cabecera comprobada en la
+  fila 2 (fila 1 vacía) y textos literales. Tiene una fixture recortada de verdad
+  en `testdata/dir3/unidades-age.xlsx` — filas 1 a 5 del original, mismo
+  sha256 de origen que SPIKE-02, `testdata/dir3/README.md` — y sus tests
+  fijan las trampas: cabecera en fila 2, tres campos llamados
+  `C_DNM_UD_ORGANICA` leídos por posición y celdas vacías como texto vacío.
 
 ### Lo que NO está verificado (y por qué)
 
