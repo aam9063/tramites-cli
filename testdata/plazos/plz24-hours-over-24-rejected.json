@@ -1,6 +1,6 @@
 {
   "id": "plz24-hours-over-24-rejected",
-  "title_es": "25 horas: la entrada se rechaza, el art. 30.1 exige expresarlo en dias.",
+  "title_es": "25 horas: la entrada se rechaza, el art. 30.1 exige expresarlo en días.",
   "rule_ref": "art. 30.1",
   "covers": ["hours", "boundary_24h", "input_validation"],
   "orientative": true,
@@ -16,12 +16,12 @@
     "kind": "weekends_only",
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": [],
-    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
   },
   "expected": {
     "rule": "art. 30.1",
     "status": "input_rejected",
-    "rejection_message": "Un plazo en horas no puede superar las 24 horas (art. 30.1: los plazos por horas «no podrán tener una duración superior a veinticuatro horas, en cuyo caso se expresarán en días»); expréselo el plazo en dias.",
+    "rejection_message": "Un plazo en horas no puede superar las 24 horas (art. 30.1: los plazos por horas «no podrán tener una duración superior a veinticuatro horas, en cuyo caso se expresarán en días»); expréselo en días.",
     "starts_on": null,
     "skipped": [],
     "deadline": null
@@ -32,7 +32,7 @@
     "El comando no calcula nada: responde seguro con el mensaje anterior y el código de error correspondiente; no vence nada."
   ],
   "notes": [
-    "Es un caso de validación de entrada, no un calculo de plazo; por eso deadline y starts_on son null y skipped esta vacio."
+    "Es un caso de validación de entrada, no un cálculo de plazo; por eso deadline y starts_on son null y skipped está vacío."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [

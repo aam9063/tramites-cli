@@ -1,6 +1,6 @@
 {
   "id": "plz12-year-basic",
-  "title_es": "Notificacion el 18 de agosto de 2031 + 1 anno: vence el 18 de agosto de 2032.",
+  "title_es": "Notificación el 18 de agosto de 2031 + 1 año: vence el 18 de agosto de 2032.",
   "rule_ref": "art. 30.4",
   "covers": ["years"],
   "orientative": true,
@@ -15,7 +15,7 @@
     "kind": "weekends_only",
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": [],
-    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
   },
   "expected": {
     "rule": "art. 30.4",
@@ -25,13 +25,13 @@
     "status": "computed"
   },
   "reasoning": [
-    "Notificacion el lunes 2031-08-18; el computo arranca el martes 2031-08-19.",
-    "El plazo concluye el dia 18 (el de la notificacion) en el anno de vencimiento: 18 de agosto de 2032.",
-    "El vencimiento es el miércoles 2032-08-18 (anno bisiesto, vease nota) y es dia habil: no hay prorroga.",
-    "El plazo abarca el 29 de febrero de 2032; el art. 30.4 no cuenta dias anuales: vence por dia y anno, no por numero de dias transcurridos."
+    "Notificación el lunes 2031-08-18; el cómputo arranca el martes 2031-08-19.",
+    "El plazo concluye el día 18 (el de la notificación) en el año de vencimiento: 18 de agosto de 2032.",
+    "El vencimiento es el miércoles 2032-08-18 (año bisiesto, véase nota) y es día hábil: no hay prorroga.",
+    "El plazo abarca el 29 de febrero de 2032; el art. 30.4 no cuenta días anuales: vence por día y año, no por numero de días transcurridos."
   ],
   "notes": [
-    "El anno 2032 es bisiesto (366 dias de aqui al vencimiento); la regla de 30.4 no cambia por ello."
+    "El año 2032 es bisiesto (366 días de aquí al vencimiento); la regla de 30.4 no cambia por ello."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [

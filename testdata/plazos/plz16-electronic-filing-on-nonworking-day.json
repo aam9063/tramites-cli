@@ -1,6 +1,6 @@
 {
   "id": "plz16-electronic-filing-on-nonworking-day",
-  "title_es": "Presentacion electronica un sabado, con plazo que venció ese dia: se entiende hecha a la primera hora del lunes siguiente.",
+  "title_es": "Presentación electrónica un sábado, con plazo fijado en días hábiles que venció ese día: se entiende hecha a la primera hora del lunes siguiente.",
   "rule_ref": "art. 31.2.b",
   "covers": ["electronic_filing", "filing_on_nonworking_day"],
   "orientative": true,
@@ -14,7 +14,7 @@
     "kind": "weekends_only",
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": [],
-    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
   },
   "expected": {
     "rule": "art. 31.2.b",
@@ -30,14 +30,15 @@
     "on_time": true
   },
   "reasoning": [
-    "El ultimo dia para presentar es el sabado 2031-03-08, dia no habilitado (art. 30.2).",
-    "Art. 31.2.a: el registro electronico esta abierto todos los dias del ano, 24 horas; la presentacion se registra a las 21:35 del sabado.",
-    "Art. 31.2.b: la presentacion en dia inhabil se entiende hecha en la primera hora del primer dia habil siguiente: lunes 2031-03-10, a las 00:00 (asuncion marcada; vere docs/plazos.md §2.9).",
-    "El registro ordena por hora efectiva: este documento, presentado el sabado, se reputa anterior a los presentados el lunes (art. 31.2.b, segun orden).",
-    "La presentacion se considera en plazo."
+    "El plazo de fondo que vencía ese día está fijado en días hábiles: la letra b) del art. 31.2 reserva su giro a los plazos «fijado en días hábiles», y por eso rige aquí (art. 31.2.b).",
+    "El último día para presentar era el sábado 2031-03-08, día no hábil (art. 30.2).",
+    "Art. 31.2.a: el registro electrónico está abierto todos los días del año, 24 horas; la presentación se registra a las 21:35 del sábado.",
+    "Art. 31.2.b: la presentación en día inhábil se entiende hecha en la primera hora del primer día hábil siguiente: lunes 2031-03-10, a las 00:00 (asunción marcada; véase docs/plazos.md §2.9).",
+    "El registro ordena por hora efectiva: este documento, presentado el sábado, se reputa anterior a los presentados el lunes (art. 31.2.b, según orden).",
+    "La presentación se considera en plazo."
   ],
   "notes": [
-    "El texto no fija que hora exacta es «la primera hora» de un registro abierto 24 horas; la CLI la toma como 00:00 y lo marca como assumed. Es un caso de entrada, no de calculo del plazo: deadline va a null."
+    "El texto no fija qué hora exacta es «la primera hora» de un registro abierto 24 horas; la CLI la toma como 00:00 y lo marca como assumed. Es un caso de entrada, no de cálculo del plazo: deadline va a null."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [

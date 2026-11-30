@@ -1,6 +1,6 @@
 {
   "id": "plz04-calendar-days-over-weekend",
-  "title_es": "Plazo de 10 dias naturales cruzando un fin de semana: el fin de semana se cuenta.",
+  "title_es": "Plazo de 10 días naturales cruzando un fin de semana: el fin de semana se cuenta.",
   "rule_ref": "art. 30.2",
   "covers": ["calendar_days", "natural_days_weekend"],
   "orientative": true,
@@ -15,7 +15,7 @@
     "kind": "weekends_only",
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": [],
-    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03. En un plazo de dias naturales el fin de semana se cuenta."
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03. En un plazo de días naturales el fin de semana se cuenta."
   },
   "expected": {
     "rule": "art. 30.2 + art. 30.3",
@@ -25,13 +25,13 @@
     "status": "computed"
   },
   "reasoning": [
-    "Notificacion el lunes 2031-03-03; el computo arranca el martes 2031-03-04: dia 1 natural.",
-    "La cuenta de naturales incluye sabados y domingos: 04, 05, 06, 07, 08, 09, 10, 11, 12 y 13 de marzo.",
-    "2031-03-13 (jueves) es el decimo dia y el vencimiento.",
-    "El vencimiento cae en dia habil (jueves): no se prorroga (art. 30.5 no aplica)."
+    "Notificación el lunes 2031-03-03; el cómputo arranca el martes 2031-03-04: día 1 natural.",
+    "La cuenta de naturales incluye sábados y domingos: 04, 05, 06, 07, 08, 09, 10, 11, 12 y 13 de marzo.",
+    "2031-03-13 (jueves) es el decimo día y el vencimiento.",
+    "El vencimiento cae en día hábil (jueves): no se prorroga (art. 30.5 no aplica)."
   ],
   "notes": [
-    "El texto exige que la notificacion haga constar que el plazo es por dias naturales (art. 30.2); la CLI esperara el indicador 'natural' en la entrada, no lo deducira."
+    "El texto exige que la notificación haga constar que el plazo es por días naturales (art. 30.2); la CLI esperará el indicador 'natural' en la entrada, no lo deducira."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [

@@ -1,6 +1,6 @@
 {
   "id": "plz29-extension-half-deadline",
-  "title_es": "Ampliación de la mitad de un plazo de 10 dias habiles: 5 dias habiles mas tras el vencimiento original.",
+  "title_es": "Ampliación de la mitad de un plazo de 10 días hábiles: 5 días hábiles más tras el vencimiento original.",
   "rule_ref": "art. 32.1 (fuera de los arts. 30 y 31)",
   "covers": ["extension", "external_rule"],
   "orientative": true,
@@ -22,7 +22,7 @@
     "kind": "weekends_only",
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": [],
-    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
   },
   "expected": {
     "rule": "art. 32.1 + art. 30.2 y 30.3",
@@ -40,12 +40,12 @@
     "status": "computed_with_external_rule"
   },
   "reasoning": [
-    "Plazo original: notificacion el lunes 2031-03-03; arranque martes 2031-03-04 (art. 30.3).",
-    "Cuenta original: 04 (1), 05 (2), 06 (3), 07 viernes (4); sabado 08 y domingo 09 excluidos; 10 (5), 11 (6), 12 (7), 13 (8), 14 viernes (9); sabado 15 y domingo 16 excluidos; 17 lunes (10). Vencimiento original: lunes 2031-03-17.",
-    "Ampliación: el art. 32.1 permite hasta la mitad del plazo, pedida antes del vencimiento (la peticion es del 2031-03-10, dentro del plazo). Mitad: 5 dias habiles.",
-    "INTERPRETACION MARCADA: la CLI cuenta los 5 dias habiles de la ampliacion a partir del dia siguiente al vencimiento original.",
-    "Cuenta de la ampliación: martes 18 (1), miercoles 19 (2), jueves 20 (3), viernes 21 (4); sabado 22 y domingo 23 excluidos; lunes 24 (5). Vencimiento ampliado: lunes 2031-03-24.",
-    "El acuerdo de ampliacion debe notificarse; la CLI lo recordara, no lo tramitara (solo lectura)."
+    "Plazo original: notificación el lunes 2031-03-03; arranque martes 2031-03-04 (art. 30.3).",
+    "Cuenta original: 04 (1), 05 (2), 06 (3), 07 viernes (4); sábado 08 y domingo 09 excluidos; 10 (5), 11 (6), 12 (7), 13 (8), 14 viernes (9); sábado 15 y domingo 16 excluidos; 17 lunes (10). Vencimiento original: lunes 2031-03-17.",
+    "Ampliación: el art. 32.1 permite hasta la mitad del plazo, pedida antes del vencimiento (la petición es del 2031-03-10, dentro del plazo). Mitad: 5 días hábiles.",
+    "Interpretación MARCADA: la CLI cuenta los 5 días hábiles de la ampliación a partir del día siguiente al vencimiento original.",
+    "Cuenta de la ampliación: martes 18 (1), miércoles 19 (2), jueves 20 (3), viernes 21 (4); sábado 22 y domingo 23 excluidos; lunes 24 (5). Vencimiento ampliado: lunes 2031-03-24.",
+    "El acuerdo de ampliación debe notificarse; la CLI lo recordará, no lo tramitará (solo lectura)."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [

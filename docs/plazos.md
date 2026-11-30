@@ -18,7 +18,7 @@
 - **URL del texto consultado**: https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565
 - **Fecha de consulta**: 2026-11-30.
 - **Fecha de consolidación observada en la propia página**, literal: «Texto consolidado: «Última
-  actualización, publicada el 06/11/2024»».
+  actualización publicada el 06/11/2024»».
 - **Marca obligatoria del texto consolidado**, literal de la misma página: «Este texto consolidado
   es de carácter informativo y no tiene valor jurídico.» Cada vez que la CLI reproduzca el texto
   de un artículo incluirá esa marca; es condición expresa de `docs/legal.md` §5.
@@ -41,7 +41,7 @@ consolidado del BOE en la URL y fecha de arriba.
 > Públicas** · Título II, capítulo II «Términos y plazos» · texto consolidado de carácter
 > meramente informativo («Este texto consolidado es de carácter informativo y no tiene valor
 > jurídico») · Fuente de los datos: Agencia Estatal Boletín Oficial del Estado · «Última
-> actualización, publicada el 06/11/2024».
+> actualización publicada el 06/11/2024».
 >
 > **Artículo 30. Cómputo de plazos.**
 >
@@ -100,7 +100,7 @@ consolidado del BOE en la URL y fecha de arriba.
 > Públicas** · Título II, capítulo II «Términos y plazos» · texto consolidado de carácter
 > meramente informativo («Este texto consolidado es de carácter informativo y no tiene valor
 > jurídico») · Fuente de los datos: Agencia Estatal Boletín Oficial del Estado · «Última
-> actualización, publicada el 06/11/2024».
+> actualización publicada el 06/11/2024».
 >
 > **Artículo 31. Cómputo de plazos en los registros.**
 >
@@ -232,7 +232,9 @@ Cada regla se separa en tres bloques, como exige AGENTS.md §4:
   administrativo en el mes o el año de vencimiento»: la referencia del día del mes es la
   **de la notificación**, no la del arranque del cómputo.
 - Si ese día no existiera en el mes de vencimiento, el plazo expira el **último día del mes**
-  de vencimiento.
+  de vencimiento. La redacción del relleno ancla, sin embargo, en «aquel en que comienza el
+  cómputo», no dice lo mismo que la frase principal; la tensión está señalada y ejemplificada
+  en §3.8 y exigirá decisión del propietario.
 
 **La interpretación añade** (no ley):
 
@@ -416,6 +418,22 @@ motor no puede dar por buena ninguna de estas cosas; donde toque se emitirá
 7. **Días naturales declarados por la regulación de un procedimiento concreto** (30.2):
    el texto exige indicarlo en las notificaciones; la clasificación de cuándo aplica se
    decide por el procedimiento, no por el motor.
+8. **Tensión interna del art. 30.4 entre su frase principal y su regla de relleno.** La frase
+   principal manda concluir el plazo «el mismo día en que se produjo la notificación,
+   publicación o silencio administrativo en el mes o el año de vencimiento»: el ancla es el
+   día de la notificación. El relleno dice otra cosa: «Si en el mes de vencimiento no hubiera
+   día equivalente a aquel en que comienza el cómputo», y ese día del cómputo es el siguiente
+   al de la notificación, de modo que sus dos textos pueden diferir en un día. El caso
+   PLZ-09 (notificación el martes 2030-12-31 más 2 meses) muestra ambas lecturas:
+   anclando en la notificación, el 31 de febrero de 2031 no existe y se vence el viernes
+   2031-02-28; anclando en el día de arranque del cómputo (2031-01-01), el día equivalente
+   (día 1) existe en el mes de vencimiento y se vencería el sábado 2031-03-01, que como
+   inhábil saltaría por el 30.5 al lunes 2031-03-03. Preguntas distintas del mismo texto,
+   y vencimientos distintos para el mismo caso. El proyecto adopta la lectura de **§2.4 —
+   ancla en el día de la notificación**, marcada allí como interpretación, y es la que
+   ejercitan los casos; elegir la otra lectura sería cambio de interpretación, no de ley,
+   y queda pendiente del propietario (S6). Ningún caso usa silenciosamente una lectura en
+   lugar de la otra: se marca en la ficha y aquí la duda.
 
 ## 4. Calendarios reales y calendarios de prueba
 
@@ -461,7 +479,7 @@ fuente del BOE, y no ficha alguna se marca como validada hasta que el propietari
 | plz06 | art. 30.2 + 30.3 | naturales cruzando cambio de año |
 | plz07 | art. 30.4 | meses con día inexistente: notificación 31 enero + 1 mes |
 | plz08 | art. 30.4 | meses con día inexistente: notificación sábado 31 mayo + 1 mes |
-| plz09 | art. 30.4 | meses cruzando cambio de año (31 dic + 2 meses) |
+| plz09 | art. 30.4 | meses cruzando cambio de año (31 dic + 2 meses): el 31 de febrero no existe, vence el 28 de febrero, no el de marzo |
 | plz10 | art. 30.4 + 30.5 | meses que caen en día inhábil (sábado): saltos encadenados |
 | plz11 | art. 30.4 | meses: el vencimiento va atado al día de la notificación, no al de arranque |
 | plz12 | art. 30.4 | años: básicos |

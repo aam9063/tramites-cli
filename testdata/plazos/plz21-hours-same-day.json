@@ -1,6 +1,6 @@
 {
   "id": "plz21-hours-same-day",
-  "title_es": "5 horas desde la 10:42 de un miercoles habil: vence a las 15:42 del mismo dia.",
+  "title_es": "5 horas desde la 10:42 de un miércoles hábil: vence a las 15:42 del mismo día.",
   "rule_ref": "art. 30.1",
   "covers": ["hours"],
   "orientative": true,
@@ -16,7 +16,7 @@
     "kind": "weekends_only",
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": [],
-    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
   },
   "expected": {
     "rule": "art. 30.1",
@@ -26,13 +26,13 @@
     "status": "computed"
   },
   "reasoning": [
-    "Notificacion el miércoles 2031-03-05 a las 10:42.",
-    "Art. 30.1: el plazo en horas se cuenta «de hora en hora y de minuto en minuto desde la hora y minuto» de la notificación — no desde el dia siguiente.",
-    "Todas las horas del dia habil son habiles (art. 30.1): 10:42 + 5 horas = 15:42 del mismo dia.",
-    "El vencimiento cae dentro del propio dia habil: sin prorroga."
+    "Notificación el miércoles 2031-03-05 a las 10:42.",
+    "Art. 30.1: el plazo en horas se cuenta «de hora en hora y de minuto en minuto desde la hora y minuto» de la notificación — no desde el día siguiente.",
+    "Todas las horas del día hábil son hábiles (art. 30.1): 10:42 + 5 horas = 15:42 del mismo día.",
+    "El vencimiento cae dentro del propio día hábil: sin prorroga."
   ],
   "notes": [
-    "Plazo de 5 horas: inferior a 24, cabe en horas sin expresar en dias."
+    "Plazo de 5 horas: inferior a 24, cabe en horas sin expresar en días."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [

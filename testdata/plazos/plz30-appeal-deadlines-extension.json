@@ -1,6 +1,6 @@
 {
   "id": "plz30-appeal-deadlines-extension",
-  "title_es": "¿Se puede ampliar un plazo para recurrir? El texto transcrito no lo resuelve: el caso queda sin computar hasta decision humana.",
+  "title_es": "¿Se puede ampliar un plazo para recurrir? El texto transcrito no lo resuelve: el caso queda sin computar hasta decisión humana.",
   "rule_ref": "art. 32.1 (fuera de los arts. 30 y 31), sin respuesta en el texto transcrito",
   "covers": ["extension", "appeal_deadlines", "unsettled"],
   "orientative": true,
@@ -21,7 +21,7 @@
     "kind": "weekends_only",
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": [],
-    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
   },
   "expected": {
     "rule": "no_se_resuelve_en_el_texto_transcrito",
@@ -29,7 +29,7 @@
     "starts_on": null,
     "skipped": [],
     "deadline": null,
-    "question": "La regla «los plazos de recurso en general no se amplían» esta recogida en docs/ARRANQUE.md §2.3, pero no aparece en los arts. 30 y 31 transcriptos y tampoco el art. 32.1 (leido en la misma pagina del BOE) contiene esa exclusión. No se puede computar esta ampliación sin una decisión del propietario.",
+    "question": "La regla «los plazos de recurso en general no se amplían» está recogida en docs/ARRANQUE.md §2.3, pero no aparece en los arts. 30 y 31 transcritos y tampoco el art. 32.1 (leído en la misma página del BOE) contiene esa exclusión. No se puede computar esta ampliación sin una decisión del propietario.",
     "options": [
       "No permitir ampliación de plazos de recurso y devolver el caso con un mensaje citando la decisión del propietario.",
       "Permitir la ampliación igual que en PLZ-29, marcando en la salida que es una elección propia y no una regla del texto.",
@@ -37,9 +37,9 @@
     ]
   },
   "reasoning": [
-    "El plazo tipo es ampliable según el art. 32.1 salvo precepto en contrario (leido en la misma página del BOE, no transcrito aqui).",
-    "Los arts. 30 y 31 transcriptos no contienen ninguna regla sobre plazos de recurso.",
-    "docs/ARRANQUE.md §2.3 si guarda esa regla, pero este documento no le da autoridad legal: queda pendiente de decisión humana (S6).",
+    "El plazo tipo es ampliable según el art. 32.1 salvo precepto en contrario (leído en la misma página del BOE, no transcrito aquí).",
+    "Los arts. 30 y 31 transcritos no contienen ninguna regla sobre plazos de recurso.",
+    "docs/ARRANQUE.md §2.3 sí guarda esa regla, pero este documento no le da autoridad legal: queda pendiente de decisión humana (S6).",
     "La CLI no calcula: devuelve pending_human_decision."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},

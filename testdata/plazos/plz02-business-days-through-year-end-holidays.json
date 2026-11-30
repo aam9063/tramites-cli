@@ -1,6 +1,6 @@
 {
   "id": "plz02-business-days-through-year-end-holidays",
-  "title_es": "Plazo de 10 dias habiles cruzando un paron de fin de anno (calendario de prueba) y el cambio de anno.",
+  "title_es": "Plazo de 10 días hábiles cruzando un parón de fin de año (calendario de prueba) y el cambio de año.",
   "rule_ref": "art. 30.2",
   "covers": ["business_days", "holidays_across_year_end", "year_crossing"],
   "orientative": true,
@@ -16,8 +16,8 @@
     "fixture_is_synthethic": true,
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": ["2030-12-24", "2030-12-25", "2030-12-26", "2030-12-27", "2030-12-28", "2030-12-29", "2030-12-30", "2030-12-31", "2031-01-01", "2031-01-02", "2031-01-03", "2031-01-04", "2031-01-05", "2031-01-06"],
-    "motive": "Paron simulado de fin de anno y navidad, para probar el crucete (no son festivos reales).",
-    "note": "CALENDARIO DE PRUEBA declarado en el caso: senalado como tal y no como calendario real. No hay ningun dia festivo real aqui; los calendarios oficiales son trabajo de SPIKE-03."
+    "motive": "Parón simulado de fin de año y navidad, para probar el cruce (no son festivos reales).",
+    "note": "CALENDARIO DE PRUEBA declarado en el caso: señalado como tal y no como calendario real. No hay ningún día festivo real aquí; los calendarios oficiales son trabajo de SPIKE-03."
   },
   "expected": {
     "rule": "art. 30.2",
@@ -46,18 +46,18 @@
     "status": "computed"
   },
   "reasoning": [
-    "Notificacion el martes 2030-12-17; el cómputo arranca el miércoles 2030-12-18: día 1 (art. 30.3).",
+    "Notificación el martes 2030-12-17; el cómputo arranca el miércoles 2030-12-18: día 1 (art. 30.3).",
     "2030-12-19 jueves: día 2. 2030-12-20 viernes: día 3.",
     "2030-12-21 sábado y 2030-12-22 domingo: excluidos por fin de semana (art. 30.2).",
     "2030-12-23 lunes: día 4.",
-    "Del 2030-12-24 al 2031-01-06: 14 dias inhábiles en el calendario de prueba (paron simulado), excluidos del cómputo uno a uno.",
+    "Del 2030-12-24 al 2031-01-06: 14 días inhábiles en el calendario de prueba (parón simulado), excluidos del cómputo uno a uno.",
     "2031-01-07 martes: día 5. 2031-01-08 miércoles: día 6. 2031-01-09 jueves: día 7. 2031-01-10 viernes: día 8.",
     "2031-01-11 sábado y 2031-01-12 domingo: excluidos por fin de semana.",
     "2031-01-13 lunes: día 9. 2031-01-14 martes: día 10 y último.",
     "El último día es hábil: no se prorroga."
   ],
   "notes": [
-    "El crucete requiere un calendario que declare el paron; la CLI usara los calendarios oficiales cuando existan (SPIKE-03). Los días aqui son sintéticos y no corresponden a festivos reales."
+    "El cruce requiere un calendario que declare el parón; la CLI usará los calendarios oficiales cuando existan (SPIKE-03). Los días aquí son sintéticos y no corresponden a festivos reales."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [
