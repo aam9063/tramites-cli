@@ -374,6 +374,17 @@ func hoursWalk(in Input, res *Result, start DateTime) (DateTime, string) {
 func computeFiling(in Input) Result {
 	switch in.Unit {
 	case UnitHour:
+		// §3.2 fixes the non-working case. The working-day case is not
+		// covered by any rule or reference case either, so the engine declines
+		// in both worlds — but it must say which world it is in: the first
+		// version asserted "fell on a non-working day" without asking the
+		// calendar, which is a lie whenever the filing was on a working day.
+		if in.Calendar != nil {
+			if v, ok := in.Calendar.NonWorking(in.FiledAt.On); ok && !v.NonWorking {
+				return refusal([]string{article31_2b, article30_1},
+					"an hours deadline filed electronically on a working day has no rule in art. 31.2.b, which only speaks of filings on non-working days; no reference case covers it, so the engine declines to compute until the owner decides (docs/plazos.md §3.2)")
+			}
+		}
 		return refusal([]string{article31_2b, article30_1},
 			"the electronic filing fell on a non-working day with an hours deadline: art. 31.2.b limits the relocation to deadlines fixed in working days and art. 30.1 does not resolve the case either, so the engine declines to compute (docs/plazos.md §3.2)")
 	case "", UnitBusinessDay:
