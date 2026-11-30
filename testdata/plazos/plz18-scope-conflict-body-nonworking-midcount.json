@@ -1,6 +1,6 @@
 {
   "id": "plz18-scope-conflict-body-nonworking-midcount",
-  "title_es": "Discrepancia de ámbito en plena cuenta: el jueves es habil para el interesado e inhabil en la sede del organo, y se cuenta como inhabil (30.6).",
+  "title_es": "Discrepancia de ámbito en plena cuenta: el jueves es hábil para el interesado e inhábil en la sede del organo, y se cuenta como inhábil (30.6).",
   "rule_ref": "art. 30.6 y 30.2",
   "covers": ["business_days", "scope_conflict"],
   "orientative": true,
@@ -20,14 +20,14 @@
     "scopes": {
       "interested_party": {
         "excluded_dates": [],
-        "note": "Residencia del interesado: sin dias inhábiles adicionales."
+        "note": "Residencia del interesado: sin días inhábiles adicionales."
       },
       "body": {
         "excluded_dates": ["2031-06-05"],
-        "note": "Sede del órgano: un dia inhabil adicional sintetico, jueves 2031-06-05."
+        "note": "Sede del órgano: un día inhábil adicional sintético, jueves 2031-06-05."
       }
     },
-    "note": "CALENDARIO (dos perfiles) declarado en el caso y sintético; no es un calendario real espanol y no declara ningun festivo real."
+    "note": "CALENDARIO (dos perfiles) declarado en el caso y sintético; no es un calendario real español y no declara ningún festivo real."
   },
   "expected": {
     "rule": "art. 30.6 + art. 30.2 + art. 30.3",
@@ -41,15 +41,15 @@
     "status": "computed"
   },
   "reasoning": [
-    "Notificacion el lunes 2031-06-02; el computo arranca el martes 2031-06-03: dia 1.",
-    "2031-06-04 miercoles: dia 2.",
-    "El jueves 2031-06-05 es habil para el interesado y inhabil en la sede del organo (calendario de prueba del caso): art. 30.6 lo considera inhabil en todo caso, se salta.",
-    "2031-06-06 viernes: dia 3. 2031-06-07 sabado y 2031-06-08 domingo: excluidos por fin de semana.",
-    "2031-06-09 lunes: dia 4. 2031-06-10 martes: dia 5 y vencimiento.",
-    "El vencimiento es dia habil (para ambos ambitos): sin prorroga."
+    "Notificación el lunes 2031-06-02; el cómputo arranca el martes 2031-06-03: día 1.",
+    "2031-06-04 miércoles: día 2.",
+    "El jueves 2031-06-05 es hábil para el interesado y inhábil en la sede del organo (calendario de prueba del caso): art. 30.6 lo considera inhábil en todo caso, se salta.",
+    "2031-06-06 viernes: día 3. 2031-06-07 sábado y 2031-06-08 domingo: excluidos por fin de semana.",
+    "2031-06-09 lunes: día 4. 2031-06-10 martes: día 5 y vencimiento.",
+    "El vencimiento es día hábil (para ambos ámbitos): sin prorroga."
   ],
   "notes": [
-    "El motivo del salto en skipped[] es 'scope_conflict', no 'fixture_holiday', porque el dia no es inhábil en si mismo sino por la discrepancia del art. 30.6."
+    "El motivo del salto en skipped[] es 'scope_conflict', no 'fixture_holiday', porque el día no es inhábil en sí mismo sino por la discrepancia del art. 30.6."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [

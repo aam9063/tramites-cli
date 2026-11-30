@@ -1,6 +1,6 @@
 {
   "id": "plz25-month-from-january-29",
-  "title_es": "Notificacion el 29 de enero + 1 mes: el 29 de febrero no existe y vence el 28 de febrero.",
+  "title_es": "Notificación el 29 de enero + 1 mes: el 29 de febrero no existe y vence el 28 de febrero.",
   "rule_ref": "art. 30.4",
   "covers": ["months", "months_nonexistent_day", "anchored_to_notification_day"],
   "orientative": true,
@@ -15,7 +15,7 @@
     "kind": "weekends_only",
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": [],
-    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
   },
   "expected": {
     "rule": "art. 30.4",
@@ -25,10 +25,10 @@
     "status": "computed"
   },
   "reasoning": [
-    "Notificacion el miercoles 2031-01-29; el computo arranca el jueves 2031-01-30.",
-    "Art. 30.4: el plazo concluye el dia 29 (el de la notificacion) en el mes de vencimiento: 29 de febrero de 2031 no existe (anno no bisiesto).",
-    "Vence «el ultimo dia del mes»: viernes 2031-02-28, dia habil; sin prorroga.",
-    "Comparar con PLZ-07 (notificacion el 31 de enero): en ambos casos el ancla es el dia de la notificacion, y el resultado es el mismo 28 de febrero."
+    "Notificación el miércoles 2031-01-29; el cómputo arranca el jueves 2031-01-30.",
+    "Art. 30.4: el plazo concluye el día 29 (el de la notificación) en el mes de vencimiento: 29 de febrero de 2031 no existe (año no bisiesto).",
+    "Vence «el último día del mes»: viernes 2031-02-28, día hábil; sin prorroga.",
+    "Comparar con PLZ-07 (notificación el 31 de enero): en ambos casos el ancla es el día de la notificación, y el resultado es el mismo 28 de febrero."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [

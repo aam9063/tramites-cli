@@ -1,6 +1,6 @@
 {
   "id": "plz11-month-anchored-to-notification-day",
-  "title_es": "Notificacion el 4 de febrero + 1 mes: vence el 4 de marzo, no el dia siguiente al de arranque (5 de marzo).",
+  "title_es": "Notificación el 4 de febrero + 1 mes: vence el 4 de marzo, no el día siguiente al de arranque (5 de marzo).",
   "rule_ref": "art. 30.4",
   "covers": ["months", "anchored_to_notification_day"],
   "orientative": true,
@@ -15,7 +15,7 @@
     "kind": "weekends_only",
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": [],
-    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
   },
   "expected": {
     "rule": "art. 30.4",
@@ -25,13 +25,13 @@
     "status": "computed"
   },
   "reasoning": [
-    "Notificacion el martes 2031-02-04; el computo arranca el miercoles 2031-02-05.",
-    "Art. 30.4: el plazo concluye «el mismo dia en que se produjo la notificacion» en el mes de vencimiento: dia 4 de marzo de 2031.",
-    "El 4 de marzo de 2031 es martes y dia habil: vence el 2031-03-04, sin prorroga.",
-    "Un anclaje en el dia de arranque (5 de febrero) habria dado el 5 de marzo: el texto no avala esa lectura."
+    "Notificación el martes 2031-02-04; el cómputo arranca el miércoles 2031-02-05.",
+    "Art. 30.4: el plazo concluye «el mismo día en que se produjo la notificación» en el mes de vencimiento: día 4 de marzo de 2031.",
+    "El 4 de marzo de 2031 es martes y día hábil: vence el 2031-03-04, sin prorroga.",
+    "Un anclaje en el día de arranque (5 de febrero) habría dado el 5 de marzo: el texto no avala esa lectura."
   ],
   "notes": [
-    "Esta ficha fija el anclaje del vencimiento en el dia de la notificacion, no en el del arranque (docs/plazos.md §2.4). Si el propietario discrepa, cambia la interpretacion, no la ley."
+    "Esta ficha fija el anclaje del vencimiento en el día de la notificación, no en el del arranque (docs/plazos.md §2.4). Si el propietario discrepa, cambia la interpretación, no la ley."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [

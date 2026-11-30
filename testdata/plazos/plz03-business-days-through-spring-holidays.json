@@ -1,6 +1,6 @@
 {
   "id": "plz03-business-days-through-spring-holidays",
-  "title_es": "Plazo de 5 dias habiles cruzando un paron primaveral tipo Semana Santa (calendario de prueba).",
+  "title_es": "Plazo de 5 días hábiles cruzando un parón primaveral tipo Semana Santa (calendario de prueba).",
   "rule_ref": "art. 30.2",
   "covers": ["business_days", "holidays_spring_cluster"],
   "orientative": true,
@@ -16,8 +16,8 @@
     "fixture_is_synthethic": true,
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": ["2031-04-17", "2031-04-18"],
-    "motive": "Paron primaveral simulado, forma de paron de Semana Santa simulado (dos dias laborales inhabilities), no reales.",
-    "note": "CALENDARIO DE PRUEBA declarado en el caso; no es un calendario real espanol y no se declara ningun festivo real."
+    "motive": "Parón primaveral simulado, forma de parón de Semana Santa simulado (dos días laborales inhábiles), no reales.",
+    "note": "CALENDARIO DE PRUEBA declarado en el caso; no es un calendario real español y no se declara ningún festivo real."
   },
   "expected": {
     "rule": "art. 30.2",
@@ -32,7 +32,7 @@
     "status": "computed"
   },
   "reasoning": [
-    "Notificacion el miércoles 2031-04-16; el cómputo arranca el jueves 2031-04-17.",
+    "Notificación el miércoles 2031-04-16; el cómputo arranca el jueves 2031-04-17.",
     "2031-04-17 (jueves) y 2031-04-18 (viernes): inhábiles en el calendario de prueba, excluidos (art. 30.2).",
     "2031-04-19 sábado y 2031-04-20 domingo: excluidos por fin de semana.",
     "2031-04-21 lunes: día 1. 2031-04-22 martes: día 2. 2031-04-23 miércoles: día 3. 2031-04-24 jueves: día 4. 2031-04-25 viernes: día 5 y último.",

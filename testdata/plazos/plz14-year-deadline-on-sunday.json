@@ -1,6 +1,6 @@
 {
   "id": "plz14-year-deadline-on-sunday",
-  "title_es": "Notificacion el sabado 16 de marzo de 2030 + 1 anno: vencimiento el 16 de marzo de 2031 (domingo), prorrogado al lunes 17.",
+  "title_es": "Notificación el sábado 16 de marzo de 2030 + 1 año: vencimiento el 16 de marzo de 2031 (domingo), prorrogado al lunes 17.",
   "rule_ref": "art. 30.4 y 30.5",
   "covers": ["years", "deadline_on_nonworking_day", "start_next_day_weekend"],
   "orientative": true,
@@ -15,7 +15,7 @@
     "kind": "weekends_only",
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": [],
-    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
   },
   "expected": {
     "rule": "art. 30.4 + art. 30.5",
@@ -27,11 +27,11 @@
     "status": "computed"
   },
   "reasoning": [
-    "Notificacion el sabado 2030-03-16; el computo arranca el domingo 2030-03-17 (el arranque no necesita ser habil; art. 30.3/30.4).",
-    "Art. 30.4: el plazo concluye el dia 16 (el de la notificacion) en el anno de vencimiento: 16 de marzo de 2031.",
-    "El 16 de marzo de 2031 es domingo, dia no contable (art. 30.2). Art. 30.5: prorroga al primer dia habil siguiente.",
-    "El lunes 2031-03-17 es habil: vencimiento.",
-    "Observación: con un anclaje alternativo en el dia de arranque (17 de marzo), el resultado tambien seria el lunes 2031-03-17; ambas lecturas coinciden."
+    "Notificación el sábado 2030-03-16; el cómputo arranca el domingo 2030-03-17 (el arranque no necesita ser hábil; art. 30.3/30.4).",
+    "Art. 30.4: el plazo concluye el día 16 (el de la notificación) en el año de vencimiento: 16 de marzo de 2031.",
+    "El 16 de marzo de 2031 es domingo, día no contable (art. 30.2). Art. 30.5: prorroga al primer día hábil siguiente.",
+    "El lunes 2031-03-17 es hábil: vencimiento.",
+    "Observación: con un anclaje alternativo en el día de arranque (17 de marzo), el resultado también sería el lunes 2031-03-17; ambas lecturas coinciden."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [

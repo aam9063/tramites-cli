@@ -1,6 +1,6 @@
 {
   "id": "plz15-silence-start",
-  "title_es": "Desestimacion por silencio el 4 de marzo + 10 dias habiles: mismo computo, arranque un dia despues.",
+  "title_es": "Desestimación por silencio el 4 de marzo + 10 días hábiles: mismo cómputo, arranque un día despues.",
   "rule_ref": "art. 30.3",
   "covers": ["administrative_silence", "business_days", "start_next_day"],
   "orientative": true,
@@ -15,7 +15,7 @@
     "kind": "weekends_only",
     "excluded_weekdays": ["saturday", "sunday"],
     "excluded_dates": [],
-    "note": "Silencio administrativo desfavorable (desestimacion). Sin dias festivos declarados; calendario de prueba, no real."
+    "note": "Silencio administrativo desfavorable (desestimación). Sin días festivos declarados; calendario de prueba, no real."
   },
   "expected": {
     "rule": "art. 30.3",
@@ -30,13 +30,13 @@
     "status": "computed"
   },
   "reasoning": [
-    "El silencio se produce (desestimacion) el martes 2031-03-04.",
-    "Art. 30.3: «desde el siguiente a aquel en que se produzca la estimacion o la desestimacion por silencio administrativo»: el arranque es el miércoles 2031-03-05, dia 1.",
+    "El silencio se produce (desestimación) el martes 2031-03-04.",
+    "Art. 30.3: «desde el siguiente a aquel en que se produzca la estimación o la desestimación por silencio administrativo»: el arranque es el miércoles 2031-03-05, día 1.",
     "06 (2), 07 viernes (3); 08-09 fin de semana excluido; 10 (4), 11 (5), 12 (6), 13 (7), 14 viernes (8); 15-16 fin de semana excluido; 17 lunes (9); 18 martes (10).",
-    "Vencimiento: martes 2031-03-18, dia habil; sin prorroga."
+    "Vencimiento: martes 2031-03-18, día hábil; sin prorroga."
   ],
   "notes": [
-    "El disparador es la fecha en que se produce el silencio, no la de la solicitud. La CLI esperara ese dato como entrada; no lo calculara."
+    "El disparador es la fecha en que se produce el silencio, no la de la solicitud. La CLI esperará ese dato como entrada; no lo calculará."
   ],
   "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
   "sources": [

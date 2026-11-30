@@ -1,8 +1,13 @@
 {
   "id": "plz17-electronic-filing-on-nonworking-day-hours",
-  "title_es": "Presentacion electronica un sabado con plazo de horas: el texto no resuelve como gira el computo.",
+  "title_es": "Presentación electrónica un sábado con plazo de horas: el texto no resuelve cómo gira el cómputo.",
   "rule_ref": "art. 31.2.b y 30.1",
-  "covers": ["electronic_filing", "filing_on_nonworking_day", "hours", "unsettled"],
+  "covers": [
+    "electronic_filing",
+    "filing_on_nonworking_day",
+    "hours",
+    "unsettled"
+  ],
   "orientative": true,
   "not_affiliated": true,
   "input": {
@@ -14,9 +19,12 @@
   },
   "calendar": {
     "kind": "weekends_only",
-    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_weekdays": [
+      "saturday",
+      "sunday"
+    ],
     "excluded_dates": [],
-    "note": "Sin dias festivos declarados. No es un calendario real espanol; los calendarios oficiales corresponden a SPIKE-03."
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
   },
   "expected": {
     "rule": "art. 31.2.b + art. 30.1",
@@ -26,29 +34,36 @@
     "effective_filing_at": null,
     "skipped": [],
     "deadline": null,
-    "question": "El giro del art. 31.2.b (presentacion en dia inhabil) esta limitado al «plazo fijado en días hábiles». Para un plazo en horas, no resuelve el texto si se gira el punto de partida, y el art. 30.1 cuenta desde la hora de la notificación/presentación con todas las horas del dia habil. Nada queda decidido aqui.",
+    "question": "El giro del art. 31.2.b (presentación en día inhábil) está limitado al «plazo fijado en días hábiles». Para un plazo en horas, el texto no resuelve si se gira el punto de partida, y el art. 30.1 cuenta desde la hora de la notificación/presentación con todas las horas del día hábil. Nada queda decidido aquí.",
     "options": [
       {
-        "label": "Aplicar 31.2.b tambien en plazos de horas: se entiende presentado a las 00:00 del lunes 2031-03-10 y el plazo de 6 horas vence a las 06:00 de ese lunes.",
-        "rationale": "El giro es un fork de la presentacion en dia habil; coincide ademas con que el sabado no tiene horas habiles."
+        "label": "Aplicar 31.2.b también en plazos de horas: se entiende presentado a las 00:00 del lunes 2031-03-10 y el plazo de 6 horas vence a las 06:00 de ese lunes.",
+        "rationale": "El giro es una reubicación de la presentación en un día hábil; coincide además con que el sábado no tiene horas hábiles."
       },
       {
-        "label": "No aplicar el giro: el plazo deberia correr desde el instante de presentacion real, y como el sabado no tiene horas habiles, el computo empezaria las 00:00 del lunes igual (mismo resultado), con el instante efectivo de partida 00:00.",
-        "rationale": "La letra b) limita su alcance a plazos de dias habiles el cumplimiento, y el art. 30.1 manda correer por hora y minuto desde la hora de presentacion."
+        "label": "No aplicar el giro: el plazo debería correr desde el instante de presentación real, y como el sábado no tiene horas hábiles, el cómputo empezaría las 00:00 del lunes igual (mismo resultado), con el instante efectivo de partida 00:00.",
+        "rationale": "La letra b) limita su alcance a plazos de días hábiles en cuanto al cumplimiento, y el art. 30.1 manda contar por hora y minuto desde la hora de presentación."
       }
     ],
-    "uncertainty_note": "Ambas lecturas conducen al lunes 2031-03-10 06:00 en este escenario concreto, pero el fundamento distinto deja rastro neighborhoods: la CLI necesita una decision del propietario para fijar cuanta es la aplicable."
+    "uncertainty_note": "Ambas lecturas conducen al lunes 2031-03-10 06:00 en este escenario concreto, pero el fundamento es distinto y cada una deja su propio rastro en la ficha: la CLI necesita una decisión del propietario para fijar cuál es la aplicable."
   },
   "reasoning": [
-    "El sabado 2031-03-08 no es dia habil (art. 30.2): no tiene horas habiles.",
-    "El documento se presenta a las 10:00 del sabado; el art. 30.1 manda contar por horas desde la hora de presentación, y el art. 31.2.b manda entender la presentacion en dia inhabil a la primera hora del primer dia habil siguiente, pero limitando la b) a plazos «fijado en días hábiles».",
-    "El texto no resuelve la combinacion: se marcar como pending_human_decision y no se computa."
+    "El sábado 2031-03-08 no es día hábil (art. 30.2): no tiene horas hábiles.",
+    "El documento se presenta a las 10:00 del sábado; el art. 30.1 manda contar por horas desde la hora de presentación, y el art. 31.2.b manda entender la presentación en día inhábil a la primera hora del primer día hábil siguiente, pero la letra b) limita su alcance a plazos «fijado en días hábiles».",
+    "El texto no resuelve la combinación: se queda marcado como pending_human_decision y no se computa."
   ],
   "notes": [
-    "Los campos deadline, starts_on y effective_filing_at quedan a null a proposito: no hay resultado valido sin decision humana."
+    "Los campos deadline, starts_on y effective_filing_at quedan a null a propósito: no hay resultado válido sin decisión humana."
   ],
-  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "review": {
+    "status": "pending_human_review",
+    "validated": false,
+    "reviewed_by": null
+  },
   "sources": [
-    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+    {
+      "citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+    }
   ]
 }
