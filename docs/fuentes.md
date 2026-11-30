@@ -330,13 +330,14 @@ Dirección General de Trabajo:
 - 2026: Resolución de 17 de octubre de 2025, **BOE-A-2025-21667** (BOE de
   28/10/2025), verificada: contiene la tabla por comunidades y con nombres
   («Natividad del Señor», «Fiesta Nacional de España», …).
-- 2027: la resolución equivalente es la de 8 de octubre de 2026 (BOE de
-  13/10/2026), citada por el anexo de 2027; **su identificador no se ha
-  localizado todavía** y por eso no se cita.
+- 2027: Resolución de 8 de octubre de 2026, **BOE-A-2026-21254** (BOE de
+  13/10/2026), verificada: misma tabla por comunidades y con nombres.
 
-Mientras no se cruce esa tabla, la salida del motor explicará el día con el
-texto del anexo, que es cierto pero pobre: dice que es inhábil, no qué se
-celebra. Es un trabajo aparte y con fuente propia; no se rellena de memoria.
+Las dos resoluciones de fiestas laborales están localizadas y verificadas. Lo
+que falta es el cruce: sacar de su tabla la columna de ámbito nacional y
+llevar el nombre a cada día. Mientras no se haga, la salida del motor explica
+el día con el texto del anexo, que es cierto pero pobre: dice que es inhábil,
+no qué se celebra. Es trabajo aparte y no se rellena de memoria.
 
 ### No verificado
 
