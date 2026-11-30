@@ -396,6 +396,23 @@ Cada regla se separa en tres bloques, como exige AGENTS.md §4:
 
 ## 3. Preguntas abiertas: resoluciones (2026-11-30)
 
+### 3.0 Decisiones del propietario (2026-11-30, cierran la ronda)
+
+Resueltas por el propietario, y a partir de aquí **decisiones del proyecto**, no propuestas:
+
+1. **Desde qué día corren los días de ampliación concedidos**: desde el **día siguiente al vencimiento
+   original**, por coherencia con el 30.3. Se mantiene marcado como **interpretación** en la salida;
+   el texto del 32 no lo dice.
+2. **Petición de ampliación que excede la mitad del plazo**: se **rechaza** con tipo `usage` y código
+   de salida 2, y la pista dice el máximo permitido. No se recorta en silencio: recortar le daría al
+   usuario una fecha que no pidió.
+3. **Tope de la ampliación cuando el plazo es de meses o años**: el texto no permite partir la mitad
+   de un mes, así que el motor devuelve `pending_human_decision` y no calcula.
+
+Estas tres respuestas sustituyen a las propuestas que seguían abiertas más abajo; el resto del
+apartado se conserva como registro de lo ya resuelto.
+
+
 Cada pregunta de la versión anterior de esta sección queda respondida abajo con su estado:
 
 - **Resuelta por el texto.** El BOE lo dice; no hay decisión que tomar.
