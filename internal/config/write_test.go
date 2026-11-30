@@ -69,8 +69,7 @@ func TestSavePermissions(t *testing.T) {
 	}
 
 	if runtime.GOOS == "windows" {
-		t.Log("POSIX permission bits do not exist on Windows; ACLs govern access there")
-		return
+		t.Skip("POSIX permission bits do not exist on Windows; ACLs govern access there")
 	}
 	info, err := os.Stat(path)
 	if err != nil {
@@ -239,8 +238,7 @@ func attemptSaveOverOpenFile(t *testing.T, path string, previous []byte) {
 	if err := Save(path, userDaysConfig()); err == nil {
 		// Undo risk: if this platform actually permits the replace, say so
 		// loudly instead of silently passing a test that proves nothing.
-		t.Log("Save over an open destination succeeded on this platform")
-		return
+		t.Skip("this platform permits replacing an open file; the atomicity assertion could not run")
 	}
 	assertPreviousIntact(t, path, previous)
 }
@@ -255,8 +253,7 @@ func attemptSaveOntoReadOnlyDir(t *testing.T, dir, path string, previous []byte)
 	}()
 
 	if err := Save(path, userDaysConfig()); err == nil {
-		t.Log("Save into a read-only directory succeeded (running as root?)")
-		return
+		t.Skip("the write into a read-only directory succeeded (running as root?); the assertion could not run")
 	}
 	assertPreviousIntact(t, path, previous)
 }
@@ -272,5 +269,35 @@ func assertPreviousIntact(t *testing.T, path string, previous []byte) {
 	}
 	if leftovers := tempLeftovers(t, filepath.Dir(path)); len(leftovers) != 0 {
 		t.Errorf("temporary files left behind after the failed save: %v", leftovers)
+	}
+}
+
+// TestSaveNarrowsAnExistingOpenDirectory: MkdirAll does not change a directory
+// that already exists, so a config directory created 0755 by hand (or by an
+// older version) would stay listable by others while the file inside is 0600.
+// Save must narrow it.
+func TestSaveNarrowsAnExistingOpenDirectory(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX permission bits do not exist on Windows")
+	}
+	root := t.TempDir()
+	dir := filepath.Join(root, "tramites-cli")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatalf("pre-create dir: %v", err)
+	}
+	if err := os.Chmod(dir, 0o755); err != nil {
+		t.Fatalf("chmod dir: %v", err)
+	}
+	path := filepath.Join(dir, "config.toml")
+
+	if err := Save(path, userDaysConfig()); err != nil {
+		t.Fatalf("Save() error = %v", err)
+	}
+	info, err := os.Stat(dir)
+	if err != nil {
+		t.Fatalf("stat dir: %v", err)
+	}
+	if got := info.Mode().Perm(); got != 0o700 {
+		t.Errorf("directory permissions = %o, want 700: a config directory readable by others must be narrowed", got)
 	}
 }
