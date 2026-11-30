@@ -17,7 +17,7 @@ help:
 	@echo "  test        run the test suite"
 	@echo "  check       full quality gate (delegates to scripts/check.sh)"
 	@echo "  golden      run golden-file contract tests (JSON envelope and readable output)"
-	@echo "  calendars   validate data/calendarios/ (pendiente until SPIKE-03 transcribes them)"
+	@echo "  calendars   load and validate data/calendarios/ against the official resolutions"
 	@echo "  bench       run benchmarks"
 	@echo "  fmt         format all Go sources"
 	@echo "  tidy        run go mod tidy"
@@ -38,7 +38,7 @@ check:
 golden:
 	CGO_ENABLED=0 go test ./... -run Golden
 
-## calendars: validate data/calendarios/ (self-declares pendiente while empty)
+## calendars: load and validate data/calendarios/ with internal/calendar (CAL-01)
 calendars:
 	bash scripts/check-calendars.sh
 

@@ -26,4 +26,7 @@ if ! compgen -G "${calendars_dir}/*/*.yaml" > /dev/null; then
 fi
 
 echo "validating every calendar in ${calendars_dir}/ with internal/calendar (CAL-01)"
-CGO_ENABLED=0 go test -count=1 ./internal/calendar/ -run 'TestRepositoryCalendars|TestWeeklyRuleIsTheWeekendMotive'
+# The whole package, with no -run filter on purpose: a name pattern turns the
+# gate into a no-op the day somebody renames a test, and it would keep printing
+# that it is validating. The package is small and fast.
+CGO_ENABLED=0 go test -count=1 ./internal/calendar/
