@@ -1,0 +1,93 @@
+[1;38;2;230;182;115mCalendario - 2026 - Estado[0m
+
+  111 inhábiles en el año - 7 con festivo declarado oficialmente - 104 por regla semanal (sáb y dom)
+
+  [1;38;2;230;182;115mEnero 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 3, 4, 10, 11, 17, 18,    Fin de semana                       Estado  BOE-A-2025-23702
+    24, 25, 31
+    1 ene                               Día 1: Inhábil en todo el           Estado  BOE-A-2025-23702
+                                        territorio nacional.
+    6 ene                               Día 6: Inhábil en todo el           Estado  BOE-A-2025-23702
+                                        territorio nacional.
+
+  [1;38;2;230;182;115mFebrero 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 1, 7, 8, 14, 15, 21,     Fin de semana                       Estado  BOE-A-2025-23702
+    22, 28
+
+  [1;38;2;230;182;115mMarzo 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 1, 7, 8, 14, 15, 21,     Fin de semana                       Estado  BOE-A-2025-23702
+    22, 28, 29
+
+  [1;38;2;230;182;115mAbril 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 4, 5, 11, 12, 18, 19,    Fin de semana                       Estado  BOE-A-2025-23702
+    25, 26
+    3 abr                               Día 3: Inhábil en todo el           Estado  BOE-A-2025-23702
+                                        territorio nacional.
+
+  [1;38;2;230;182;115mMayo 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 2, 3, 9, 10, 16, 17,     Fin de semana                       Estado  BOE-A-2025-23702
+    23, 24, 30, 31
+    1 may                               Día 1: Inhábil en todo el           Estado  BOE-A-2025-23702
+                                        territorio nacional.
+
+  [1;38;2;230;182;115mJunio 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 6, 7, 13, 14, 20, 21,    Fin de semana                       Estado  BOE-A-2025-23702
+    27, 28
+
+  [1;38;2;230;182;115mJulio 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 4, 5, 11, 12, 18, 19,    Fin de semana                       Estado  BOE-A-2025-23702
+    25, 26
+
+  [1;38;2;230;182;115mAgosto 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 1, 2, 8, 9, 15, 16, 22,  Fin de semana                       Estado  BOE-A-2025-23702
+    23, 29, 30
+
+  [1;38;2;230;182;115mSeptiembre 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 5, 6, 12, 13, 19, 20,    Fin de semana                       Estado  BOE-A-2025-23702
+    26, 27
+
+  [1;38;2;230;182;115mOctubre 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 3, 4, 10, 11, 17, 18,    Fin de semana                       Estado  BOE-A-2025-23702
+    24, 25, 31
+    12 oct                              Día 12: Inhábil en todo el          Estado  BOE-A-2025-23702
+                                        territorio nacional.
+
+  [1;38;2;230;182;115mNoviembre 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 1, 7, 8, 14, 15, 21,     Fin de semana                       Estado  BOE-A-2025-23702
+    22, 28, 29
+
+  [1;38;2;230;182;115mDiciembre 2026[0m
+
+    [1;38;2;230;182;115mFecha                               Motivo                              Ámbito  Fuente          [0m
+    sáb y dom: 5, 6, 12, 13, 19, 20,    Fin de semana                       Estado  BOE-A-2025-23702
+    26, 27
+    8 dic                               Día 8: Inhábil en todo el           Estado  BOE-A-2025-23702
+                                        territorio nacional.
+    25 dic                              Día 25: Inhábil en todo el          Estado  BOE-A-2025-23702
+                                        territorio nacional.
+
+[38;2;126;135;145mFuente de los datos: Agencia Estatal Boletín Oficial del Estado (https://www.boe.es) - calendarios[0m
+[38;2;126;135;145mrevisados el 30 nov 2026[0m
+[38;2;126;135;145mProyecto independiente, sin vinculación con ninguna Administración.[0m

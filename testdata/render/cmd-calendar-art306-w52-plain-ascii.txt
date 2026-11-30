@@ -1,0 +1,165 @@
+Calendario - 2026 - Estado + Andalucía
+
+    114 inhábiles en el año - 7 con festivo
+    declarado oficialmente - 104 por regla semanal
+    (sáb y dom) - 3 por conflicto de ámbitos (art.
+    30.6)
+
+  Enero 2026
+
+    Fecha   sáb y dom: 3, 4, 10, 11, 17, 18, 24, 25,
+            31
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+    Fecha   1 ene
+    Motivo  Día 1: Inhábil en todo el territorio
+            nacional.
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+    Fecha   6 ene
+    Motivo  Día 6: Inhábil en todo el territorio
+            nacional.
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+  Febrero 2026
+
+    Fecha   sáb y dom: 1, 7, 8, 14, 15, 21, 22, 28
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+  Marzo 2026
+
+    Fecha   sáb y dom: 1, 7, 8, 14, 15, 21, 22, 28,
+            29
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+  Abril 2026
+
+    Fecha   sáb y dom: 4, 5, 11, 12, 18, 19, 25, 26
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+    Fecha   2 abr
+    Motivo  Inhábil por conflicto de ámbitos (art.
+            30.6)
+    Ámbito  Andalucía
+    Fuente  BOJA-2025-187-26
+
+    Fecha   3 abr
+    Motivo  Día 3: Inhábil en todo el territorio
+            nacional.
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+  Mayo 2026
+
+    Fecha   sáb y dom: 2, 3, 9, 10, 16, 17, 23, 24,
+            30, 31
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+    Fecha   1 may
+    Motivo  Día 1: Inhábil en todo el territorio
+            nacional.
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+  Junio 2026
+
+    Fecha   sáb y dom: 6, 7, 13, 14, 20, 21, 27, 28
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+  Julio 2026
+
+    Fecha   sáb y dom: 4, 5, 11, 12, 18, 19, 25, 26
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+  Agosto 2026
+
+    Fecha   sáb y dom: 1, 2, 8, 9, 15, 16, 22, 23,
+            29, 30
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+  Septiembre 2026
+
+    Fecha   sáb y dom: 5, 6, 12, 13, 19, 20, 26, 27
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+  Octubre 2026
+
+    Fecha   sáb y dom: 3, 4, 10, 11, 17, 18, 24, 25,
+            31
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+    Fecha   12 oct
+    Motivo  Día 12: Inhábil en todo el territorio
+            nacional.
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+  Noviembre 2026
+
+    Fecha   sáb y dom: 1, 7, 8, 14, 15, 21, 22, 28,
+            29
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+    Fecha   2 nov
+    Motivo  Inhábil por conflicto de ámbitos (art.
+            30.6)
+    Ámbito  Andalucía
+    Fuente  BOJA-2025-187-26
+
+  Diciembre 2026
+
+    Fecha   sáb y dom: 5, 6, 12, 13, 19, 20, 26, 27
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+    Fecha   7 dic
+    Motivo  Inhábil por conflicto de ámbitos (art.
+            30.6)
+    Ámbito  Andalucía
+    Fuente  BOJA-2025-187-26
+
+    Fecha   8 dic
+    Motivo  Día 8: Inhábil en todo el territorio
+            nacional.
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+    Fecha   25 dic
+    Motivo  Día 25: Inhábil en todo el territorio
+            nacional.
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+Fuente de los datos: Agencia Estatal Boletín Oficial
+del Estado (https://www.boe.es) - Fuente de los
+datos: Junta de Andalucía, Boletín Oficial de la
+Junta de Andalucía
+(https://www.juntadeandalucia.es/boja) - calendarios
+revisados el 30 nov 2026
+Proyecto independiente, sin vinculación con ninguna
+Administración.

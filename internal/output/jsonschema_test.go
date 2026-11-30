@@ -64,6 +64,41 @@ func TestGoldenValidatesAgainstSchemas(t *testing.T) {
 	if err := validateAgainst(parseJSONValue(t, mustGolden(t, "cmd-deadline-envelope.json")), success); err != nil {
 		t.Errorf("deadline envelope golden violates envelope.schema.json: %v", err)
 	}
+	// CMD-01b (T4): the calendar golden is the real --json bytes of the
+	// whole AGE year 2026, regenerated from the binary path, so the
+	// calendar payload travels validated against the schema beside the
+	// deadline one it shares the object contract with.
+	if err := validateAgainst(parseJSONValue(t, mustGolden(t, "cmd-calendar-envelope.json")), success); err != nil {
+		t.Errorf("calendar envelope golden violates envelope.schema.json: %v", err)
+	}
+	// The populated calendar paths: an envelope with every calendar field
+	// filled (a dual-scope year with conflict days and the weekly rule)
+	// must validate too.
+	if err := validateAgainst(parseJSONValue(t, mustRenderEnvelope(t, populatedCalendarEnvelope())), success); err != nil {
+		t.Errorf("populated calendar envelope violates envelope.schema.json: %v", err)
+	}
+}
+
+// populatedCalendarEnvelope is the calendar twin of populatedEnvelope:
+// a dual-scope year with a conflict day and the weekly rule filled.
+func populatedCalendarEnvelope() model.Envelope {
+	env := model.Envelope{Meta: model.Meta{DataAsOf: "2026-11-30"}}
+	env.CalendarPayload = &model.CalendarPayload{
+		Year:   2026,
+		Scopes: []string{"state", "region:AN"},
+		Days: []model.CalendarDay{
+			{Date: "2026-01-01", Motive: "holiday", Reason: "Día 1: Inhábil en todo el territorio nacional.", Source: "BOE-A-2025-23702"},
+			{Date: "2026-01-03", Motive: "weekend", Reason: "Fin de semana", Source: "BOE-A-2025-23702 + BOJA-2025-187-26"},
+			{Date: "2026-04-02", Motive: "scope_conflict", Reason: "Inhábil por conflicto de ámbitos (art. 30.6)", Source: "BOJA-2025-187-26"},
+		},
+		WeeklyNonWorking: []string{"saturday", "sunday"},
+	}
+	env.Sources = []model.Source{{
+		Name:     "Resolución de 18 de noviembre de 2025, de la Secretaría de Estado de Función Pública",
+		URL:      "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-23702",
+		Citation: "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado (https://www.boe.es)",
+	}}
+	return env
 }
 
 // TestPopulatedEnvelopeValidatesAgainstSchema proves the array paths in
@@ -100,6 +135,26 @@ func TestValidatorCatchesSchemaViolations(t *testing.T) {
 			"status":    "computed",
 			"sources":   []any{},
 			"warnings":  []any{},
+		}
+		mutate(doc)
+		return doc
+	}
+
+	// calendarEnvelope is a minimal valid v2 envelope with the CMD-01b
+	// payload, addressed one field at a time by its violation cases.
+	calendarEnvelope := func(mutate func(map[string]any)) map[string]any {
+		doc := map[string]any{
+			"schema_version": json.Number("2"),
+			"meta":           map[string]any{"not_affiliated": true},
+			"year":           json.Number("2026"),
+			"scopes":         []any{"state"},
+			"days": []any{map[string]any{
+				"date": "2026-01-01", "motive": "holiday",
+				"reason": "Día 1: Inhábil en todo el territorio nacional.", "source": "BOE-A-2025-23702",
+			}},
+			"weekly_non_working": []any{"saturday", "sunday"},
+			"sources":            []any{},
+			"warnings":           []any{},
 		}
 		mutate(doc)
 		return doc
@@ -173,6 +228,42 @@ func TestValidatorCatchesSchemaViolations(t *testing.T) {
 		})},
 		{"status outside the statuses this command produces", success, deadlineEnvelope(func(d map[string]any) {
 			d["status"] = "guessed"
+		})},
+		// The CMD-01b calendar payload's own violations.
+		{"calendar year not a number", success, calendarEnvelope(func(d map[string]any) {
+			d["year"] = "2026"
+		})},
+		{"calendar year below one", success, calendarEnvelope(func(d map[string]any) {
+			d["year"] = json.Number("0")
+		})},
+		// The missing-key cases ("scopes missing", "days missing",
+		// "weekly rule missing") are deliberately NOT violations: the
+		// contract's granularity is per key, exactly as the deadline
+		// payload's own `status` or `rule` are individual candidates —
+		// frame-only envelopes are valid, so one absent payload key alone
+		// cannot make a doc illegal. The full-payload shape is enforced by
+		// the sender (the encoder), not by this subset validator.
+		{"calendar scope list empty", success, calendarEnvelope(func(d map[string]any) {
+			d["scopes"] = []any{}
+		})},
+		{"calendar day missing motive", success, calendarEnvelope(func(d map[string]any) {
+			day := d["days"].([]any)[0].(map[string]any)
+			delete(day, "motive")
+		})},
+		{"calendar day motive outside the engine's token set", success, calendarEnvelope(func(d map[string]any) {
+			day := d["days"].([]any)[0].(map[string]any)
+			day["motive"] = "guessed"
+		})},
+		{"calendar day date not a date", success, calendarEnvelope(func(d map[string]any) {
+			day := d["days"].([]any)[0].(map[string]any)
+			day["date"] = "1 de enero de 2026"
+		})},
+		{"calendar day unknown property", success, calendarEnvelope(func(d map[string]any) {
+			day := d["days"].([]any)[0].(map[string]any)
+			day["scope"] = "Estado"
+		})},
+		{"weekly token outside the transcribed set", success, calendarEnvelope(func(d map[string]any) {
+			d["weekly_non_working"] = []any{"wednesday"}
 		})},
 		{"error envelope without error", failure, map[string]any{}},
 		{"untyped error", failure, map[string]any{

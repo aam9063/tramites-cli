@@ -1,0 +1,139 @@
+Calendario · 2026 · Estado + Andalucía
+
+  114 inhábiles en el año · 7 con festivo declarado
+  oficialmente · 104 por regla semanal (sáb y dom) · 3 por
+  conflicto de ámbitos (art. 30.6)
+
+  Enero 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 3,    Fin de semana    Estado +         BOE-A
+    4, 10, 11, 17,                    Andalucía        +
+    18, 24, 25, 31                                     BOJA-
+    1 ene            Día 1: Inhábil   Estado +         BOE-A
+                     en todo el       Andalucía        +
+                     territorio                        BOJA-
+                     nacional.
+    6 ene            Día 6: Inhábil   Estado +         BOE-A
+                     en todo el       Andalucía        +
+                     territorio                        BOJA-
+                     nacional.
+
+  Febrero 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 1,    Fin de semana    Estado +         BOE-A
+    7, 8, 14, 15,                     Andalucía        +
+    21, 22, 28                                         BOJA-
+
+  Marzo 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 1,    Fin de semana    Estado +         BOE-A
+    7, 8, 14, 15,                     Andalucía        +
+    21, 22, 28, 29                                     BOJA-
+
+  Abril 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 4,    Fin de semana    Estado +         BOE-A
+    5, 11, 12, 18,                    Andalucía        +
+    19, 25, 26                                         BOJA-
+    2 abr            Inhábil por      Andalucía        BOJA-
+                     conflicto de
+                     ámbitos (art.
+                     30.6)
+    3 abr            Día 3: Inhábil   Estado +         BOE-A
+                     en todo el       Andalucía        +
+                     territorio                        BOJA-
+                     nacional.
+
+  Mayo 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 2,    Fin de semana    Estado +         BOE-A
+    3, 9, 10, 16,                     Andalucía        +
+    17, 23, 24, 30,                                    BOJA-
+    31
+    1 may            Día 1: Inhábil   Estado +         BOE-A
+                     en todo el       Andalucía        +
+                     territorio                        BOJA-
+                     nacional.
+
+  Junio 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 6,    Fin de semana    Estado +         BOE-A
+    7, 13, 14, 20,                    Andalucía        +
+    21, 27, 28                                         BOJA-
+
+  Julio 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 4,    Fin de semana    Estado +         BOE-A
+    5, 11, 12, 18,                    Andalucía        +
+    19, 25, 26                                         BOJA-
+
+  Agosto 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 1,    Fin de semana    Estado +         BOE-A
+    2, 8, 9, 15,                      Andalucía        +
+    16, 22, 23, 29,                                    BOJA-
+    30
+
+  Septiembre 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 5,    Fin de semana    Estado +         BOE-A
+    6, 12, 13, 19,                    Andalucía        +
+    20, 26, 27                                         BOJA-
+
+  Octubre 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 3,    Fin de semana    Estado +         BOE-A
+    4, 10, 11, 17,                    Andalucía        +
+    18, 24, 25, 31                                     BOJA-
+    12 oct           Día 12: Inhábil  Estado +         BOE-A
+                     en todo el       Andalucía        +
+                     territorio                        BOJA-
+                     nacional.
+
+  Noviembre 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 1,    Fin de semana    Estado +         BOE-A
+    7, 8, 14, 15,                     Andalucía        +
+    21, 22, 28, 29                                     BOJA-
+    2 nov            Inhábil por      Andalucía        BOJA-
+                     conflicto de
+                     ámbitos (art.
+                     30.6)
+
+  Diciembre 2026
+
+    Fecha            Motivo           Ámbito           Fuent
+    sáb y dom: 5,    Fin de semana    Estado +         BOE-A
+    6, 12, 13, 19,                    Andalucía        +
+    20, 26, 27                                         BOJA-
+    7 dic            Inhábil por      Andalucía        BOJA-
+                     conflicto de
+                     ámbitos (art.
+                     30.6)
+    8 dic            Día 8: Inhábil   Estado +         BOE-A
+                     en todo el       Andalucía        +
+                     territorio                        BOJA-
+                     nacional.
+    25 dic           Día 25: Inhábil  Estado +         BOE-A
+                     en todo el       Andalucía        +
+                     territorio                        BOJA-
+                     nacional.
+
+Fuente de los datos: Agencia Estatal Boletín Oficial del
+Estado (https://www.boe.es) · Fuente de los datos: Junta de
+Andalucía, Boletín Oficial de la Junta de Andalucía
+(https://www.juntadeandalucia.es/boja) · calendarios
+revisados el 30 nov 2026
+Proyecto independiente, sin vinculación con ninguna
+Administración.

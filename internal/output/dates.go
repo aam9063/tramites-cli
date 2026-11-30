@@ -2,6 +2,7 @@ package output
 
 import (
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
@@ -60,6 +61,21 @@ func init() {
 		"ene", "feb", "mar", "abr", "may", "jun",
 		"jul", "ago", "sep", "oct", "nov", "dic",
 	}
+}
+
+// FormatMonthYearES renders a month-and-year title: "Enero 2026". The
+// drawn calendar's month blocks and the calendar command's monthly
+// sections use the same wording, so two renderers cannot show one month
+// under two names.
+func FormatMonthYearES(year int, month time.Month) string {
+	name := esMonths[int(month)-1]
+	return strings.ToUpper(name[:1]) + name[1:] + fmt.Sprintf(" %d", year)
+}
+
+// FormatWeekdayShortES renders the three-letter Spanish weekday:
+// "sáb", "dom" (the weekly-rule labels of the calendar page).
+func FormatWeekdayShortES(w time.Weekday) string {
+	return esWeekdayShort[int(w)]
 }
 
 // FormatDateLongES renders a full weekday date: "martes 5 de enero de

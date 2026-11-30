@@ -7,6 +7,11 @@ import "strings"
 type Table struct {
 	Headers []string
 	Rows    [][]string
+	// MinWidths raises the natural width of a column (in cells) so that a
+	// page made of several tables —one per month, for instance— keeps the
+	// same column rhythm all the way down instead of jittering from table
+	// to table. Shorter or nil means "natural width".
+	MinWidths []int
 }
 
 // RenderTable renders the table within the mode's width. From 60 columns
@@ -106,6 +111,9 @@ func tableColumns(tb Table, m Mode) string {
 			minWidths[c] = max(minWidths[c], max(1, maxTokenWidth(v)))
 		}
 	}
+	for c := 0; c < n && c < len(tb.MinWidths); c++ {
+		widths[c] = max(widths[c], tb.MinWidths[c])
+	}
 
 	// Give the wide columns away one cell at a time, widest first, until
 	// the table fits or no column can shrink without hard-broken words.
@@ -198,4 +206,21 @@ func maxInt(a []int) int {
 		m = max(m, v)
 	}
 	return m
+}
+
+// ColumnWidths reports the natural width of each column (in cells) for the
+// given headers and rows, which is what a caller needs to keep several
+// tables aligned through Table.MinWidths.
+func ColumnWidths(headers []string, rows [][]string) []int {
+	n := len(headers)
+	out := make([]int, n)
+	for c, h := range headers {
+		out[c] = max(1, stringCellWidth(h))
+	}
+	for _, row := range rows {
+		for c := 0; c < n && c < len(row); c++ {
+			out[c] = max(out[c], stringCellWidth(row[c]))
+		}
+	}
+	return out
 }
