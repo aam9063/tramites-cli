@@ -38,11 +38,13 @@ Estos ficheros son datos de una fuente pública con atribución del PAe
 
 ## Límite conocido de estas fixtures
 
-**No son contenedores `.xlsx`**: son fragmentos del `sheet1.xml` de dentro. Sirven como referencia
-exacta de nombres de columna, orden y valores, y no pueden entregarse tal cual a una librería de
-lectura de XLSX, que espera un zip con `workbook.xml`, `sharedStrings.xml` y sus relaciones.
+**No son contenedores `.xlsx`**: son fragmentos de la hoja de cálculo de dentro (en los dos listados
+AGE la hoja observada vive en `xl/worksheets/sheet5.xml`, no en `sheet1.xml`; en el catálogo de
+servicios, de hoja única, sí es `sheet1.xml`). Sirven como referencia exacta de nombres de columna,
+orden y valores, y no pueden entregarse tal cual a una librería de lectura de XLSX, que espera un zip
+con `workbook.xml`, `sharedStrings.xml` y sus relaciones.
 
-Cuando exista el lector de DIR3 (SRC-03) hace falta, además, **un `.xlsx` recortado de verdad** —un
+Cuando exista el lector de DIR3 (**SRC-02**) hace falta, además, **un `.xlsx` recortado de verdad** —un
 zip con una hoja y dos o tres filas sacadas del fichero original— para que el test ejercite la
 librería real. Fabricarlo a mano antes de tener el parser sería un fichero que nadie ha abierto
 nunca: se hace con el parser delante, que es lo que lo valida.

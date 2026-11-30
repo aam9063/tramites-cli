@@ -37,7 +37,7 @@ corrige cuando la decisión esté firmada.
 
 ### 2.1 El ritmo del arranque viola el `robots.txt` del PAG
 
-`docs/ARRANQUE.md` §2.5 fija «ritmo máximo de 1 petición por segundo». El `robots.txt` del Punto de
+`docs/ARRANQUE.md` §2.5 fijaba «ritmo máximo de 1 petición por segundo». El `robots.txt` del Punto de
 Acceso General pide **una petición por minuto** en una ventana horaria concreta:
 
 > «# Un minuto entre peticiones»
