@@ -14,13 +14,11 @@ import (
 
 // This test runs the reference cases of testdata/plazos/ against the engine
 // (docs/plazos.md §5: the cases are the contract, and no case is ever edited
-// to make a test pass). It covers slice A of odd/tasks/PLZ-01-motor.md —
-// business days and natural days only. Cases owned by the other slices are
-// skipped explicitly with the slice that will implement them:
+// to make a test pass). It covers slices A and B of odd/tasks/PLZ-01-motor.md —
+// days and months/years. Cases owned by the other slices are skipped
+// explicitly with the slice that will implement them:
 //
-//	slice A (this test): plz01–plz06, plz15, plz18–plz20
-//	slice B: months and years with the anchoring of art. 30.4 (plz07–plz14,
-//	         plz25)
+//	slices A + B (this test): plz01–plz06, plz07–plz14, plz15, plz18–plz20, plz25
 //	slice C: hours (24-hour limit, over-24 refused, art. 30.1), electronic
 //	         filing on a non-working day (art. 31.2.b) and the presumed act
 //	         (plz16, plz17, plz21–plz24, plz26–plz28, plz31)
@@ -30,15 +28,6 @@ var sliceOfCase = map[string]struct {
 	letter string
 	what   string
 }{
-	"plz07": {"B", "months (art. 30.4)"},
-	"plz08": {"B", "months (art. 30.4)"},
-	"plz09": {"B", "months crossing the year (art. 30.4)"},
-	"plz10": {"B", "months on a weekend (art. 30.4 + 30.5)"},
-	"plz11": {"B", "months anchored to the notification day (art. 30.4)"},
-	"plz12": {"B", "years (art. 30.4)"},
-	"plz13": {"B", "years after a leap year (art. 30.4)"},
-	"plz14": {"B", "years on a Sunday (art. 30.4 + 30.5)"},
-	"plz25": {"B", "months with a nonexistent day (art. 30.4)"},
 	"plz16": {"C", "electronic filing on a non-working day (art. 31.2.b)"},
 	"plz17": {"C", "electronic filing on a non-working day, hours (art. 31.2.b + 30.1)"},
 	"plz21": {"C", "hours within one working day (art. 30.1)"},
@@ -169,7 +158,7 @@ func calendarsFromDoc(doc caseDoc) (interested, body Calendar) {
 // "art. 30.6 + art. 30.3".
 var ruleArticles = regexp.MustCompile(`art\. 30\.\d`)
 
-func TestReferenceCasesSliceA(t *testing.T) {
+func TestReferenceCases(t *testing.T) {
 	paths, err := filepath.Glob(filepath.Join("..", "..", "testdata", "plazos", "*.json"))
 	if err != nil {
 		t.Fatalf("glob reference cases: %v", err)
@@ -191,14 +180,14 @@ func TestReferenceCasesSliceA(t *testing.T) {
 			executed++
 		} else {
 			t.Run(name, func(t *testing.T) {
-				// Owned by another slice: slice A computes days only
-				// (odd/tasks/PLZ-01-motor.md, L2 table).
-				t.Skipf("case %s belongs to slice %s (%s), not to slice A (days only)", name, owning.letter, owning.what)
+				// Owned by a later slice: this test run computes days and
+				// months/years only (odd/tasks/PLZ-01-motor.md, L2 table).
+				t.Skipf("case %s belongs to slice %s (%s), not to slices A+B (days and months/years)", name, owning.letter, owning.what)
 			})
 			skipped++
 		}
 	}
-	t.Logf("reference cases: %d total, %d executed by slice A, %d skipped for slices B/C/D", len(paths), executed, skipped)
+	t.Logf("reference cases: %d total, %d executed by slices A+B, %d skipped for slices C/D", len(paths), executed, skipped)
 }
 
 func runCase(t *testing.T, path string) {
@@ -214,7 +203,7 @@ func runCase(t *testing.T, path string) {
 	}
 	prefix := strings.SplitN(doc.ID, "-", 2)[0]
 	if owning, skip := sliceOfCase[prefix]; skip {
-		t.Skipf("case %s belongs to slice %s (%s), not to slice A (days only)", doc.ID, owning.letter, owning.what)
+		t.Skipf("case %s belongs to slice %s (%s), not to slices A+B (days and months/years)", doc.ID, owning.letter, owning.what)
 	}
 
 	occurredOn, err := ParseDate(doc.Input.TriggerDate)
