@@ -8,7 +8,9 @@ package store_test
 import (
 	"database/sql"
 	"errors"
+	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/aam9063/tramites-cli/internal/errs"
@@ -274,5 +276,42 @@ func TestDeleteRemovesDocumentAndItsMatches(t *testing.T) {
 	// Deleting an absent document changes nothing but succeeds.
 	if err := s.Delete("sia_procedure", "0001"); err != nil {
 		t.Fatalf("second Delete: %v", err)
+	}
+}
+
+// TestOpenTightensTheDatabaseFileTo0600: docs/ARRANQUE.md §7 requires the
+// snapshot database to be private. The mode is applied on open; without a test
+// a regression that dropped it would reach CI with every gate green.
+func TestOpenTightensTheDatabaseFileTo0600(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX permission bits do not exist on Windows")
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "tramites.db")
+
+	s, err := store.Open(path)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	// Loosen the file behind the store's back, then reopen: Open must tighten
+	// it again, not trust whatever it finds.
+	if err := os.Chmod(path, 0o644); err != nil {
+		t.Fatalf("chmod: %v", err)
+	}
+	s2, err := store.Open(path)
+	if err != nil {
+		t.Fatalf("reopen: %v", err)
+	}
+	defer s2.Close()
+
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatalf("stat: %v", err)
+	}
+	if got := info.Mode().Perm(); got != 0o600 {
+		t.Errorf("database permissions = %o, want 600: the snapshot database must be private", got)
 	}
 }
