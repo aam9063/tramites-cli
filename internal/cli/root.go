@@ -32,5 +32,6 @@ advice.`,
 	c.PersistentFlags().Bool("json", false, "print one JSON value (success or error envelope) instead of readable text")
 	c.AddCommand(NewDeadlineCommand())
 	c.AddCommand(NewCalendarCommand())
+	c.AddCommand(NewDataCommand())
 	return c
 }

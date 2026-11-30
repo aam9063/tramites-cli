@@ -157,6 +157,50 @@
       "type": "string",
       "enum": ["computed", "computed_with_external_rule"]
     },
+    "updated_at": {
+      "description": "Instant the local snapshot was taken, RFC 3339 with the Europe/Madrid offset it was written with (CMD-02a, data update/status). The provenance entry also carries an updated_at: they are different keys (top level vs provenance entry) and different instants - the snapshot stamp beside the source's own stamps.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "age_days": {
+      "description": "Snapshot age in civil days, measured between Madrid dates: 0 the day of the update, 1 yesterday (CMD-02a; P-06).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "force": {
+      "description": "Echo of the update command's --force as entered; a status answer never carries this key (CMD-02a).",
+      "type": "boolean"
+    },
+    "files": {
+      "description": "How many declared distributions the last successful import actually read (CMD-02a). The counts of what the snapshot holds now are units/ugeps/services, read live from the database at answer time.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "deleted": {
+      "description": "How many records the last import removed because the source no longer carries them (CMD-02a).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "declared_unparsed": {
+      "description": "How many catalogue distributions the ficha declares but no reader can parse yet (CMD-02a): declared, never guessed.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "units": {
+      "description": "DIR3 organic-unit records the snapshot holds now (CMD-02a), read live from the database at answer time.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "ugeps": {
+      "description": "DIR3 unidades de gestión económico-presupuestaria records the snapshot holds now (CMD-02a), read live at answer time.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "services": {
+      "description": "DIR3 service-code records the snapshot holds now (CMD-02a), read live at answer time.",
+      "type": "integer",
+      "minimum": 0
+    },
     "sources": {
       "type": "array",
       "items": { "$ref": "#/definitions/source" }

@@ -77,6 +77,20 @@ func TestGoldenValidatesAgainstSchemas(t *testing.T) {
 	if err := validateAgainst(parseJSONValue(t, mustRenderEnvelope(t, populatedCalendarEnvelope())), success); err != nil {
 		t.Errorf("populated calendar envelope violates envelope.schema.json: %v", err)
 	}
+	// CMD-02a (T4): the data commands' goldens are the real --json bytes
+	// of a fresh update and of a stale status, regenerated from the code
+	// path, so the data payload travels validated against the schema
+	// beside the other two payloads it shares the object contract with.
+	for _, name := range []string{"cmd-data-update-envelope.json", "cmd-data-status-envelope.json"} {
+		if err := validateAgainst(parseJSONValue(t, mustGolden(t, name)), success); err != nil {
+			t.Errorf("%s violates envelope.schema.json: %v", name, err)
+		}
+	}
+	// The populated data paths: an envelope with every data field filled
+	// (the echo of --force beside the stamp and the counts) must too.
+	if err := validateAgainst(parseJSONValue(t, mustRenderEnvelope(t, populatedDataEnvelope())), success); err != nil {
+		t.Errorf("populated data envelope violates envelope.schema.json: %v", err)
+	}
 }
 
 // populatedCalendarEnvelope is the calendar twin of populatedEnvelope:
@@ -97,6 +111,37 @@ func populatedCalendarEnvelope() model.Envelope {
 		Name:     "Resolución de 18 de noviembre de 2025, de la Secretaría de Estado de Función Pública",
 		URL:      "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-23702",
 		Citation: "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado (https://www.boe.es)",
+	}}
+	return env
+}
+
+// populatedDataEnvelope is the data twin of populatedCalendarEnvelope:
+// a stamped snapshot with every CMD-02a field filled, the --force echo
+// beside it, and the P-06 staleness warning travelling with it.
+func populatedDataEnvelope() model.Envelope {
+	env := model.Envelope{Meta: model.Meta{DataAsOf: "2026-10-16"}}
+	trueVal := true
+	env.DataPayload = &model.DataPayload{
+		UpdatedAt:        "2026-10-16T09:41:00+02:00",
+		AgeDays:          45,
+		Files:            11,
+		Units:            19900,
+		UGEPs:            2400,
+		Services:         15,
+		Deleted:          3,
+		DeclaredUnparsed: 6,
+		Force:            &trueVal,
+	}
+	env.Sources = []model.Source{{
+		Name:        "Directorio Común de Unidades Orgánicas y Oficinas (DIR3)",
+		URL:         "https://administracionelectronica.gob.es/ctt/dir3",
+		Citation:    "Origen de los datos: Agencia Estatal de Administración Digital del Ministerio para la Transformación Digital y de la Función Pública",
+		RetrievedAt: "2026-10-16T09:41:00+02:00",
+	}}
+	env.Warnings = []model.Warning{{
+		Code:    "stale_snapshot",
+		Message: "La instantánea tiene más de 31 días (hace 45). Mira su frescura antes de usarla.",
+		Hint:    "tramites data update",
 	}}
 	return env
 }
@@ -155,6 +200,28 @@ func TestValidatorCatchesSchemaViolations(t *testing.T) {
 			"weekly_non_working": []any{"saturday", "sunday"},
 			"sources":            []any{},
 			"warnings":           []any{},
+		}
+		mutate(doc)
+		return doc
+	}
+
+	// dataEnvelope is a minimal valid v2 envelope with the CMD-02a data
+	// payload, addressed one field at a time by its violation cases.
+	dataEnvelope := func(mutate func(map[string]any)) map[string]any {
+		doc := map[string]any{
+			"schema_version":    json.Number("2"),
+			"meta":              map[string]any{"data_as_of": "2026-11-30", "not_affiliated": true},
+			"updated_at":        "2026-11-30T09:41:00+01:00",
+			"age_days":          json.Number("0"),
+			"files":             json.Number("11"),
+			"units":             json.Number("7"),
+			"ugeps":             json.Number("5"),
+			"services":          json.Number("2"),
+			"deleted":           json.Number("0"),
+			"declared_unparsed": json.Number("6"),
+			"force":             false,
+			"sources":           []any{},
+			"warnings":          []any{},
 		}
 		mutate(doc)
 		return doc
@@ -264,6 +331,22 @@ func TestValidatorCatchesSchemaViolations(t *testing.T) {
 		})},
 		{"weekly token outside the transcribed set", success, calendarEnvelope(func(d map[string]any) {
 			d["weekly_non_working"] = []any{"wednesday"}
+		})},
+		// The CMD-02a data payload's own violations.
+		{"data updated_at without zone offset", success, dataEnvelope(func(d map[string]any) {
+			d["updated_at"] = "2026-11-30"
+		})},
+		{"data updated_at not a date-time", success, dataEnvelope(func(d map[string]any) {
+			d["updated_at"] = "ahora"
+		})},
+		{"data age_days below zero", success, dataEnvelope(func(d map[string]any) {
+			d["age_days"] = json.Number("-1")
+		})},
+		{"data unknown property held", success, dataEnvelope(func(d map[string]any) {
+			d["held"] = json.Number("3")
+		})},
+		{"data force with the wrong type", success, dataEnvelope(func(d map[string]any) {
+			d["force"] = "yes"
 		})},
 		{"error envelope without error", failure, map[string]any{}},
 		{"untyped error", failure, map[string]any{
