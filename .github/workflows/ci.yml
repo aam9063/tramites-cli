@@ -3,11 +3,16 @@ name: ci
 on:
   push:
   pull_request:
+  schedule:
+    # 1 November, 08:00 UTC, every year: the state calendar for the next year
+    # is published in the BOE around then, and the autonomous ones follow.
+    - cron: '0 8 1 11 *'
+  workflow_dispatch:
 
 # Pending per docs/ARRANQUE.md §12 and deliberately absent from this skeleton
 # (there is nothing to remind about or download yet; the gates must not lie):
-# - calendar-reminder: monthly reminder to transcribe the next year's
-#   calendars once data/calendarios/ exists (SPIKE-03; job lands with OPS-02).
+# - calendar-reminder: shipped below (job `calendar-reminder`). It only opens an
+#   issue; it never invents or downloads a calendar.
 # - live: nightly TRAMITES_LIVE=1 go test -tags live ./... once
 #   internal/source/... downloads anything (SRC-*).
 # - security: weekly govulncheck plus a license review, promised by
@@ -17,6 +22,9 @@ on:
 
 jobs:
   check:
+    # The scheduled run exists only for the calendar reminder below; the
+    # three-OS matrix has nothing to say on a cron tick.
+    if: github.event_name != 'schedule'
     # Read-only on purpose: this job runs linters over PR code from any branch.
     # release.yml pins actions to full SHAs because it publishes binaries with a
     # token; here the actions are tag-pinned and the token is drained of every
@@ -62,3 +70,50 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: bash scripts/require_review.sh "$PR_TITLE"
+
+  # Annual reminder (docs/ARRANQUE.md §12): the state calendar for year N+1 is
+  # published in the BOE in the autumn, and the autonomous ones around the same
+  # time. data/calendarios/ holds 2026 and 2027 as of 2026-11-30, so the first
+  # real reminder is for 2028. The job opens an issue and does nothing else: a
+  # calendar is transcribed by a person from the official resolution, never
+  # inferred from the previous year.
+  calendar-reminder:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which years are transcribed
+        id: years
+        run: |
+          set -eu
+          years=$(ls -1 data/calendarios 2>/dev/null | grep -E '^[0-9]{4}$' | sort | paste -sd' ' -)
+          latest=$(echo "$years" | awk '{print $NF}')
+          next=$((latest + 1))
+          echo "transcribed=${years:-none}" >> "$GITHUB_OUTPUT"
+          echo "next=${next}" >> "$GITHUB_OUTPUT"
+      - name: Open the transcription issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YEARS: ${{ steps.years.outputs.transcribed }}
+          NEXT: ${{ steps.years.outputs.next }}
+        run: |
+          set -eu
+          title="Transcribir el calendario de días inhábiles de ${NEXT}"
+          # One issue per year, not one per run: if it already exists, stop.
+          if gh issue list --state all --search "in:title \"${title}\"" --json title -q '.[].title' | grep -qx "$title"; then
+            echo "issue already exists for ${NEXT}; nothing to do"
+            exit 0
+          fi
+          gh issue create             --title "$title"             --body "Años transcritos hoy en \`data/calendarios/\`: ${YEARS}.
+
+          El calendario de la AGE de ${NEXT} se publica en el BOE en otoño; los autonómicos, en sus boletines.
+
+          Qué hacer:
+          1. Localizar la resolución oficial de la AGE de ${NEXT} en el BOE y transcribirla a \`data/calendarios/${NEXT}/state.yaml\`, cada día con su URL.
+          2. Las 19 comunidades, en su propia tarea.
+          3. Nada se deduce del año anterior: si un año no está publicado, no existe para la CLI y el motor devuelve \`calendar_missing\`.
+
+          Revisión humana enlace a enlace antes de mergear."
