@@ -98,3 +98,25 @@ leer su razonamiento antes de implementar.
 
 Cada entrega es un PR y un review. La A empieza hoy.
 
+### L3 — Verificación independiente de la entrega A (2026-11-30)
+
+El verificador recalculó los diez casos con su propio script, sin mirar la salida del motor: **las tres
+cifras coinciden** —su aritmética, el caso escrito a mano y el motor—, y ninguna ruta inventa un
+vencimiento con un calendario que se niega a responder (seis formas de negación probadas).
+
+Encontró un fallo que era del orquestador, no del código: `go.mod` de esta rama arrastraba las
+dependencias de SQLite, coladas cuando otro worker trabajaba en el mismo árbol por un cambio de rama
+indebido. Corregido aquí.
+
+Y cuatro sugerencias que se convierten en **requisitos de CAL-01**, porque solo duelen cuando el
+calendario sea real:
+
+1. El motor acepta hoy un día inhábil **sin motivo** si el calendario lo declara así. CAL-01 debe
+   garantizar motivo no vacío, y su validador tiene que rechazar un día sin él.
+2. La condición de sábado y domingo se delega **entera** al calendario: uno que no los declare
+   convierte un domingo en vencimiento sin quejarse. CAL-01 debe declarar la regla semanal y su
+   validador debe exigirla.
+3. Un resultado de rechazo lleva `starts_on` a cero; si algún día se renderiza, hay que omitirlo.
+4. Cuando los dos ámbitos declaran inhábil el mismo día con motivos distintos, se conserva el del
+   interesado y se pierde el del órgano. Anotado para la entrega C, donde el 30.6 se ejercita más.
+
