@@ -176,6 +176,12 @@ func check(value any, schema, root map[string]any, path string) error {
 		if strings.Contains(num.String(), ".") {
 			return fail("want integer, got %s", num)
 		}
+	case "boolean":
+		// Arrived with the CMD-02a data payload's `force` echo; until this
+		// branch existed, a non-boolean validated happily.
+		if _, ok := value.(bool); !ok {
+			return fail("want boolean, got %v", reflect.TypeOf(value))
+		}
 	}
 	return nil
 }

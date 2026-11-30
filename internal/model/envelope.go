@@ -26,6 +26,12 @@ type Envelope struct {
 	// uses year/scopes, not input), so one envelope serves both commands
 	// without a discriminator key.
 	*CalendarPayload
+	// *DataPayload carries the data commands' payload (CMD-02a) the same
+	// way: anonymous, so its fields sit at the TOP LEVEL. Its keys
+	// (updated_at, age_days, files, units, ugeps, services, deleted,
+	// declared_unparsed, force) overlap none of the other payloads', so
+	// one envelope still serves every command without a discriminator.
+	*DataPayload
 	Sources  []Source  `json:"sources"`
 	Warnings []Warning `json:"warnings"`
 }

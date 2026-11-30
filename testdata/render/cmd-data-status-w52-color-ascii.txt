@@ -1,0 +1,23 @@
+[1;38;2;230;182;115mDatos - instantánea DIR3                [0m[38;2;126;135;145mhace 45 días[0m
+
+  [38;2;126;135;145mActualizada:[0m
+    hace 45 días (vie 16 oct 2026 a las 09:41)
+
+  [38;2;126;135;145mContenido:[0m
+    7 unidades - 5 UGEP - 2 servicios
+
+  [38;2;126;135;145mÚltima descarga:[0m
+    11 distribuciones leídas - 0 registros
+    eliminados - 6 declaradas sin lector
+
+    La instantánea tiene más de 31 días (hace 45).
+    Mira su frescura antes de usarla.
+
+    tramites data update
+
+[38;2;126;135;145mOrigen de los datos: Agencia Estatal de[0m
+[38;2;126;135;145mAdministración Digital del Ministerio para la[0m
+[38;2;126;135;145mTransformación Digital y de la Función Pública -[0m
+[38;2;126;135;145mdatos del 16 oct 2026[0m
+[38;2;126;135;145mProyecto independiente, sin vinculación con ninguna[0m
+[38;2;126;135;145mAdministración.[0m
