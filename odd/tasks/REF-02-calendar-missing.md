@@ -79,3 +79,8 @@ Toca `internal/plazos`, que `AGENTS.md` §5.4 declara de riesgo alto.
   whether 2027-03-11 is working», `exit=4`. Con `--scope state,region:AN` y 2028 → nombra los dos
   ámbitos. `calendar --year 2027 --scope region:AN` → mensaje sin cambios. Dos tests de CLI nuevos
   fijan los dos casos.
+- **L6** (ronda de review, verificador `mx4j9lc5-5-3h93`, esta vez completado). Sin bloqueantes. Dos
+  *should-fix* aplicados: el fallback `missing == 0` pasa a `errs.Internal` («Report this: the
+  coverage check and the walk must agree»), como ya hacía `calendar`; y un test nuevo fija la
+  cobertura parcial (`state,region:AN` con 2027: solo se nombra `region:AN`). Aviso del revisor que
+  va al backlog: `REF-05` (deriva de `docs/ARRANQUE.md` §6.3, preexistente).

@@ -300,3 +300,25 @@ func TestDeadlineTwoScopesNameBothMissing(t *testing.T) {
 		}
 	}
 }
+
+// TestDeadlineNamesOnlyTheScopeWithoutCoverage is the property the independent
+// review asked to pin: with one territory covered and the other missing, only the
+// one that lacks the year is named. Naming both would blame a calendar that
+// exists (REF-02).
+func TestDeadlineNamesOnlyTheScopeWithoutCoverage(t *testing.T) {
+	_, err := runDeadline(t, "deadline", "--json", "--from", "2027-01-10",
+		"--amount", "3", "--unit", "business_days", "--scope", "state,region:AN")
+	if err == nil {
+		t.Fatal("nil error, want the calendar_missing failure")
+	}
+	var e errs.Error
+	if !errIs(err, &e) || e.Type != errs.TypeCalendarMissing {
+		t.Fatalf("error = %v, want calendar_missing", err)
+	}
+	if !strings.Contains(e.Message, "region:AN") {
+		t.Errorf("message = %q, want the scope that lacks the year", e.Message)
+	}
+	if strings.Contains(e.Message, "state") {
+		t.Errorf("message = %q, names a scope that does cover 2027", e.Message)
+	}
+}
