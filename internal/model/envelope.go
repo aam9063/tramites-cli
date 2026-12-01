@@ -32,6 +32,11 @@ type Envelope struct {
 	// declared_unparsed, force) overlap none of the other payloads', so
 	// one envelope still serves every command without a discriminator.
 	*DataPayload
+	// *UnitPayload carries the unit commands' payload (UNIT-01) the same way.
+	// Its keys (dir3, name, level, administration, entity_type, state,
+	// official_since, tax_id, parent, root, edp, tree) overlap none of the
+	// others', so one envelope still serves every command.
+	*UnitPayload
 	Sources  []Source  `json:"sources"`
 	Warnings []Warning `json:"warnings"`
 }
