@@ -63,3 +63,25 @@ sostiene por construcción, no por una comprobación de tiempo.
   `odd/tasks/AGENT-01a-cli-spec.md` (L6): la autoridad ofrecida deriva su base del commit inicial de
   `main`.
 - El runner de macOS/Windows del CI: lo dirá el PR.
+
+## Revisión nativa de RDD
+
+Se pidió **acotada al work unit** —`review.start` con `baseRef=dev` y `committedOnly: true`— después de que la
+base derivada por defecto fuera el commit inicial de `main`. Linaje `review-d7311bc22c389bf8`: 12
+ficheros, 813 líneas, `risk_tier: medium`, tres lentes (`risk`, `resilience`, `reliability`) corridas
+por otro modelo (`nan/qwen3.6`) y **aprobada**, con la autoridad quemada
+(`gentle-ai.review-acknowledged/v1`; `delivery: ordinary-repository-policy`).
+
+Hallazgos **no bloqueantes** que la revisión devolvió, con su afirmación literal:
+
+| ID | Lente | Ubicación | Gravedad | Afirmación del revisor |
+|---|---|---|---|---|
+| R1-001 | risk | internal/app/data.go:294 | SUGGESTION | «Ignoring error from os.Remove may mask disk-full or permission issues during legacy sidecar cleanup.» |
+| R1-002 | risk | internal/app/data.go:323 | WARNING | «data status now triggers schema migration on first read, altering the database mtime and structure for observers relying on file immutability.» |
+| R4-001 | resilience | internal/app/data.go:275 | WARNING | «Silent failure to remove the legacy sidecar file after migration» |
+
+R1-001 y R4-001 son el mismo hecho: el `os.Remove` del fichero heredado es best-effort. Es deliberado
+—el sello ya vive en la base y el fichero viejo no miente— pero **callarlo es peor que avisar**: va al
+backlog como `REF-06` (un aviso `snapshot_sidecar_left` cuando la retirada falla). R1-002 es la letra
+de S4 que este mismo informe ya aclaró: `data status` no escribe el sello, y abrir la base puede
+migrar el esquema, que es la ubicación prevista.
