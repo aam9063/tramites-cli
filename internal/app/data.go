@@ -241,7 +241,11 @@ func DataUpdate(in DataUpdateInput) (DataResult, error) {
 			return DataResult{}, err
 		}
 		defer func() { _ = st.Close() }()
-		if prev, ok := readStamp(st, dir); ok && !in.Force && sameCivilDay(prev.instant, now) {
+		prev, ok, stampErr := readStamp(st, dir)
+		if stampErr != nil {
+			return DataResult{}, stampErr
+		}
+		if ok && !in.Force && sameCivilDay(prev.instant, now) {
 			res, err := buildSnapshotResult(KindUpdate, prev, dir, now)
 			if err != nil {
 				return DataResult{}, err
@@ -324,7 +328,10 @@ func DataStatus(in DataStatusInput) (DataResult, error) {
 		return DataResult{}, err
 	}
 	defer func() { _ = st.Close() }()
-	record, ok := readStamp(st, dir)
+	record, ok, err := readStamp(st, dir)
+	if err != nil {
+		return DataResult{}, err
+	}
 	if !ok {
 		// The database is there (snapshotMissing already said so) and the stamp
 		// is not: saying "nothing has been downloaded" would be a lie.
@@ -449,16 +456,21 @@ func resolveDataDir(dir string) (string, error) {
 // stamp cannot disagree.
 //
 // A database migrated from the older schema has no row yet: only then, and only
-// for reading, the legacy sidecar is consulted. It is never written again.
-func readStamp(st *store.Store, dir string) (fetchedRecord, bool) {
+// for reading, the legacy sidecar is consulted. It is never written again, and
+// a database that cannot be read at all is an error, never a reason to answer
+// with an older date than the rows it holds.
+func readStamp(st *store.Store, dir string) (fetchedRecord, bool, error) {
 	rec, ok, err := st.Snapshot()
-	if err == nil && ok {
+	if err != nil {
+		return fetchedRecord{}, false, err
+	}
+	if ok {
 		instant, parseErr := parseStamp(rec.UpdatedAt)
 		if parseErr != nil || instant.IsZero() {
 			// A stamp that cannot be parsed cannot gate the once-a-day rule (no
 			// day could be compared) and cannot age: report no record. Falling
 			// back to the legacy file here would resurrect an older date.
-			return fetchedRecord{}, false
+			return fetchedRecord{}, false, nil
 		}
 		return fetchedRecord{
 			instant: instant,
@@ -468,9 +480,10 @@ func readStamp(st *store.Store, dir string) (fetchedRecord, bool) {
 				Deleted:          rec.Deleted,
 				DeclaredUnparsed: rec.DeclaredUnparsed,
 			},
-		}, true
+		}, true, nil
 	}
-	return readLegacyRecord(dir)
+	legacy, found := readLegacyRecord(dir)
+	return legacy, found, nil
 }
 
 // readLegacyRecord reads the sidecar of a database written before REF-03. It is

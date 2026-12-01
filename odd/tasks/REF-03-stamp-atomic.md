@@ -30,7 +30,8 @@ Toca datos guardados (`internal/store`) y la migración de una base existente: r
   tres recuentos del informe).
 - La migración es un paso más de `migrationSteps`, con `schemaVersion` a 2; una base con versión
   mayor que la compilada se sigue rechazando.
-- `data status` **no escribe** nunca.
+- `data status` **no escribe el sello** nunca: lee. Abrir la base puede migrar el esquema (v1 → v2),
+  que es la ubicación prevista (`store.Open`) y ya ocurría antes de este cambio.
 
 ## Tasks
 
@@ -76,3 +77,8 @@ Toca datos guardados (`internal/store`) y la migración de una base existente: r
   ni documentos, sello sin fecha rechazado y migración desde una base v1. App: el fallo de 429 ya no
   «no cambia el sello» sino «no deja sello nuevo» (nada que escribir), y una base v1 con sello en
   fichero sigue informando y el primer update traslada el sello y retira el fichero.
+- **L6** (ronda de review, verificador `mx4o4y1u-7-wndq`). Sin bloqueadores. Aplicado: `readStamp`
+  propaga un error real de la base en vez de caer al fichero heredado (era el defecto que REF-03
+  cierra, reintroducido por la puerta de atrás); el paso de migración reconstruye la tabla `snapshot`
+  en vez de tolerarla con `IF NOT EXISTS`; y el commit se parte en dos unidades. Aclarada la letra de
+  «`data status` no escribe» y fijado con `TestStatusDoesNotWriteTheDatabase`.
