@@ -67,3 +67,15 @@ Toca `internal/plazos`, que `AGENTS.md` §5.4 declara de riesgo alto.
   aviso o de meter tokens de ámbito en `plazos`: el motor dice **qué día** no pudo resolver, y `app`
   —que tiene `scopes` y la cobertura— dice **qué año y qué ámbito** faltan. Los avisos del motor no
   cambian de texto, así que los goldens de `deadline` no se mueven.
+
+- **L4** (cierre de T1-T2, worker `mx4iy2jm-4-t0r1`). `plazos.Result.Unanswered` existe y la
+  ayudante `withCalendarMissing(res, why, day)` lo rellena en **ocho** llamadas — no nueve: el mapa
+  contaba una de más y el grep del worker lo corrigió. `hoursWalk` y `pushToWorkingDay` devuelven
+  ahora el día que no supieron resolver. `deadline` compone con `calendarMissingMessage`, que
+  reutiliza `yearCovered`. Avisos del motor, goldens, `testdata/plazos/` y `data/calendarios/`
+  intactos; `make check` verde.
+- **L5** (evidencia en el binario, T3). `deadline --from 2027-03-10 --scope region:AN --json` →
+  «no non-working-day calendar is transcribed for 2027 in region:AN, so the engine cannot say
+  whether 2027-03-11 is working», `exit=4`. Con `--scope state,region:AN` y 2028 → nombra los dos
+  ámbitos. `calendar --year 2027 --scope region:AN` → mensaje sin cambios. Dos tests de CLI nuevos
+  fijan los dos casos.
