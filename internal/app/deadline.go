@@ -281,7 +281,7 @@ func Deadline(in DeadlineInput) (DeadlineResult, error) {
 		// The §6.3 envelope already carries the type, so the message stays
 		// the plain fact: which year and territory lack a transcription,
 		// and which day could not be answered (REF-02).
-		return DeadlineResult{}, errs.CalendarMissing(calendarMissingMessage(loaded, scopes, res), hintCalendarMissing)
+		return DeadlineResult{}, calendarMissingError(loaded, scopes, res)
 	default:
 		return DeadlineResult{}, errs.Internal(
 			fmt.Sprintf("the engine returned status %s, which this command cannot produce: %s",
@@ -302,10 +302,14 @@ func Deadline(in DeadlineInput) (DeadlineResult, error) {
 // before REF-02. Without an unanswered day, or when no entered scope
 // lacks the coverage the message would name, the engine's own warning
 // stands rather than a guessed year or scope.
-func calendarMissingMessage(loaded []loadedCalendar, scopes []string, res plazos.Result) string {
+// calendarMissingError turns the engine's miss into the typed §6.3 failure,
+// naming the year, the scopes that lack coverage and the day that could not be
+// answered (REF-02). When the engine hands no day over, its own warning stands
+// rather than a guessed year.
+func calendarMissingError(loaded []loadedCalendar, scopes []string, res plazos.Result) error {
 	engineWarning := strings.TrimPrefix(strings.Join(res.Warnings, "; "), string(plazos.StatusCalendarMissing)+": ")
 	if len(res.Unanswered) == 0 {
-		return engineWarning
+		return errs.CalendarMissing(engineWarning, hintCalendarMissing)
 	}
 	years := make([]int, 0, len(res.Unanswered))
 	seenYear := map[int]bool{}
@@ -326,14 +330,19 @@ func calendarMissingMessage(loaded []loadedCalendar, scopes []string, res plazos
 		}
 	}
 	if len(missing) == 0 {
-		return engineWarning
+		// The engine missed a day the coverage check says is covered: the two
+		// disagree, and a calendar_missing here would blame the data for an app
+		// defect. calendar reports the same disagreement the same way.
+		return errs.Internal(
+			fmt.Sprintf("no entered scope answers %s although the coverage check passed", res.Unanswered[0]),
+			"Report this: the coverage check and the walk must agree.")
 	}
 	yearTokens := make([]string, len(years))
 	for i, y := range years {
 		yearTokens[i] = strconv.Itoa(y)
 	}
-	return fmt.Sprintf("no non-working-day calendar is transcribed for %s in %s, so the engine cannot say whether %s is working",
-		strings.Join(yearTokens, ", "), strings.Join(missing, ", "), res.Unanswered[0].String())
+	return errs.CalendarMissing(fmt.Sprintf("no non-working-day calendar is transcribed for %s in %s, so the engine cannot say whether %s is working",
+		strings.Join(yearTokens, ", "), strings.Join(missing, ", "), res.Unanswered[0].String()), hintCalendarMissing)
 }
 
 // wiredScope is one requested territory with its consultation chain.

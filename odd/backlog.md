@@ -20,3 +20,4 @@ discute en su momento en vez de colarse en la ronda de corrección de otra.
 ## Cerrados
 
 - **REF-02** — cerrado en `tm/REF-02-calendar-missing`: el motor entrega `Result.Unanswered` con los días que el calendario no supo contestar, y `deadline` compone el mensaje con el año, los ámbitos que faltan y el día, igual que hacía `calendar`. Informe en `odd/reviews/REF-02.md`.
+- **REF-05** — hallazgo del review de REF-02, preexistente: `docs/ARRANQUE.md` §6.3 muestra un mensaje de error en español y una pista con `--assume-national-only`, y el binario sirve el mensaje en inglés y no tiene ese flag. Es deriva documental del contrato, no del código. Cierra con su PR propio, regenerando el ejemplo a partir de la salida real.
