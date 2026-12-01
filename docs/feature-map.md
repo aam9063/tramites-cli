@@ -81,7 +81,7 @@ mapa.
 ## mcp (MCP-01)
 
 - Qué es (para el usuario): sirve la referencia local por el **Model Context Protocol** en stdio, para que un agente (Claude, Cursor, Codex, Pi) pregunte por trámites, oficinas y plazos sin aprender la CLI.
-- Subfuncionalidades: `tramites mcp` arranca el servidor sin puerto ni token y anuncia en sus instrucciones el aviso de siempre; **tres** herramientas de solo lectura —`calcular_plazo`, `dias_inhabiles`, `estado_datos`— que responden con **el mismo JSON** que el comando `--json` equivalente (misma función de `internal/output`, paridad de bytes fijada por test); los errores viajan como el sobre de §6.3 marcado `isError`; `--json` se rechaza con `usage` (código 2) porque el protocolo lleva sus propios mensajes.
+- Subfuncionalidades: `tramites mcp` arranca el servidor sin puerto ni token y anuncia en sus instrucciones el aviso de siempre; **cuatro** herramientas de solo lectura —`calcular_plazo`, `dias_inhabiles`, `estado_datos` y `ver_unidad` (UNIT-01)— que responden con **el mismo JSON** que el comando `--json` equivalente (misma función de `internal/output`, paridad de bytes fijada por test); los errores viajan como el sobre de §6.3 marcado `isError`; `--json` se rechaza con `usage` (código 2) porque el protocolo lleva sus propios mensajes.
 - Cómo se llega: `tramites mcp` (stdio). `docs/mcp.md` tiene la sonda de tres mensajes y la configuración de cliente.
 - Herramienta MCP equivalente: es la presentación MCP.
 - Vista de la TUI y tecla: no aplica (la TUI es otra presentación; llega con TUI-*).
@@ -89,3 +89,15 @@ mapa.
 - Fuente: ninguna propia; reutiliza los casos de uso de `internal/app` y el contrato JSON ya hecho.
 - Esquema: el del comando espejado (`schemas/envelope.schema.json`, v2). Las herramientas no añaden esquema propio: los esquemas como resources son MCP-03.
 - Trampas conocidas: el servidor cierra la sesión al ver **EOF** y descarta las respuestas pendientes, así que `printf ... | tramites mcp` devuelve vacío y parece que no arranca —la sonda tiene que mantener el stdin abierto, y así lo dice `docs/mcp.md`—; `internal/mcp` no nombra `os.Stdout` ni imprime: recibe los streams, y por eso la restricción dura «stdout solo desde `internal/output`» se cumple sin excepción; `data update` no se expone y el registro no admite una herramienta que escriba; las cinco herramientas restantes de `ARRANQUE.md` §6.6 no existen porque sus comandos no existen (SIA bloqueado, `office`/`unit` sin caso de uso).
+
+## unit show / unit tree (UNIT-01)
+
+- Qué es (para el usuario): la ficha de una unidad orgánica del directorio DIR3 tal como la transcribe la fuente, y —con `unit tree`— su lugar en la jerarquía, de la raíz a la unidad.
+- Subfuncionalidades: `unit show <dir3>` imprime identidad y campos **literales** (nivel, administración, tipo de entidad, estado, alta oficial, NIF, superior, principal, EDP); `unit tree <dir3>` añade la tabla de la jerarquía, con cada ancestro marcado `sí` o `no · fuera de la instantánea`; `--json` con la carga `unit` en el nivel superior del sobre; errores tipados (`data_missing` código 4 sin instantánea, `not_found` código 4 con identificador desconocido).
+- Cómo se llega: `tramites unit show E03168302` y `tramites unit tree E03168302`.
+- Herramienta MCP equivalente: `ver_unidad` (con `tree` opcional), con paridad de bytes con `--json`.
+- Vista de la TUI y tecla: `2` Oficinas en el diseño (llega con TUI-*; hoy no hay TUI).
+- Código: internal/app/unit.go (caso de uso: instantánea y sello, `store.Get` de la unidad, campos desde el `Body` `clave: valor`, árbol con guarda de ciclos y tope), internal/model/unit.go (`UnitPayload`, `UnitRef`, `UnitNode`), internal/cli/unit.go, render_unit.go, unit_test.go, unit_golden_test.go, internal/cli/width_test.go, schemas/envelope.schema.json (claves `dir3`, `name`, `level`, `administration`, `entity_type`, `state`, `official_since`, `tax_id`, `parent`, `root`, `edp`, `tree`).
+- Fuente: DIR3 (docs/fuentes.md#dir3); **no hay oficinas en la descarga**, solo unidades orgánicas, UGEP y el catálogo de servicios.
+- Esquema: `schemas/envelope.schema.json` (v2; la carga `unit` usa `state`, no `status`, porque `status` es del plazo).
+- Trampas conocidas: el cuerpo de una unidad son 13 líneas `clave: valor` con los nombres de columna literales; la jerarquía viaja en `C_ID_DEP_UD_SUPERIOR`/`C_ID_DEP_UD_PRINCIPAL` y **se reconstruye aquí**, nunca se rellena —un ancestro ausente se marca y detiene el árbol—; el estado se imprime literal (`V`), jamás traducido (P-04); `MN` de `C_ID_TIPO_ENT_PUBLICA` no tiene significado verificado y no se interpreta; `unit tree` acota la caminata y corta un ciclo en lugar de colgarse.

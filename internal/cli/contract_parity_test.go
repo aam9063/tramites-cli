@@ -150,3 +150,34 @@ func TestMCPAnswersTheErrorEnvelope(t *testing.T) {
 		t.Errorf("the hint does not name the update: %q", envelope.Error.Hint)
 	}
 }
+
+// TestMCPUnitAnswersTheSameJSON extends the parity rule to ver_unidad: the tool
+// and `unit show --json` / `unit tree --json` serve the same bytes, because both
+// go through the same app use case and the same envelope writer.
+func TestMCPUnitAnswersTheSameJSON(t *testing.T) {
+	seedUnitSnapshot(t, unitFixtureDocs()...)
+
+	tests := []struct {
+		name string
+		cli  []string
+		tree bool
+	}{
+		{"show", []string{"unit", "show", "E03168302", "--json"}, false},
+		{"tree", []string{"unit", "tree", "E03168302", "--json"}, true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			out, err := runUnit(t, tc.cli...)
+			if err != nil {
+				t.Fatalf("%v: %v", tc.cli, err)
+			}
+			result := callTool(t, "ver_unidad", map[string]any{"dir3": "E03168302", "tree": tc.tree})
+			if result.IsError {
+				t.Fatalf("ver_unidad answered an error: %s", textOf(t, result))
+			}
+			if got, want := textOf(t, result), strings.TrimSuffix(out, "\n"); got != want {
+				t.Errorf("the tool and --json disagree:\ntool: %s\ncli:  %s", got, want)
+			}
+		})
+	}
+}

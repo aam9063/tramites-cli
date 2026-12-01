@@ -36,11 +36,13 @@ test la fija—.
 | `calcular_plazo` | `tramites deadline --json` |
 | `dias_inhabiles` | `tramites calendar --json` |
 | `estado_datos` | `tramites data status --json` |
+| `ver_unidad` | `tramites unit show --json` (y `unit tree --json` con `tree`) |
 
-`docs/ARRANQUE.md` §6.6 nombra cinco más (`buscar_tramite`, `ver_tramite`, `buscar_oficina`,
-`ver_oficina`, `ver_unidad`). **No están**, y no por olvido: sus comandos no existen todavía
-(`search` y `show` esperan a la consulta del SIA, y `office`/`unit` no tienen caso de uso). Una
-herramienta que no puede responder no se expone.
+`docs/ARRANQUE.md` §6.6 nombra cuatro más (`buscar_tramite`, `ver_tramite`, `buscar_oficina`,
+`ver_oficina`). **No están**, y no por olvido: dos esperan a la consulta del SIA y dos a una fuente
+que traiga oficinas —`docs/fuentes.md` dice que la descarga en bloque no las incluye—. Una
+herramienta que no puede responder no se expone, y una que inventara direcciones sería peor que
+ninguna.
 
 **`data update` no se expone nunca**: descarga, escribe y la decide la persona. El registro rechaza
 cualquier herramienta con `Mutating: true`, así que no puede colarse.
