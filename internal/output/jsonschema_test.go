@@ -91,6 +91,15 @@ func TestGoldenValidatesAgainstSchemas(t *testing.T) {
 	if err := validateAgainst(parseJSONValue(t, mustRenderEnvelope(t, populatedDataEnvelope())), success); err != nil {
 		t.Errorf("populated data envelope violates envelope.schema.json: %v", err)
 	}
+	// UNIT-01: the unit goldens are the real --json bytes of a show and of a
+	// tree, so the unit payload travels validated against the schema beside
+	// the three it shares the object contract with — including a tree whose
+	// first step is declared by its child but absent from the snapshot.
+	for _, name := range []string{"cmd-unit-show-envelope.json", "cmd-unit-tree-envelope.json"} {
+		if err := validateAgainst(parseJSONValue(t, mustGolden(t, name)), success); err != nil {
+			t.Errorf("%s violates envelope.schema.json: %v", name, err)
+		}
+	}
 }
 
 // populatedCalendarEnvelope is the calendar twin of populatedEnvelope:
