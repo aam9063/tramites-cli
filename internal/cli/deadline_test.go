@@ -256,3 +256,47 @@ func TestDeadlineRequiresTheFlags(t *testing.T) {
 		t.Errorf("error = %v, want the required-flags message", err)
 	}
 }
+
+// TestDeadlineJSONMissingNamesYearAndScope is the mirror of the calendar
+// command's test for REF-02: the deadline failure names the year and the
+// territory that lack a calendar, and still names the day it could not answer,
+// instead of the engine's day-only warning.
+func TestDeadlineJSONMissingNamesYearAndScope(t *testing.T) {
+	_, err := runDeadline(t, "deadline", "--json", "--from", "2027-03-10",
+		"--amount", "3", "--unit", "business_days", "--scope", "region:AN")
+	if err == nil {
+		t.Fatal("nil error, want the calendar_missing failure")
+	}
+	var e errs.Error
+	if !errIs(err, &e) || e.Type != errs.TypeCalendarMissing {
+		t.Fatalf("error = %v, want calendar_missing", err)
+	}
+	if e.ExitCode != errs.ExitNotFound {
+		t.Errorf("exit code = %d, want 4", e.ExitCode)
+	}
+	for _, want := range []string{"2027", "region:AN", "2027-03-11"} {
+		if !strings.Contains(e.Message, want) {
+			t.Errorf("message = %q, want %q named", e.Message, want)
+		}
+	}
+}
+
+// TestDeadlineTwoScopesNameBothMissing keeps the multi-scope case honest: with
+// two territories and no calendar for the year, both are named, never only the
+// first (REF-02).
+func TestDeadlineTwoScopesNameBothMissing(t *testing.T) {
+	_, err := runDeadline(t, "deadline", "--json", "--from", "2028-01-10",
+		"--amount", "3", "--unit", "business_days", "--scope", "state,region:AN")
+	if err == nil {
+		t.Fatal("nil error, want the calendar_missing failure")
+	}
+	var e errs.Error
+	if !errIs(err, &e) || e.Type != errs.TypeCalendarMissing {
+		t.Fatalf("error = %v, want calendar_missing", err)
+	}
+	for _, want := range []string{"2028", "state", "region:AN"} {
+		if !strings.Contains(e.Message, want) {
+			t.Errorf("message = %q, want %q named", e.Message, want)
+		}
+	}
+}

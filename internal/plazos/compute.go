@@ -266,6 +266,12 @@ type Result struct {
 	// input_rejected), so the refusal says exactly what it declined.
 	Extension *ExtensionRecord
 	Warnings  []string // extra explanations the caller must surface
+	// Unanswered are the days the calendar could not answer for, in the
+	// order they were hit; it stays empty when every day was answered.
+	// It is structural context for the caller — the app layer names the
+	// year and the scope that lack a transcription from it (REF-02) —
+	// and is never mapped into the JSON envelope.
+	Unanswered []Date
 }
 
 // ExtensionCap is the maximum extension art. 32.1 admits for a deadline:
@@ -467,9 +473,9 @@ func hoursCount(in Input, articles []string, start DateTime) Result {
 		Skipped:  []SkippedDay{},
 		Warnings: []string{},
 	}
-	deadlineAt, why := hoursWalk(in, &res, start)
+	deadlineAt, unanswered, why := hoursWalk(in, &res, start)
 	if why != "" {
-		return withCalendarMissing(res, why)
+		return withCalendarMissing(res, why, unanswered)
 	}
 	res.DeadlineAt = &deadlineAt
 	res.Status = StatusComputed
@@ -481,16 +487,16 @@ func hoursCount(in Input, articles []string, start DateTime) Result {
 // on every non-working day (recorded in res.Skipped with motive and
 // source) and continues at 00:00 of the next day. The count starts at the
 // very trigger instant. It returns the closing instant and, when the
-// calendar cannot answer for some day, an explanatory warning instead (no
-// deadline may ever be invented then).
-func hoursWalk(in Input, res *Result, start DateTime) (DateTime, string) {
+// calendar cannot answer for some day, that day plus an explanatory
+// warning instead (no deadline may ever be invented then).
+func hoursWalk(in Input, res *Result, start DateTime) (DateTime, Date, string) {
 	remaining := in.Amount * 60 // art. 30.1 counts hour by hour, minute by minute
 	day := start.On
 	cursor := start.Time.Hour*60 + start.Time.Minute
 	for {
 		verdict, ok := in.dayOff(day)
 		if !ok {
-			return DateTime{}, "the calendar cannot say whether " + day.String() + " is working"
+			return DateTime{}, day, "the calendar cannot say whether " + day.String() + " is working"
 		}
 		if verdict.NonWorking {
 			// A non-working day has no working hours at all: the clock does
@@ -508,9 +514,9 @@ func hoursWalk(in Input, res *Result, start DateTime) (DateTime, string) {
 				// the boundary 24:00 of the working day, written as 00:00 of
 				// the next civil day whatever that next day is (the marked
 				// interpretation recorded in case plz26).
-				return DateTime{On: day.AddDays(1)}, ""
+				return DateTime{On: day.AddDays(1)}, Date{}, ""
 			}
-			return DateTime{On: day, Time: TimeOfDay{Hour: total / 60, Minute: total % 60}}, ""
+			return DateTime{On: day, Time: TimeOfDay{Hour: total / 60, Minute: total % 60}}, Date{}, ""
 		}
 		remaining -= ahead
 		day = day.AddDays(1)
@@ -575,7 +581,7 @@ func computeFiling(in Input) Result {
 			Rule:     strings.Join([]string{article31_2b, article30_1}, " + "),
 			Skipped:  []SkippedDay{},
 			Warnings: []string{},
-		}, "the calendar cannot say whether the filing day "+in.FiledAt.On.String()+" is working, so the engine cannot say which row of docs/plazos.md §3.2 the entry falls in")
+		}, "the calendar cannot say whether the filing day "+in.FiledAt.On.String()+" is working, so the engine cannot say which row of docs/plazos.md §3.2 the entry falls in", in.FiledAt.On)
 	case "", UnitBusinessDay:
 		// The exercised paths: the case files give the underlying deadline
 		// day without a unit, and deadlines in working days are what letter
@@ -599,7 +605,7 @@ func computeFiling(in Input) Result {
 	for {
 		verdict, ok := lookup(in.Calendar, day)
 		if !ok {
-			return withCalendarMissing(res, "the calendar cannot say whether "+day.String()+" is working")
+			return withCalendarMissing(res, "the calendar cannot say whether "+day.String()+" is working", day)
 		}
 		if !verdict.NonWorking {
 			break
@@ -955,7 +961,7 @@ func applyExtension(in Input, base Result, capAmount int) Result {
 			if !ok {
 				res.Articles = base.Articles
 				res.Rule = strings.Join(base.Articles, " + ")
-				return withCalendarMissing(res, "the calendar cannot say whether "+day.String()+" is working")
+				return withCalendarMissing(res, "the calendar cannot say whether "+day.String()+" is working", day)
 			}
 			if verdict.NonWorking {
 				res.Skipped = append(res.Skipped, SkippedDay{Date: day, Motive: verdict.Motive, Source: sourceOf(verdict, "calendar"), Phase: phaseExtension})
@@ -970,11 +976,12 @@ func applyExtension(in Input, base Result, capAmount int) Result {
 		// after the original deadline; art. 30.5 pushes a non-working last
 		// day, as the base count did.
 		var why string
-		deadline, res, extended, why = pushToWorkingDay(in, res, original.AddDays(ext.Amount))
+		var unanswered Date
+		deadline, res, extended, why, unanswered = pushToWorkingDay(in, res, original.AddDays(ext.Amount))
 		if why != "" {
 			res.Articles = base.Articles
 			res.Rule = strings.Join(base.Articles, " + ")
-			return withCalendarMissing(res, why)
+			return withCalendarMissing(res, why, unanswered)
 		}
 		for i := range res.Skipped {
 			if res.Skipped[i].Phase == "" {
@@ -1073,7 +1080,7 @@ func computeBusinessDays(in Input, startsOn Date, articles []string) Result {
 	for counted < in.Amount {
 		verdict, ok := in.dayOff(day)
 		if !ok {
-			return withCalendarMissing(res, "the calendar cannot say whether "+day.String()+" is working")
+			return withCalendarMissing(res, "the calendar cannot say whether "+day.String()+" is working", day)
 		}
 		if verdict.NonWorking {
 			res.Skipped = append(res.Skipped, SkippedDay{Date: day, Motive: verdict.Motive, Source: sourceOf(verdict, "calendar")})
@@ -1101,9 +1108,9 @@ func computeNaturalDays(in Input, startsOn Date, articles []string) Result {
 	// Counted day number k is the civil date OccurredOn + k, so the
 	// nominal deadline of an Amount of natural days is OccurredOn + Amount.
 	nominal := in.OccurredOn.AddDays(in.Amount)
-	deadline, res, extended, why := pushToWorkingDay(in, res, nominal)
+	deadline, res, extended, why, unanswered := pushToWorkingDay(in, res, nominal)
 	if why != "" {
-		return withCalendarMissing(res, why)
+		return withCalendarMissing(res, why, unanswered)
 	}
 	return finishComputed(res, deadline, extended, articles)
 }
@@ -1122,9 +1129,9 @@ func computeMonthsYears(in Input, articles []string) Result {
 	res := baseResult(articles, in.OccurredOn.AddDays(1))
 
 	nominal := anchoredDeadline(in.OccurredOn, in.Amount, in.Unit)
-	deadline, res, extended, why := pushToWorkingDay(in, res, nominal)
+	deadline, res, extended, why, unanswered := pushToWorkingDay(in, res, nominal)
 	if why != "" {
-		return withCalendarMissing(res, why)
+		return withCalendarMissing(res, why, unanswered)
 	}
 	return finishComputed(res, deadline, extended, articles)
 }
@@ -1134,18 +1141,19 @@ func computeMonthsYears(in Input, articles []string) Result {
 // and source and the deadline moves to the next civil day, until it
 // reaches the first working day. It returns the final deadline, the result
 // with the skipped walk filled in, whether art. 30.5 fired (so it can be
-// cited in Articles), and an explanatory warning when the calendar cannot
-// answer (ok false — in that case no deadline may ever be reported).
-func pushToWorkingDay(in Input, res Result, nominal Date) (Date, Result, bool, string) {
+// cited in Articles), and — when the calendar cannot answer (ok false, in
+// that case no deadline may ever be reported) — an explanatory warning
+// plus the day it could not answer for.
+func pushToWorkingDay(in Input, res Result, nominal Date) (Date, Result, bool, string, Date) {
 	extended := false
 	deadline := nominal
 	for {
 		verdict, ok := in.dayOff(deadline)
 		if !ok {
-			return Date{}, res, extended, "the calendar cannot say whether " + deadline.String() + " is working"
+			return Date{}, res, extended, "the calendar cannot say whether " + deadline.String() + " is working", deadline
 		}
 		if !verdict.NonWorking {
-			return deadline, res, extended, ""
+			return deadline, res, extended, "", Date{}
 		}
 		extended = true
 		res.Skipped = append(res.Skipped, SkippedDay{Date: deadline, Motive: verdict.Motive, Source: sourceOf(verdict, "calendar")})
@@ -1182,10 +1190,13 @@ func baseResult(articles []string, startsOn Date) Result {
 }
 
 // withCalendarMissing turns a partial result into the explicit
-// calendar_missing outcome: no deadline is invented (AGENTS.md §9).
-func withCalendarMissing(res Result, why string) Result {
+// calendar_missing outcome: no deadline is invented (AGENTS.md §9). day is
+// the day the calendar could not answer for, recorded in Unanswered so the
+// caller can name year and scope without parsing the warning (REF-02).
+func withCalendarMissing(res Result, why string, day Date) Result {
 	res.Status = StatusCalendarMissing
 	res.Deadline = nil
+	res.Unanswered = append(res.Unanswered, day)
 	res.Warnings = append(res.Warnings, "calendar_missing: "+why)
 	return res
 }
