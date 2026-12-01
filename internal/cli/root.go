@@ -33,6 +33,7 @@ advice.`,
 	c.AddCommand(NewDeadlineCommand())
 	c.AddCommand(NewCalendarCommand())
 	c.AddCommand(NewDataCommand())
+	c.AddCommand(NewUnitCommand())
 	c.AddCommand(NewDocsCommand())
 	c.AddCommand(NewMCPCommand())
 	return c

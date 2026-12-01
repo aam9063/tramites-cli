@@ -1,0 +1,33 @@
+Unidad - Subdirección General de Ejemplo      Dir3 E03168302
+
+  Dir3:             E03168302
+  Nombre:           Subdirección General de Ejemplo
+  Nivel:            3
+  Administración:   1
+  Tipo de entidad:  MN
+  Estado:           V
+  Alta oficial:     01/12/24
+  NIF/CIF:          S2830001A
+  Superior:         Dirección General de Ejemplo (E03168301)
+  Principal:        Ministerio de Hacienda y Ejemplo
+                    (EA0008567)
+  EDP:              Ministerio de Hacienda y Ejemplo
+                    (EA0008567)
+
+  Jerarquía - de la raíz a la unidad:
+
+    Dir3       Unidad                 En la instantánea
+    E00000001  Unidad desaparecida    no - fuera de la
+                                      instantánea
+    EA0008567  Ministerio de          sí
+               Hacienda y Ejemplo
+    E03168301  Dirección General de   sí
+               Ejemplo
+    E03168302  Subdirección General   sí
+               de Ejemplo
+
+Origen de los datos: Agencia Estatal de Administración
+Digital del Ministerio para la Transformación Digital y de
+la Función Pública - datos del 30 nov 2026
+Proyecto independiente, sin vinculación con ninguna
+Administración.

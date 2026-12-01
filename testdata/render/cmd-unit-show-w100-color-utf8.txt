@@ -1,0 +1,17 @@
+[1;38;2;230;182;115mUnidad · Subdirección General de Ejemplo                                              [0m[38;2;126;135;145mDir3 E03168302[0m
+
+  [38;2;126;135;145mDir3:           [0m  E03168302
+  [38;2;126;135;145mNombre:         [0m  Subdirección General de Ejemplo
+  [38;2;126;135;145mNivel:          [0m  3
+  [38;2;126;135;145mAdministración: [0m  1
+  [38;2;126;135;145mTipo de entidad:[0m  MN
+  [38;2;126;135;145mEstado:         [0m  V
+  [38;2;126;135;145mAlta oficial:   [0m  01/12/24
+  [38;2;126;135;145mNIF/CIF:        [0m  S2830001A
+  [38;2;126;135;145mSuperior:       [0m  Dirección General de Ejemplo (E03168301)
+  [38;2;126;135;145mPrincipal:      [0m  Ministerio de Hacienda y Ejemplo (EA0008567)
+  [38;2;126;135;145mEDP:            [0m  Ministerio de Hacienda y Ejemplo (EA0008567)
+
+[38;2;126;135;145mOrigen de los datos: Agencia Estatal de Administración Digital del Ministerio para la Transformación[0m
+[38;2;126;135;145mDigital y de la Función Pública · datos del 30 nov 2026[0m
+[38;2;126;135;145mProyecto independiente, sin vinculación con ninguna Administración.[0m
