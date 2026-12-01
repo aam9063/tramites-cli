@@ -106,7 +106,7 @@ func writeCommand(b *strings.Builder, c *cobra.Command) {
 		writeParagraph(b, c.Long)
 	}
 
-	writeSection(b, "Uso", []string{"`" + c.UseLine() + "`"})
+	writeSection(b, "Uso", quoted(useLines(c)))
 
 	var children []string
 	for _, child := range productCommands(c) {
@@ -159,6 +159,38 @@ func writeSection(b *strings.Builder, title string, items []string) {
 		}
 	}
 	b.WriteString("\n")
+}
+
+// useLines is the usage of a command derived from the tree alone. cobra's own
+// UseLine depends on the command having run -- before Execute it has not merged
+// the persistent flags -- so the document would change with the order of the
+// calls that produced it. The forms are the ones cobra prints: the command with
+// its flags, and the command with its subcommands.
+func useLines(c *cobra.Command) []string {
+	base := c.CommandPath()
+	if rest := strings.TrimSpace(strings.TrimPrefix(c.Use, c.Name())); rest != "" {
+		base += " " + rest
+	}
+	lines := []string{base}
+	if !strings.Contains(base, "[flags]") && hasFlags(c) {
+		lines[0] = base + " [flags]"
+	}
+	if len(productCommands(c)) > 0 {
+		lines = append(lines, c.CommandPath()+" [command]")
+	}
+	return lines
+}
+
+func hasFlags(c *cobra.Command) bool {
+	return len(collect(c.NonInheritedFlags()))+len(collect(c.InheritedFlags())) > 0
+}
+
+func quoted(lines []string) []string {
+	out := make([]string, len(lines))
+	for i, line := range lines {
+		out[i] = "`" + line + "`"
+	}
+	return out
 }
 
 func bulletWithSummary(name, summary string) string {
