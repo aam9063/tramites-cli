@@ -25,7 +25,7 @@ import (
 
 // RegisteredTools is the read-only set this build serves.
 func RegisteredTools() []Tool {
-	return []Tool{deadlineTool(), calendarTool(), dataStatusTool()}
+	return []Tool{deadlineTool(), calendarTool(), dataStatusTool(), unitTool()}
 }
 
 // deadlineTool mirrors `tramites deadline --json`.
@@ -108,6 +108,33 @@ type dataStatusInput struct{}
 
 func dataStatusHandler(_ context.Context, _ *sdk.CallToolRequest, _ *dataStatusInput) (*sdk.CallToolResult, any, error) {
 	res, err := app.DataStatus(app.DataStatusInput{})
+	if err != nil {
+		return errorResult(err), nil, nil
+	}
+	return envelopeResult(res.Envelope())
+}
+
+// unitTool mirrors `tramites unit show --json`, and `unit tree --json` when the
+// caller asks for the hierarchy.
+func unitTool() Tool {
+	const name = "ver_unidad"
+	const description = `Devuelve una unidad orgánica del directorio DIR3 local por su identificador: nivel, administración, tipo de entidad, estado, alta oficial, NIF y sus unidades superior, principal y EDP, todo literal de la fuente. Con tree=true añade la jerarquía de la raíz a la unidad, marcando cualquier ancestro que no esté en la instantánea en vez de inventarlo. Responde con el mismo JSON que "tramites unit show --json" (o "tramites unit tree --json" con tree). Sin instantánea devuelve data_missing y con un identificador desconocido not_found, ambos con su pista.`
+	return Tool{
+		Name:        name,
+		Description: description,
+		Register: func(s *sdk.Server) {
+			sdk.AddTool(s, &sdk.Tool{Name: name, Description: description}, unitHandler)
+		},
+	}
+}
+
+type unitInput struct {
+	Dir3 string `json:"dir3" jsonschema:"identificador DIR3 de la unidad orgánica (C_ID_UD_ORGANICA), por ejemplo E03168302"`
+	Tree bool   `json:"tree,omitempty" jsonschema:"true para añadir la jerarquía de la raíz a la unidad, como tramites unit tree"`
+}
+
+func unitHandler(_ context.Context, _ *sdk.CallToolRequest, in *unitInput) (*sdk.CallToolResult, any, error) {
+	res, err := app.Unit(app.UnitInput{Dir3: in.Dir3, WithTree: in.Tree})
 	if err != nil {
 		return errorResult(err), nil, nil
 	}
