@@ -157,6 +157,32 @@ func TestDeadlineMissingCalendarEndsInCalendarMissing(t *testing.T) {
 	}
 }
 
+// REF-02: the calendar_missing message of deadline names the year and the
+// scope that lack a transcription (§6.3), the way the calendar command's
+// own message does, and keeps the day the engine could not answer for.
+func TestDeadlineMissingCalendarNamesYearAndScope(t *testing.T) {
+	_, err := Deadline(DeadlineInput{
+		From:   "2027-03-10",
+		Amount: 10,
+		Unit:   "business_days",
+		Scopes: []string{"region:AN"},
+	})
+	if err == nil {
+		t.Fatal("Deadline: nil error, want calendar_missing")
+	}
+	e, ok := err.(errs.Error) //nolint:errorlint // the constructor returns the concrete type
+	if !ok || e.Type != errs.TypeCalendarMissing {
+		t.Fatalf("error = %v (%T), want type calendar_missing", err, err)
+	}
+	// The day is the first unanswered one: what the message named before
+	// this change (the first counted day, art. 30.3), kept as it was.
+	for _, want := range []string{"2027", "region:AN", "2027-03-11"} {
+		if !strings.Contains(e.Message, want) {
+			t.Errorf("message %q must name %s", e.Message, want)
+		}
+	}
+}
+
 func TestDeadlineMonthsAnchorsAndPushesOffANonWorkingDay(t *testing.T) {
 	// The analogue of plz07 + plz10 + plz14 with the real calendars:
 	// one month from 2027-01-31 anchors at the nonexistent 31 February,

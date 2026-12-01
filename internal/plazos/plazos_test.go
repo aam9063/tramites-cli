@@ -74,6 +74,62 @@ func TestBodyCalendarMissingRefusesDeadline(t *testing.T) {
 	}
 }
 
+// REF-02: the engine hands over, structurally, the day it could not
+// resolve, so the app layer can name the year and the scope that lack a
+// transcription without parsing the warning text.
+func TestCalendarMissingRecordsUnansweredDay(t *testing.T) {
+	res := Compute(Input{
+		Trigger:    TriggerNotification,
+		OccurredOn: Date{Year: 2031, Month: 3, Day: 3},
+		Amount:     5,
+		Unit:       UnitBusinessDay,
+		Calendar:   missingCalendar{},
+	})
+	if res.Status != StatusCalendarMissing {
+		t.Fatalf("want status %q, got %q", StatusCalendarMissing, res.Status)
+	}
+	// The first day the walk asks about is the day after the trigger
+	// (art. 30.3): exactly that day is the one the calendar could not
+	// answer for, and nothing else.
+	if want := (Date{Year: 2031, Month: 3, Day: 4}); len(res.Unanswered) != 1 || res.Unanswered[0] != want {
+		t.Errorf("Unanswered = %v, want exactly [%s]", res.Unanswered, want)
+	}
+
+	t.Run("every day answered leaves it empty", func(t *testing.T) {
+		res := Compute(Input{
+			Trigger:    TriggerNotification,
+			OccurredOn: Date{Year: 2031, Month: 3, Day: 3},
+			Amount:     5,
+			Unit:       UnitBusinessDay,
+			Calendar:   fixtureCalendar{excludedWeekdays: weekdaySet([]string{"saturday", "sunday"})},
+		})
+		if res.Status != StatusComputed {
+			t.Fatalf("want status %q, got %q", StatusComputed, res.Status)
+		}
+		if len(res.Unanswered) != 0 {
+			t.Errorf("Unanswered = %v, want empty when every day was answered", res.Unanswered)
+		}
+	})
+}
+
+// The filing-day miss of docs/plazos.md §3.2 (art. 31.2, hours deadline,
+// calendar unable to answer for the filing day) records the filing day
+// itself as the unanswered day.
+func TestFilingCalendarMissingRecordsFilingDay(t *testing.T) {
+	res := Compute(Input{
+		Trigger: TriggerElectronicFiling,
+		FiledAt: DateTime{On: Date{Year: 2031, Month: 3, Day: 3}, Time: TimeOfDay{Hour: 10}},
+		Amount:  1,
+		Unit:    UnitHour,
+	})
+	if res.Status != StatusCalendarMissing {
+		t.Fatalf("want status %q, got %q", StatusCalendarMissing, res.Status)
+	}
+	if want := (Date{Year: 2031, Month: 3, Day: 3}); len(res.Unanswered) != 1 || res.Unanswered[0] != want {
+		t.Errorf("Unanswered = %v, want exactly the filing day [%s]", res.Unanswered, want)
+	}
+}
+
 func TestRefusedInputs(t *testing.T) {
 	cal := fixtureCalendar{excludedWeekdays: weekdaySet([]string{"saturday", "sunday"})}
 

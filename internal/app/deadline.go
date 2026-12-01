@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -277,12 +278,10 @@ func Deadline(in DeadlineInput) (DeadlineResult, error) {
 	switch res.Status {
 	case plazos.StatusComputed, plazos.StatusComputedWithExternalRule:
 	case plazos.StatusCalendarMissing:
-		// The engine prefixes its own notices with the status token; the
-		// §6.3 envelope already carries the type, so the message stays the
-		// plain fact: which day could not be answered.
-		message := strings.Join(res.Warnings, "; ")
-		message = strings.TrimPrefix(message, string(plazos.StatusCalendarMissing)+": ")
-		return DeadlineResult{}, errs.CalendarMissing(message, hintCalendarMissing)
+		// The §6.3 envelope already carries the type, so the message stays
+		// the plain fact: which year and territory lack a transcription,
+		// and which day could not be answered (REF-02).
+		return DeadlineResult{}, errs.CalendarMissing(calendarMissingMessage(loaded, scopes, res), hintCalendarMissing)
 	default:
 		return DeadlineResult{}, errs.Internal(
 			fmt.Sprintf("the engine returned status %s, which this command cannot produce: %s",
@@ -293,6 +292,49 @@ func Deadline(in DeadlineInput) (DeadlineResult, error) {
 }
 
 // failedInternal guard for wireCalendars errors.
+
+// calendarMissingMessage composes the §6.3 message of a deadline
+// calendar_missing failure (REF-02): the years the engine could not get
+// answered and the entered scopes that lack a transcribed calendar for
+// them — named through the same coverage check the calendar command names
+// its own failures with (yearCovered), never a second rule — plus the
+// first unanswered day, which is the information the message carried
+// before REF-02. Without an unanswered day, or when no entered scope
+// lacks the coverage the message would name, the engine's own warning
+// stands rather than a guessed year or scope.
+func calendarMissingMessage(loaded []loadedCalendar, scopes []string, res plazos.Result) string {
+	engineWarning := strings.TrimPrefix(strings.Join(res.Warnings, "; "), string(plazos.StatusCalendarMissing)+": ")
+	if len(res.Unanswered) == 0 {
+		return engineWarning
+	}
+	years := make([]int, 0, len(res.Unanswered))
+	seenYear := map[int]bool{}
+	for _, d := range res.Unanswered {
+		if !seenYear[d.Year] {
+			seenYear[d.Year] = true
+			years = append(years, d.Year)
+		}
+	}
+	sort.Ints(years)
+	missing := make([]string, 0, len(scopes))
+	for _, token := range scopes {
+		for _, year := range years {
+			if !yearCovered(loaded, token, year) {
+				missing = append(missing, token)
+				break
+			}
+		}
+	}
+	if len(missing) == 0 {
+		return engineWarning
+	}
+	yearTokens := make([]string, len(years))
+	for i, y := range years {
+		yearTokens[i] = strconv.Itoa(y)
+	}
+	return fmt.Sprintf("no non-working-day calendar is transcribed for %s in %s, so the engine cannot say whether %s is working",
+		strings.Join(yearTokens, ", "), strings.Join(missing, ", "), res.Unanswered[0].String())
+}
 
 // wiredScope is one requested territory with its consultation chain.
 type wiredScope struct {
