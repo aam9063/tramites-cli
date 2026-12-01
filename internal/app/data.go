@@ -263,7 +263,7 @@ func DataUpdate(in DataUpdateInput) (DataResult, error) {
 
 	fetch := in.Fetch
 	if fetch == nil {
-		fetch = source.NewHTTPFetcher(programVersion())
+		fetch = source.NewHTTPFetcher(ProgramVersion())
 	}
 	if st == nil {
 		st, err = store.Open(DatabasePath(dir))
@@ -552,10 +552,11 @@ func sameCivilDay(a, b time.Time) bool {
 	return civilDaysBetween(a, b) == 0
 }
 
-// programVersion is the version the honest User-Agent of §2.5 carries:
+// ProgramVersion is the version the honest User-Agent of §2.5 carries, and the
+// one the MCP server reports to a client (MCP-01):
 // the module version the binary was built from, or "dev" when the
 // build record carries none.
-func programVersion() string {
+func ProgramVersion() string {
 	info, ok := debug.ReadBuildInfo()
 	if !ok || strings.TrimSpace(info.Main.Version) == "" {
 		return "dev"

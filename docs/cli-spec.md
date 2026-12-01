@@ -53,6 +53,7 @@ advice.
 - `deadline` — Compute an administrative deadline and explain every step of the
   count
 - `docs` — Reference documentation generated from this binary
+- `mcp` — Serve the read-only tools over MCP (stdio)
 
 **Flags**
 
@@ -284,6 +285,33 @@ and it is not legal advice.
   fail with spec_outdated (exit code 8) when they differ
 - `--file string` (predeterminado: docs/cli-spec.md) — path of the document
   --check compares; alone, without --check, it is a usage error
+
+**Flags globales**
+
+- `--json` — print one JSON value (success or error envelope) instead of
+  readable text
+
+## `tramites mcp`
+
+Serve the read-only tools over MCP (stdio)
+
+Serve the local reference over the Model Context Protocol, on stdin and
+stdout, with no port and no token: point a client at "tramites mcp" and it
+discovers the tools by itself.
+
+Every tool answers with the same JSON the equivalent --json command serves, and
+nothing here writes: no tool files, signs or changes anything, and the snapshot
+download is not exposed — it is a decision for the person, taken in the CLI.
+
+The tools arrive with the use cases they mirror: this build serves the server
+and its registry, and the business tools land as their commands do.
+
+It is an independent project, not affiliated with any Administration,
+and it is not legal advice.
+
+**Uso**
+
+- `tramites mcp [flags]`
 
 **Flags globales**
 

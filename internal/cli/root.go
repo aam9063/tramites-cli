@@ -34,5 +34,6 @@ advice.`,
 	c.AddCommand(NewCalendarCommand())
 	c.AddCommand(NewDataCommand())
 	c.AddCommand(NewDocsCommand())
+	c.AddCommand(NewMCPCommand())
 	return c
 }

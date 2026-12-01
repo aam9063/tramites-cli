@@ -1,0 +1,89 @@
+package cli
+
+import (
+	"bytes"
+	"io"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/aam9063/tramites-cli/internal/output"
+)
+
+// TestMCPCommandAnswersToolsListOverStdin is the session test AGENTS.md §5.1 asks
+// for, over the real command: the CLI wires the streams, the server answers on
+// the stdout internal/output owns, and the listing carries no tool that writes.
+//
+// The input stays open on purpose. The protocol's connection lives as long as the
+// client keeps it: a client that hangs up immediately after writing its request
+// gets no answer, so the test drives it the way a real one does and closes at the
+// end.
+func TestMCPCommandAnswersToolsListOverStdin(t *testing.T) {
+	requests := strings.Join([]string{
+		`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"probe","version":"1"}}}`,
+		`{"jsonrpc":"2.0","method":"notifications/initialized"}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`,
+	}, "\n") + "\n"
+
+	inR, inW := io.Pipe()
+	outR, outW := io.Pipe()
+	restore := output.Stdout
+	output.Stdout = outW
+	t.Cleanup(func() { output.Stdout = restore })
+
+	answered := make(chan string, 1)
+	go func() {
+		var sb strings.Builder
+		buf := make([]byte, 4096)
+		for {
+			n, err := outR.Read(buf)
+			if n > 0 {
+				sb.Write(buf[:n])
+				if strings.Contains(sb.String(), `"tools"`) {
+					answered <- sb.String()
+					return
+				}
+			}
+			if err != nil {
+				answered <- sb.String()
+				return
+			}
+		}
+	}()
+
+	root := NewRootCommand()
+	root.SetIn(inR)
+	root.SetErr(&bytes.Buffer{})
+	root.SetOut(&bytes.Buffer{})
+	root.SetArgs([]string{"mcp"})
+
+	done := make(chan error, 1)
+	go func() { done <- root.Execute() }()
+	go func() { _, _ = io.WriteString(inW, requests) }()
+
+	var got string
+	select {
+	case got = <-answered:
+	case <-time.After(20 * time.Second):
+		t.Fatal("the server answered nothing within 20s")
+	}
+	if !strings.Contains(got, `"id":1`) {
+		t.Errorf("the server did not answer initialize; stdout was %q", got)
+	}
+	if !strings.Contains(got, `"tools"`) {
+		t.Errorf("the server did not answer tools/list; stdout was %q", got)
+	}
+	if strings.Contains(got, "data_update") {
+		t.Errorf("the listing exposes the download: %q", got)
+	}
+
+	_ = inW.Close()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Errorf("tramites mcp returned %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Error("the command did not return after the client hung up")
+	}
+}
