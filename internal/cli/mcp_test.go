@@ -16,6 +16,11 @@ import (
 // for, over the real command: the CLI wires the streams, the server answers on
 // the stdout internal/output owns, and the listing carries no tool that writes.
 //
+// NOTE: the harness swaps the package-level output.Stdout, so the tests that use
+// it must not run in parallel with one another (no t.Parallel here). The global
+// is how internal/output keeps a single owner of stdout; the price is that a
+// parallel test would race it, and the native review flagged exactly that.
+//
 // The input stays open on purpose. The protocol's connection lives as long as the
 // client keeps it: a client that hangs up immediately after writing its request
 // gets no answer, so the test drives it the way a real one does and closes at the
