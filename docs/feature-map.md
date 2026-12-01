@@ -77,3 +77,15 @@ mapa.
 - Fuente: ninguna; describe el binario, no consulta datos.
 - Esquema: ninguno nuevo; el rechazo de `--json` usa `schemas/error-envelope.schema.json`.
 - Trampas conocidas: el documento no lista `help`, `completion` ni `-h/--help` —los añade el framework de comandos— y lo dice en su cabecera; no lleva versión ni fecha, para que el gate solo hable cuando cambian los comandos; el ancho es fijo (80 celdas) y no el de la terminal, porque la comprobación necesita una forma canónica del documento; añadir un comando sin regenerar pone el CI en rojo, que es justo el objetivo.
+
+## mcp (MCP-01)
+
+- Qué es (para el usuario): sirve la referencia local por el **Model Context Protocol** en stdio, para que un agente (Claude, Cursor, Codex, Pi) pregunte por trámites, oficinas y plazos sin aprender la CLI.
+- Subfuncionalidades: `tramites mcp` arranca el servidor sin puerto ni token y anuncia en sus instrucciones el aviso de siempre; **tres** herramientas de solo lectura —`calcular_plazo`, `dias_inhabiles`, `estado_datos`— que responden con **el mismo JSON** que el comando `--json` equivalente (misma función de `internal/output`, paridad de bytes fijada por test); los errores viajan como el sobre de §6.3 marcado `isError`; `--json` se rechaza con `usage` (código 2) porque el protocolo lleva sus propios mensajes.
+- Cómo se llega: `tramites mcp` (stdio). `docs/mcp.md` tiene la sonda de tres mensajes y la configuración de cliente.
+- Herramienta MCP equivalente: es la presentación MCP.
+- Vista de la TUI y tecla: no aplica (la TUI es otra presentación; llega con TUI-*).
+- Código: internal/mcp/registry.go (registro que rechaza `Mutating: true`, nombre vacío o duplicado), internal/mcp/server.go (servidor con los streams inyectados y las instrucciones), internal/mcp/tools.go (las tres herramientas), internal/cli/mcp.go (cableado: pasa `cmd.InOrStdin()` y `output.Stdout`), internal/cli/contract_parity_test.go (paridad con `--json`), `github.com/modelcontextprotocol/go-sdk v1.9.0` en `go.mod`.
+- Fuente: ninguna propia; reutiliza los casos de uso de `internal/app` y el contrato JSON ya hecho.
+- Esquema: el del comando espejado (`schemas/envelope.schema.json`, v2). Las herramientas no añaden esquema propio: los esquemas como resources son MCP-03.
+- Trampas conocidas: el servidor cierra la sesión al ver **EOF** y descarta las respuestas pendientes, así que `printf ... | tramites mcp` devuelve vacío y parece que no arranca —la sonda tiene que mantener el stdin abierto, y así lo dice `docs/mcp.md`—; `internal/mcp` no nombra `os.Stdout` ni imprime: recibe los streams, y por eso la restricción dura «stdout solo desde `internal/output`» se cumple sin excepción; `data update` no se expone y el registro no admite una herramienta que escriba; las cinco herramientas restantes de `ARRANQUE.md` §6.6 no existen porque sus comandos no existen (SIA bloqueado, `office`/`unit` sin caso de uso).
