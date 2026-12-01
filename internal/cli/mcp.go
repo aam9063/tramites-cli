@@ -43,7 +43,7 @@ and it is not legal advice.`,
 					"tramites mcp speaks JSON-RPC on its own stream, so --json has no meaning here.",
 					"Drop --json: the protocol carries its own messages, and each tool already answers with the JSON envelope.")
 			}
-			reg, err := mcp.NewRegistry()
+			reg, err := mcp.NewRegistry(mcp.RegisteredTools()...)
 			if err != nil {
 				return err
 			}
