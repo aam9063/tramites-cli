@@ -45,11 +45,11 @@ mapa.
 ## tramites (comando raíz)
 
 - Qué es (para el usuario): punto de entrada del binario: `tramites` imprime su ayuda; los comandos se registran en `internal/cli`.
-- Subfuncionalidades: ayuda de la raíz (`tramites`, `tramites --help`) y el flag persistente `--json`; el árbol lleva ya los comandos `deadline` (CMD-01), `calendar` (CMD-01b) y `data` con sus subcomandos `update` y `status` (CMD-02a).
+- Subfuncionalidades: ayuda de la raíz (`tramites`, `tramites --help`) y el flag persistente `--json`; el árbol lleva ya los comandos `deadline` (CMD-01), `calendar` (CMD-01b), `docs` con su subcomando `spec` (AGENT-01a) y `data` con sus subcomandos `update` y `status` (CMD-02a).
 - Cómo se llega: `./bin/tramites` sin argumentos o `./bin/tramites --help` (cobra); `--json` en la raíz lo heredan todos los comandos.
 - Herramienta MCP equivalente: ninguna todavía (llega con MCP-*).
 - Vista de la TUI y tecla: ninguna todavía (llega con TUI-*; `tramites` sin argumentos solo imprime ayuda validada en esqueleto).
-- Código: cmd/tramites/main.go (bucle de ejecución, escaneo de `--json`, salida por código), internal/cli/root.go (árbol de comandos), internal/model/envelope.go, internal/errs/errs.go, internal/output/envelope.go
+- Código: cmd/tramites/main.go (bucle de ejecución, escaneo de `--json`, salida por código), internal/cli/root.go (árbol de comandos), internal/cli/docs.go (comando `docs`), internal/model/envelope.go, internal/errs/errs.go, internal/output/envelope.go
 - Fuente: ninguna (no consulta datos).
 - Esquema: `schemas/envelope.schema.json`, `schemas/error-envelope.schema.json`; goldens en `testdata/render/`.
 - Trampas conocidas: `--json` solo cambia la salida de los comandos y la del error, no la ayuda (que sale en texto y con código 0). Los mensajes de error del programa van en inglés y los `hint` también, salvo el ejemplo literal de `docs/ARRANQUE.md` §6.3, que se conserva tal cual. No hay código de salida 3.
@@ -57,11 +57,23 @@ mapa.
 ## Contrato de salida (CORE-01, entrega del sobre)
 
 - Qué es (para el usuario): toda salida del programa, con y sin `--json`, pasa por un único sobre con procedencia y avisos; los errores llevan tipo, mensaje, pista y código de salida.
-- Subfuncionalidades: sobre de éxito (`schema_version`, `meta.data_as_of`, `meta.not_affiliated`, `sources[]`, `warnings[]` y, desde REF-01, la carga de cada comando integrada en el nivel superior del mismo objeto); sobre de error (`type`, `message`, `exit_code`, `hint`, sin versión); tabla tipo→código (1, 2, 4, 5, 6, 7, 130).
+- Subfuncionalidades: sobre de éxito (`schema_version`, `meta.data_as_of`, `meta.not_affiliated`, `sources[]`, `warnings[]` y, desde REF-01, la carga de cada comando integrada en el nivel superior del mismo objeto); sobre de error (`type`, `message`, `exit_code`, `hint`, sin versión); tabla tipo→código (1, 2, 4, 5, 6, 7, 8, 130).
 - Cómo se llega: cualquier comando con `--json`; el sobre de error sale con el código que fija la tabla.
 - Herramienta MCP equivalente: el MCP devolverá el mismo sobre (MCP-*).
 - Vista de la TUI y tecla: no aplica; la TUI lee de `internal/app` como todas.
 - Código: internal/model/envelope.go, internal/errs/errs.go, internal/output/envelope.go
 - Fuente: ninguna; es contrato, no dato.
 - Esquema: `schemas/envelope.schema.json`, `schemas/error-envelope.schema.json`.
-- Trampas conocidas: `schema_version` es numérico (`2` desde REF-01: la carga de `deadline` viaja en el sobre; los próximos comandos se fundirán en él igual); el aviso `interrupted` (código 130) no aparece con nombre en `docs/ARRANQUE.md` §6.3 y es el nombre adoptado; `warnings[]` son objetos, no cadenas; el sobre de **error** no lleva `schema_version`: mantiene su `type`/`message`/`exit_code`/`hint` intacto (ARRANQUE §6.3).
+- Trampas conocidas: `schema_version` es numérico (`2` desde REF-01: la carga de `deadline` viaja en el sobre; los próximos comandos se fundirán en él igual); el aviso `interrupted` (código 130) no aparece con nombre en `docs/ARRANQUE.md` §6.3 y es el nombre adoptado; `spec_outdated` (código 8) lo trajo AGENT-01a para «el documento de referencia no coincide con el binario»: es aditivo y no cambia ningún tipo existente; `warnings[]` son objetos, no cadenas; el sobre de **error** no lleva `schema_version`: mantiene su `type`/`message`/`exit_code`/`hint` intacto (ARRANQUE §6.3).
+
+## docs spec (AGENT-01a)
+
+- Qué es (para el usuario): imprime el documento de referencia de la CLI —comandos, flags, cuáles son obligatorios, qué ayuda sirve cada uno— generado del árbol de comandos del propio binario, y comprueba que `docs/cli-spec.md` coincide con él.
+- Subfuncionalidades: `docs spec` imprime el markdown canónico por stdout; `--json` se rechaza con el sobre de error de uso (código 2) porque la referencia es un documento y no una carga JSON.
+- Cómo se llega: `tramites docs spec`; el paso del gate ejecuta el test que genera y compara sin reescribir nada.
+- Herramienta MCP equivalente: ninguna; no es un dato consultable, es documentación del binario.
+- Vista de la TUI y tecla: ninguna.
+- Código: internal/clispec/clispec.go (renderer puro del árbol cobra: comandos en orden alfabético, flags propios y heredados separados, obligatoriedad, predeterminados, ajuste a 80 celdas, cabecera fija), internal/clispec/clispec_test.go, internal/cli/docs.go (comando delgado), internal/cli/docs_test.go, internal/output/width.go (`Wrap`, expuesto para el renderer), docs/cli-spec.md (el documento, generado).
+- Fuente: ninguna; describe el binario, no consulta datos.
+- Esquema: ninguno nuevo; el rechazo de `--json` usa `schemas/error-envelope.schema.json`.
+- Trampas conocidas: el documento no lista `help`, `completion` ni `-h/--help` —los añade el framework de comandos— y lo dice en su cabecera; no lleva versión ni fecha, para que el gate solo hable cuando cambian los comandos; el ancho es fijo (80 celdas) y no el de la terminal, porque la comprobación necesita una forma canónica del documento; añadir un comando sin regenerar pone el CI en rojo, que es justo el objetivo.

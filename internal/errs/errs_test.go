@@ -2,7 +2,7 @@ package errs
 
 import "testing"
 
-// TestConstructorsCarryTheTableRow pins that each of the thirteen §6.3
+// TestConstructorsCarryTheTableRow pins that each of the fourteen §6.3
 // error types builds an Error with exactly the type, exit code and four
 // fields the table names for it, no drift between table and constructors.
 func TestConstructorsCarryTheTableRow(t *testing.T) {
@@ -24,6 +24,7 @@ func TestConstructorsCarryTheTableRow(t *testing.T) {
 		{"blocked", TypeBlocked, ExitUpstream, Blocked},
 		{"network", TypeNetwork, ExitNetwork, Network},
 		{"source_changed", TypeSourceChanged, ExitSourceChanged, SourceChanged},
+		{"spec_outdated", TypeSpecOutdated, ExitSpecOutdated, SpecOutdated},
 		{"interrupted", TypeInterrupted, ExitInterrupted, Interrupted},
 	}
 	for _, tt := range tests {
@@ -74,9 +75,9 @@ func TestExitCodeForRoundTrip(t *testing.T) {
 }
 
 // TestTableCoversOnlyDocumentedCodes pins the §6.3 code set: exactly the
-// codes 1, 2, 4, 5, 6, 7 and 130 exist, and there is deliberately no 3.
+// codes 1, 2, 4, 5, 6, 7, 8 and 130 exist, and there is deliberately no 3.
 func TestTableCoversOnlyDocumentedCodes(t *testing.T) {
-	want := map[int]bool{1: true, 2: true, 4: true, 5: true, 6: true, 7: true, 130: true}
+	want := map[int]bool{1: true, 2: true, 4: true, 5: true, 6: true, 7: true, 8: true, 130: true}
 	seen := make(map[int]bool)
 	for typ, code := range exitCodeByType {
 		if !want[code] {

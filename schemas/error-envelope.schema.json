@@ -27,6 +27,7 @@
             "blocked",
             "network",
             "source_changed",
+            "spec_outdated",
             "interrupted"
           ]
         },
@@ -34,7 +35,7 @@
         "exit_code": {
           "description": "The §6.3 codes; 0 means success and never appears here, 3 does not exist.",
           "type": "integer",
-          "enum": [1, 2, 4, 5, 6, 7, 130]
+          "enum": [1, 2, 4, 5, 6, 7, 8, 130]
         },
         "hint": { "type": "string" }
       }
