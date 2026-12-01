@@ -61,3 +61,11 @@ puede construirse hoy.
   (`WithTree`), que es lo que la herramienta necesita para su `tree` opcional. El estado viaja como
   `state` porque `status` ya lo ocupa el plazo. El árbol va de la raíz a la unidad, y cada nodo dice
   si está en la instantánea.
+- **L4** (cortes B y C, revisión y cierre). Comandos `unit show`/`unit tree` con la página legible
+  y 26 goldens del mecanismo del repo; `ver_unidad` con paridad de bytes en las dos variantes;
+  `docs/cli-spec.md` regenerado (406 líneas) y el sobre de `unit` validado contra el esquema.
+  Revisión nativa acotada a `dev` (linaje `review-7d3a01bb09d691bf`, 44 ficheros, 2247 líneas,
+  medio, otro modelo): aprobada, con R2-001 y R2-003 aplicados y R2-002 documentado. Verificador
+  independiente: un `should-fix` (la validación del esquema) aplicado; su informe llegó degradado al
+  final y se declara. **Error de proceso**: el corte A se commiteó en `dev` por no crear la rama
+  antes; reparado en el mismo commit y `dev` devuelto a `origin/dev`.
