@@ -6,6 +6,7 @@ package app
 // the network, and no test ever opens the user's HOME database.
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -671,5 +672,31 @@ func TestStatusReadsTheStampOfAnUpgradedDatabase(t *testing.T) {
 	}
 	if _, err := os.Stat(SnapshotSidecarPath(dir)); err == nil {
 		t.Error("the legacy sidecar survived the update")
+	}
+}
+
+// TestStatusDoesNotWriteTheDatabase pins the rule that made the legacy stamp
+// read-only: the status command answers, it never leaves anything behind. A
+// database already at the current schema is not touched at all.
+func TestStatusDoesNotWriteTheDatabase(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := DataUpdate(DataUpdateInput{Now: snapshotNow(), DataDir: dir, Fetch: fedOK(t)}); err != nil {
+		t.Fatalf("seed update: %v", err)
+	}
+
+	path := DatabasePath(dir)
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read database before: %v", err)
+	}
+	if _, err := DataStatus(DataStatusInput{Now: snapshotNow(), DataDir: dir}); err != nil {
+		t.Fatalf("status: %v", err)
+	}
+	after, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read database after: %v", err)
+	}
+	if !bytes.Equal(before, after) {
+		t.Errorf("data status changed the database: %d bytes before, %d after", len(before), len(after))
 	}
 }
