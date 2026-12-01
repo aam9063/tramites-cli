@@ -2,11 +2,13 @@ package cli
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/aam9063/tramites-cli/internal/errs"
 	"github.com/aam9063/tramites-cli/internal/output"
 )
 
@@ -85,5 +87,25 @@ func TestMCPCommandAnswersToolsListOverStdin(t *testing.T) {
 		}
 	case <-time.After(10 * time.Second):
 		t.Error("the command did not return after the client hung up")
+	}
+}
+
+// TestMCPRefusesJSON pins the refusal: the protocol carries its own messages, so
+// the command envelope has no place here and the flag is a usage error, not a
+// silent no-op.
+func TestMCPRefusesJSON(t *testing.T) {
+	_, err := runDeadline(t, "mcp", "--json")
+	var typed errs.Error
+	if !errors.As(err, &typed) {
+		t.Fatalf("want a typed error, got %T: %v", err, err)
+	}
+	if typed.Type != errs.TypeUsage {
+		t.Errorf("type = %q, want %q", typed.Type, errs.TypeUsage)
+	}
+	if typed.ExitCode != errs.ExitUsage {
+		t.Errorf("exit code = %d, want %d", typed.ExitCode, errs.ExitUsage)
+	}
+	if typed.Hint == "" {
+		t.Error("the refusal needs a hint: the user has to know to drop --json")
 	}
 }
