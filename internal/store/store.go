@@ -59,7 +59,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS search_index USING fts5 (
 // records it describes (REF-03). The CHECK keeps it one row: a stamp is a fact
 // about the snapshot, not a history.
 const snapshotSchemaSQL = `
-CREATE TABLE IF NOT EXISTS snapshot (
+CREATE TABLE snapshot (
 	id                INTEGER PRIMARY KEY CHECK (id = 1),
 	updated_at        TEXT    NOT NULL,
 	files             INTEGER NOT NULL,
@@ -79,6 +79,14 @@ var migrationSteps = map[int]func(*sql.Tx) error{
 		return nil
 	},
 	1: func(tx *sql.Tx) error {
+		// A version-1 database has no business holding this table. If one does, it
+		// was tampered with: creating over it with IF NOT EXISTS would keep a
+		// schema nobody wrote, and the first update would fail later with a bare
+		// SQL error. The table is cleared and rebuilt, inside the migration's own
+		// transaction: whatever it held is a stamp the next update rewrites.
+		if _, err := tx.Exec("DROP TABLE IF EXISTS snapshot"); err != nil {
+			return fmt.Errorf("cannot clear a stray snapshot table: %w", err)
+		}
 		if _, err := tx.Exec(snapshotSchemaSQL); err != nil {
 			return fmt.Errorf("cannot create the snapshot table: %w", err)
 		}
