@@ -49,6 +49,20 @@ Los errores viajan como el sobre de error de `docs/ARRANQUE.md` §6.3 marcado co
 (`isError`): por ejemplo, sin instantánea local, `estado_datos` responde `data_missing` con la pista
 de `tramites data update`.
 
+## Tres nombres para una misma cosa
+
+Una fecha añadida por el usuario viaja con tres nombres, y conviene no confundirlos:
+
+| Dónde | Nombre |
+|---|---|
+| Argumento de la herramienta | `extra_inhabil` |
+| Flag del comando | `--extra-inhabil` |
+| Eco en el sobre JSON | `extra_non_working` |
+
+Los dos primeros son lo que escribe quien llama; el tercero es cómo lo devuelve el contrato, y por
+eso los errores y el campo `source` de un día añadido nombran el **flag** (`--extra-inhabil`), no el
+argumento: la respuesta es byte a byte la de `--json` y no se traduce a mitad de camino.
+
 ## Sonda
 
 La sonda de `AGENTS.md` §2 son tres mensajes: `initialize`, `tools/list` y `tools/call`.
