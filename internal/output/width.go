@@ -15,6 +15,12 @@ import (
 // sequences included at zero cells.
 func stringCellWidth(s string) int { return ansi.StringWidth(s) }
 
+// Wrap wraps s to at most width terminal cells per line: whole words where it
+// can, a hard break where a single word would not fit. It is the same rule the
+// readable pages obey, exposed for the document renderer, which has to hold one
+// line width that no terminal decides.
+func Wrap(s string, width int) []string { return wrapPlain(s, width) }
+
 // stripANSI returns s without its ANSI escape sequences.
 func stripANSI(s string) string { return ansi.Strip(s) }
 
