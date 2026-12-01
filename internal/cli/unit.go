@@ -42,14 +42,10 @@ legal advice.`,
 	return c
 }
 
-// NewUnitShowCommand builds `unit show <dir3>`: one unit of the local
-// snapshot, read by identifier (no search), with the readable page or the
-// --json envelope of the app's answer.
-func NewUnitShowCommand() *cobra.Command {
-	c := &cobra.Command{
-		Use:   "show <dir3>",
-		Short: "Show one organic unit as the DIR3 listing transcribes it",
-		Long: `Show one organic unit of the local DIR3 snapshot: the identifier (C_ID_UD_
+// The two unit commands differ in their name, their help text and whether the
+// hierarchy travels with the answer; everything else is one path, so it is
+// written once and cannot drift (native review R2-001).
+const unitShowLong = `Show one organic unit of the local DIR3 snapshot: the identifier (C_ID_UD_
 ORGANICA), the denomination (C_DNM_UD_ORGANICA) and the columns the listing
 transcribes verbatim — level, administration, entity type, state, the
 official-since date and the tax id — plus the units the record names as its
@@ -59,36 +55,9 @@ The unit is read by identifier from the snapshot, never searched for. A unit
 the snapshot does not hold is a not_found error (exit code 4), never a guess.
 
 It is an independent project, not affiliated with any Administration,
-and it is not legal advice.`,
-		Args: cobra.ExactArgs(1),
-		// The typed failures carry their own diagnostic and exit code
-		// (§6.3); cobra's default "Error:" echo and usage block would
-		// repeat what output.Diagnostic already prints — the same choice
-		// the deadline, calendar and data commands made.
-		SilenceUsage:  true,
-		SilenceErrors: true,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			jsonMode, _ := cmd.Flags().GetBool("json")
-			res, err := app.Unit(app.UnitInput{Dir3: args[0]})
-			if err != nil {
-				return err // typed: output.Exit stamps the §6.3 envelope and code
-			}
-			if jsonMode {
-				return output.Envelope(output.Stdout, res.Envelope())
-			}
-			return output.Page(output.Stdout, renderUnit(res, Mode()))
-		},
-	}
-	return c
-}
+and it is not legal advice.`
 
-// NewUnitTreeCommand builds `unit tree <dir3>`: the same page as show plus
-// the hierarchy from the root down to the unit (WithTree), one row per step.
-func NewUnitTreeCommand() *cobra.Command {
-	c := &cobra.Command{
-		Use:   "tree <dir3>",
-		Short: "Show one organic unit with its hierarchy from the root down",
-		Long: `Show one organic unit of the local DIR3 snapshot with its hierarchy: from
+const unitTreeLong = `Show one organic unit of the local DIR3 snapshot with its hierarchy: from
 the root down to the unit, one step per row, every step with the identifier
 and the denomination the record carries.
 
@@ -97,13 +66,41 @@ name its child declared: the hierarchy is stated honestly, never filled in
 with what the data does not carry.
 
 It is an independent project, not affiliated with any Administration,
-and it is not legal advice.`,
-		Args:          cobra.ExactArgs(1),
+and it is not legal advice.`
+
+// NewUnitShowCommand builds `unit show <dir3>`: one unit of the local snapshot,
+// read by identifier (no search).
+func NewUnitShowCommand() *cobra.Command {
+	return newUnitCommand("show <dir3>",
+		"Show one organic unit as the DIR3 listing transcribes it",
+		unitShowLong, false)
+}
+
+// NewUnitTreeCommand builds `unit tree <dir3>`: the same page plus the hierarchy
+// from the root down to the unit.
+func NewUnitTreeCommand() *cobra.Command {
+	return newUnitCommand("tree <dir3>",
+		"Show one organic unit with its hierarchy from the root down",
+		unitTreeLong, true)
+}
+
+// newUnitCommand builds one of the two: the only difference between them is
+// whether the hierarchy travels with the answer.
+func newUnitCommand(use, short, long string, withTree bool) *cobra.Command {
+	c := &cobra.Command{
+		Use:   use,
+		Short: short,
+		Long:  long,
+		Args:  cobra.ExactArgs(1),
+		// The typed failures carry their own diagnostic and exit code
+		// (§6.3); cobra's default "Error:" echo and usage block would
+		// repeat what output.Diagnostic already prints — the same choice
+		// the deadline, calendar and data commands made.
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			jsonMode, _ := cmd.Flags().GetBool("json")
-			res, err := app.Unit(app.UnitInput{Dir3: args[0], WithTree: true})
+			res, err := app.Unit(app.UnitInput{Dir3: args[0], WithTree: withTree})
 			if err != nil {
 				return err // typed: output.Exit stamps the §6.3 envelope and code
 			}

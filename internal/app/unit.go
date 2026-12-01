@@ -170,8 +170,8 @@ func unitHierarchy(st *store.Store, unit store.Document, fields map[string]strin
 		if err == nil && found {
 			node.Name = doc.Title
 			node.InSnapshot = true
-			fields := unitFields(doc.Body)
-			parentID, parentName = fields[unitFieldParentID], fields[unitFieldParentName]
+			ancestor := unitFields(doc.Body)
+			parentID, parentName = ancestor[unitFieldParentID], ancestor[unitFieldParentName]
 		} else {
 			// Not in this snapshot: keep what the child declared and stop.
 			parentID = ""
