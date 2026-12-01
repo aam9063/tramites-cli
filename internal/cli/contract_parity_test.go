@@ -17,6 +17,10 @@ import (
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+// NOTE: the harness swaps the package-level output.Stdout, so the tests that use
+// it must not run in parallel with one another (no t.Parallel here). The global
+// is how internal/output keeps a single owner of stdout; the price is that a
+// parallel test would race it, and the native review flagged exactly that.
 // callTool runs `tramites mcp` over real streams and calls one tool, the way a
 // client does. The input pipe stays open for the whole call: the session lives as
 // long as the client keeps it.

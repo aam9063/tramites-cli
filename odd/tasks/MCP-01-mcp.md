@@ -79,3 +79,11 @@ Rama `tm/MCP-01-mcp`, contra `dev`. Primera entrega de la Ola 5 (`docs/ARRANQUE.
   vacío y duplicados. El aviso literal de `ARRANQUE.md:113` viaja en las instrucciones del servidor.
   `tramites mcp --json` se rechaza con `usage` (código 2). `docs/cli-spec.md` regenerado (320 líneas)
   porque el comando nuevo lo cambia: el gate funcionó como debía.
+- **L7** (C2 y C3, revisión y cierre). Tres herramientas (`calcular_plazo`, `dias_inhabiles`,
+  `estado_datos`) con **paridad de bytes** con `--json` —el test se probó rompiéndolo— y errores
+  como sobre de §6.3 marcado `isError`. `docs/mcp.md` con la sonda y la trampa del EOF; mapa de
+  funcionalidades actualizado. Revisión **nativa acotada a `dev`** (linaje `review-f29c17c3e48f4070`,
+  16 ficheros, 985 líneas, `risk_tier: medium`, otro modelo): aprobada con un aviso (R3-001: el
+  global `output.Stdout` de los arneses de test, hoy sin `t.Parallel`), aplicado como aviso escrito.
+  Verificador independiente: sin bloqueadores, tres `should-fix` aplicados. Informe en
+  `odd/reviews/MCP-01.md`.
