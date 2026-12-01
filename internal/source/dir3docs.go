@@ -132,10 +132,11 @@ func servicesToDocs(services []dir3.OfficeService) ([]store.Document, error) {
 }
 
 // writeDir3 installs one run's parsed content in the store: the upserts
-// of every document and the deletions of the ids no longer present in the
-// run, all inside one transaction. A write failure anywhere discards the
-// whole run and leaves the store exactly as it was.
-func writeDir3(st *store.Store, list []dir3Source) (Dir3ImportStats, error) {
+// of every document, the deletions of the ids no longer present in the
+// run and, when the caller stamps the run, the snapshot stamp — all inside
+// one transaction. A write failure anywhere discards the whole run and
+// leaves the store exactly as it was, stamp included (REF-03).
+func writeDir3(st *store.Store, list []dir3Source, stamp string, declared int) (Dir3ImportStats, error) {
 	var stats Dir3ImportStats
 
 	// The ids present in this run, per kind — the deletion set is the
@@ -174,6 +175,24 @@ func writeDir3(st *store.Store, list []dir3Source) (Dir3ImportStats, error) {
 		}
 	}
 
+	// The stamp is composed here, from the counts of this very run, and written
+	// inside the transaction: no caller can stamp a run with counts it does not
+	// own, and the database cannot end up with data newer than its stamp
+	// (REF-03).
+	var snapshot *store.Snapshot
+	if stamp != "" {
+		deleted := 0
+		for _, kind := range kinds {
+			deleted += len(stale[kind])
+		}
+		snapshot = &store.Snapshot{
+			UpdatedAt:        stamp,
+			Files:            len(list),
+			Deleted:          deleted,
+			DeclaredUnparsed: declared,
+		}
+	}
+
 	err := st.Update(func(w store.Writable) error {
 		for _, src := range list {
 			for _, doc := range src.docs {
@@ -187,6 +206,11 @@ func writeDir3(st *store.Store, list []dir3Source) (Dir3ImportStats, error) {
 				if err := w.Delete(kind, id); err != nil {
 					return err
 				}
+			}
+		}
+		if snapshot != nil {
+			if err := w.PutSnapshot(*snapshot); err != nil {
+				return err
 			}
 		}
 		return nil

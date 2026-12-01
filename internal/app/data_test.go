@@ -6,6 +6,7 @@ package app
 // the network, and no test ever opens the user's HOME database.
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -193,29 +194,50 @@ func fedFailing(t *testing.T) *fedFetcher {
 	return f
 }
 
-// snapshotSidecar is the name of the file an update writes (the same
-// constant the use case reads); tests use it through the exported path
-// helpers instead of knowing the file name.
-func readSidecar(t *testing.T, dir string) string {
+// stampOf reads the snapshot stamp the way the use case does: from the row the
+// import transaction wrote (REF-03).
+func stampOf(t *testing.T, dir string) (store.Snapshot, bool) {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(SnapshotSidecarPath(dir)))
+	st := storeAt(t, dir)
+	rec, ok, err := st.Snapshot()
 	if err != nil {
-		t.Fatalf("read sidecar: %v", err)
+		t.Fatalf("read stamp: %v", err)
 	}
-	return string(raw)
+	return rec, ok
 }
 
-// writeSidecarFile stamps a sidecar record directly (the few tests that
-// build a snapshot without the importer).
-func writeSidecarFile(t *testing.T, dir string, at time.Time, files, deleted, declared int) {
+// writeStampRow stamps a snapshot directly (the few tests that build one
+// without the importer).
+func writeStampRow(t *testing.T, dir string, at time.Time, files, deleted, declared int) {
 	t.Helper()
-	if err := writeRecord(dir, snapshotRecord{
+	st := storeAt(t, dir)
+	if err := st.Update(func(w store.Writable) error {
+		return w.PutSnapshot(store.Snapshot{
+			UpdatedAt:        at.In(testMadrid).Format(time.RFC3339),
+			Files:            files,
+			Deleted:          deleted,
+			DeclaredUnparsed: declared,
+		})
+	}); err != nil {
+		t.Fatalf("write stamp: %v", err)
+	}
+}
+
+// writeLegacySidecar writes the stamp file the binary used before REF-03, so the
+// upgrade path can be exercised: it is read once and never written again.
+func writeLegacySidecar(t *testing.T, dir string, at time.Time, files, deleted, declared int) {
+	t.Helper()
+	raw, err := json.Marshal(snapshotRecord{
 		UpdatedAt:        at.In(testMadrid).Format(time.RFC3339),
 		Files:            files,
 		Deleted:          deleted,
 		DeclaredUnparsed: declared,
-	}); err != nil {
-		t.Fatalf("write sidecar: %v", err)
+	})
+	if err != nil {
+		t.Fatalf("marshal legacy sidecar: %v", err)
+	}
+	if err := os.WriteFile(SnapshotSidecarPath(dir), raw, 0o600); err != nil {
+		t.Fatalf("write legacy sidecar: %v", err)
 	}
 }
 
@@ -309,10 +331,20 @@ func TestUpdateImportsAndReportsTheRun(t *testing.T) {
 		t.Errorf("Stamp = %v, want the run instant %v", res.Stamp, want)
 	}
 
-	// The sidecar records the run; the status path reads the same file.
-	var sidecar = readSidecar(t, dir)
-	if !strings.Contains(sidecar, "2026-11-30T09:41:00") {
-		t.Errorf("sidecar does not carry the snapshot stamp: %s", sidecar)
+	// The stamp lives in the database, in the same transaction as the records it
+	// describes, and the legacy file is not written at all (REF-03).
+	rec, ok := stampOf(t, dir)
+	if !ok {
+		t.Fatal("the run left no stamp row in the database")
+	}
+	if !strings.Contains(rec.UpdatedAt, "2026-11-30T09:41:00") {
+		t.Errorf("stamp row carries %q, want the run instant", rec.UpdatedAt)
+	}
+	if rec.Files != 11 || rec.DeclaredUnparsed != 6 || rec.Deleted != 0 {
+		t.Errorf("stamp row files=%d declared=%d deleted=%d, want 11/6/0", rec.Files, rec.DeclaredUnparsed, rec.Deleted)
+	}
+	if _, statErr := os.Stat(SnapshotSidecarPath(dir)); statErr == nil {
+		t.Error("the update still wrote the legacy sidecar file")
 	}
 
 	// The provenance: one source, the DIR3 record with the citation the
@@ -411,7 +443,10 @@ func TestUpdateFailureLeavesTheSnapshotUntouched(t *testing.T) {
 	if _, err := DataUpdate(DataUpdateInput{Now: snapshotNow(), DataDir: dir, Fetch: fedOK(t)}); err != nil {
 		t.Fatalf("first update: %v", err)
 	}
-	before := readSidecar(t, dir)
+	before, ok := stampOf(t, dir)
+	if !ok {
+		t.Fatal("the first run left no stamp row")
+	}
 
 	_, err := DataUpdate(DataUpdateInput{Now: snapshotNow().Add(time.Hour), DataDir: dir, Fetch: fedFailing(t), Force: true})
 	typed := assertTyped(t, err, errs.TypeRateLimited, errs.ExitUpstream)
@@ -419,8 +454,8 @@ func TestUpdateFailureLeavesTheSnapshotUntouched(t *testing.T) {
 	if !strings.Contains(typed.Message, "too many requests") {
 		t.Errorf("failure message lost the cause: %q", typed.Message)
 	}
-	if got := readSidecar(t, dir); got != before {
-		t.Errorf("sidecar changed after a failed run:\n%s\nwas:\n%s", got, before)
+	if after, ok := stampOf(t, dir); !ok || after != before {
+		t.Errorf("stamp changed after a failed run: %+v (was %+v)", after, before)
 	}
 	if n, err2 := backend.Count(); err2 != nil || n != 14 {
 		if err2 != nil {
@@ -441,8 +476,8 @@ func TestStatusWithoutSnapshotIsDataMissing(t *testing.T) {
 		t.Errorf("data_missing hint must name the update command: %q", typed.Hint)
 	}
 
-	// A stamped sidecar without its database, and a database without its
-	// sidecar: no half snapshot is ever reported.
+	// A legacy stamp file without its database is still no snapshot: no half
+	// snapshot is ever reported.
 	if err := os.WriteFile(SnapshotSidecarPath(dir), []byte(
 		`{"updated_at":"2026-11-30T09:41:00+01:00","files":11,"deleted":0,"declared_unparsed":6}`),
 		0o600); err != nil {
@@ -518,7 +553,7 @@ func TestStatusReadsAnEmptySnapshot(t *testing.T) {
 	}
 	backend := storeAt(t, dir)
 	defer func() { _ = backend.Close() }()
-	writeSidecarFile(t, dir, snapshotNow(), 11, 0, 6)
+	writeStampRow(t, dir, snapshotNow(), 11, 0, 6)
 
 	res, err := DataStatus(DataStatusInput{Now: snapshotNow(), DataDir: dir})
 	if err != nil {
@@ -569,7 +604,12 @@ func TestStatusWithAnUnreadableStampSaysSo(t *testing.T) {
 	if _, err := DataUpdate(DataUpdateInput{Now: snapshotNow(), DataDir: dir, Fetch: fedOK(t)}); err != nil {
 		t.Fatalf("seed update: %v", err)
 	}
-	if err := os.WriteFile(SnapshotSidecarPath(dir), []byte("{not json"), 0o600); err != nil {
+	// A row whose instant cannot be parsed is the unreadable stamp of this
+	// schema: the date is unknown and the command says so instead of guessing.
+	st := storeAt(t, dir)
+	if err := st.Update(func(w store.Writable) error {
+		return w.PutSnapshot(store.Snapshot{UpdatedAt: "not-a-date", Files: 11})
+	}); err != nil {
 		t.Fatalf("corrupt stamp: %v", err)
 	}
 	_, err := DataStatus(DataStatusInput{Now: snapshotNow(), DataDir: dir})
@@ -602,5 +642,34 @@ func TestStatusClampsAFutureStamp(t *testing.T) {
 	}
 	if _, ok := findWarning(got, "future_stamp"); !ok {
 		t.Errorf("a future stamp must warn, got %v", got.Warnings)
+	}
+}
+
+// TestStatusReadsTheStampOfAnUpgradedDatabase is the upgrade path REF-03 must
+// not break: a database written by the previous binary keeps its stamp in the
+// legacy file and has no row, so data status still answers with that date; the
+// first update moves the stamp into the database and retires the file.
+func TestStatusReadsTheStampOfAnUpgradedDatabase(t *testing.T) {
+	dir := t.TempDir()
+	backend := storeAt(t, dir)
+	defer func() { _ = backend.Close() }()
+	writeLegacySidecar(t, dir, snapshotNow(), 11, 0, 6)
+
+	res, err := DataStatus(DataStatusInput{Now: snapshotNow(), DataDir: dir})
+	if err != nil {
+		t.Fatalf("status on an upgraded database: %v", err)
+	}
+	if res.Files != 11 || res.DeclaredUnparsed != 6 {
+		t.Errorf("legacy stamp files=%d declared=%d, want 11/6", res.Files, res.DeclaredUnparsed)
+	}
+
+	if _, err := DataUpdate(DataUpdateInput{Now: snapshotNow(), DataDir: dir, Fetch: fedOK(t), Force: true}); err != nil {
+		t.Fatalf("update after the upgrade: %v", err)
+	}
+	if _, ok := stampOf(t, dir); !ok {
+		t.Error("the update left no stamp row in the database")
+	}
+	if _, err := os.Stat(SnapshotSidecarPath(dir)); err == nil {
+		t.Error("the legacy sidecar survived the update")
 	}
 }
