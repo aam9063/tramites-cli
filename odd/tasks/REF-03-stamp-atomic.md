@@ -82,3 +82,8 @@ Toca datos guardados (`internal/store`) y la migración de una base existente: r
   cierra, reintroducido por la puerta de atrás); el paso de migración reconstruye la tabla `snapshot`
   en vez de tolerarla con `IF NOT EXISTS`; y el commit se parte en dos unidades. Aclarada la letra de
   «`data status` no escribe» y fijado con `TestStatusDoesNotWriteTheDatabase`.
+- **L7** (revisión nativa de RDD, linaje `review-d7311bc22c389bf8`). Pedida acotada al work unit
+  (`baseRef=dev`, `committedOnly: true`) por decisión del propietario: 12 ficheros, 813 líneas,
+  `risk_tier: medium`, tres lentes con otro modelo (`nan/qwen3.6`). **Aprobada**, autoridad quemada.
+  Tres hallazgos no bloqueantes; R1-001/R4-001 (la retirada silenciosa del fichero heredado) van al
+  backlog como `REF-06`, y R1-002 es la aclaración de S4 que ya recoge el informe.
