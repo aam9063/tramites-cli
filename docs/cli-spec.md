@@ -54,6 +54,7 @@ advice.
   count
 - `docs` — Reference documentation generated from this binary
 - `mcp` — Serve the read-only tools over MCP (stdio)
+- `unit` — Show one organic unit of DIR3 and its place in the hierarchy
 
 **Flags**
 
@@ -312,6 +313,91 @@ and it is not legal advice.
 **Uso**
 
 - `tramites mcp [flags]`
+
+**Flags globales**
+
+- `--json` — print one JSON value (success or error envelope) instead of
+  readable text
+
+## `tramites unit`
+
+Show one organic unit of DIR3 and its place in the hierarchy
+
+Show one organic unit of the local DIR3 snapshot, by its identifier:
+the denomination and the columns the listing transcribes (level,
+administration, entity type, state, official-since date, tax id), plus the
+units this record names as its superior, its principal and its EDP principal.
+
+unit show <dir3> serves the record; unit tree <dir3> adds the hierarchy
+from the root down to the unit, one step per row. A step whose record is
+not in the snapshot is marked as absent and keeps the name its child
+declared: a gap is stated, never filled.
+
+Without a snapshot the commands fail with data_missing (exit code 4), and a
+unit the snapshot does not hold is not_found (exit code 4): the identifier is
+never guessed. --json serves the same answer as one JSON envelope.
+
+Read-only by design: nothing is filed, nothing is signed, and it is not
+legal advice.
+
+**Uso**
+
+- `tramites unit [flags]`
+- `tramites unit [command]`
+
+**Comandos**
+
+- `show` — Show one organic unit as the DIR3 listing transcribes it
+- `tree` — Show one organic unit with its hierarchy from the root down
+
+**Flags globales**
+
+- `--json` — print one JSON value (success or error envelope) instead of
+  readable text
+
+## `tramites unit show`
+
+Show one organic unit as the DIR3 listing transcribes it
+
+Show one organic unit of the local DIR3 snapshot: the identifier (C_ID_UD_
+ORGANICA), the denomination (C_DNM_UD_ORGANICA) and the columns the listing
+transcribes verbatim — level, administration, entity type, state, the
+official-since date and the tax id — plus the units the record names as its
+superior, its principal and its EDP principal.
+
+The unit is read by identifier from the snapshot, never searched for. A unit
+the snapshot does not hold is a not_found error (exit code 4), never a guess.
+
+It is an independent project, not affiliated with any Administration,
+and it is not legal advice.
+
+**Uso**
+
+- `tramites unit show <dir3> [flags]`
+
+**Flags globales**
+
+- `--json` — print one JSON value (success or error envelope) instead of
+  readable text
+
+## `tramites unit tree`
+
+Show one organic unit with its hierarchy from the root down
+
+Show one organic unit of the local DIR3 snapshot with its hierarchy: from
+the root down to the unit, one step per row, every step with the identifier
+and the denomination the record carries.
+
+A step whose record is not in this snapshot is marked as absent and keeps the
+name its child declared: the hierarchy is stated honestly, never filled in
+with what the data does not carry.
+
+It is an independent project, not affiliated with any Administration,
+and it is not legal advice.
+
+**Uso**
+
+- `tramites unit tree <dir3> [flags]`
 
 **Flags globales**
 
