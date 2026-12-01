@@ -201,6 +201,47 @@
       "type": "integer",
       "minimum": 0
     },
+    "dir3": {
+      "description": "The unit's identifier, C_ID_UD_ORGANICA verbatim (UNIT-01: unit show / unit tree).",
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "description": "The unit's denomination, C_DNM_UD_ORGANICA verbatim, never normalised (P-04).",
+      "type": "string"
+    },
+    "level": {
+      "description": "N_NIVEL_JERARQUICO verbatim.",
+      "type": "string"
+    },
+    "administration": {
+      "description": "C_ID_NIVEL_ADMON verbatim; the code is not translated.",
+      "type": "string"
+    },
+    "entity_type": {
+      "description": "C_ID_TIPO_ENT_PUBLICA verbatim; what the code means is not verified in docs/fuentes.md, so it is never interpreted.",
+      "type": "string"
+    },
+    "state": {
+      "description": "C_ID_ESTADO verbatim. It is `state`, not `status`: the deadline payload owns `status`.",
+      "type": "string"
+    },
+    "official_since": {
+      "description": "D_VIG_ALTA_OFICIAL verbatim.",
+      "type": "string"
+    },
+    "tax_id": {
+      "description": "NIF_CIF verbatim.",
+      "type": "string"
+    },
+    "parent": { "$ref": "#/definitions/unit_ref" },
+    "root": { "$ref": "#/definitions/unit_ref" },
+    "edp": { "$ref": "#/definitions/unit_ref" },
+    "tree": {
+      "description": "The hierarchy from the root down to the unit, present only when the caller asked for it. A node whose record is not in this snapshot says so with in_snapshot=false instead of being dropped or invented (UNIT-01).",
+      "type": "array",
+      "items": { "$ref": "#/definitions/unit_node" }
+    },
     "sources": {
       "type": "array",
       "items": { "$ref": "#/definitions/source" }
@@ -211,6 +252,27 @@
     }
   },
   "definitions": {
+    "unit_ref": {
+      "description": "A related unit as the record names it: the identifier and the denomination written beside it, never a lookup.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir3"],
+      "properties": {
+        "dir3": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" }
+      }
+    },
+    "unit_node": {
+      "description": "One step of the hierarchy. in_snapshot is false when this snapshot does not hold the unit's record.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir3", "in_snapshot"],
+      "properties": {
+        "dir3": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "in_snapshot": { "type": "boolean" }
+      }
+    },
     "source": {
       "type": "object",
       "description": "One provenance entry: the record a fact came from, with the citation that source demands.",
