@@ -136,7 +136,9 @@ go test -count=1 ./internal/cli/ -run TestDataGolden
 step "data width — data pages fit 40 to 140 columns in cells (CMD-02a T5 on the AGENTS width rule)"
 go test -count=1 ./internal/cli/ -run TestDataRenderFitsEveryWidth
 
-echo "PENDIENTE checks not implemented yet (this list is expected to shrink)"
-echo "PENDIENTE: cli-spec — docs/cli-spec.md checked against the binary (CMD-01 leaves it open; tramites docs spec --check)."
+step "cli-spec — docs/cli-spec.md matches the binary (AGENT-01a)"
+# -count=1: the test compares the checked-in document, a file go test does not
+# track as an input, so a cached run could hide a stale document.
+go test -count=1 ./internal/cli/ -run TestDocSpecMatchesRepositoryDoc
 
-echo "==> check: OK (green over the checks that exist; the PENDIENTE block above is not green over anything)"
+echo "==> check: OK"

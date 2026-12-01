@@ -1,6 +1,7 @@
 package clispec
 
 import (
+	"io"
 	"strings"
 	"testing"
 
@@ -177,5 +178,78 @@ func TestRenderQuotesTextChangedVerbatim(t *testing.T) {
 	}
 	if got := strings.Count(doc, "state | region"); got != 1 {
 		t.Errorf("Long equal to Short is printed %d times, want 1:\n%s", got, doc)
+	}
+}
+
+// TestCompareIsSilentOnTheSameBytes pins the happy path of --check: the same
+// document is not a difference, and it does not matter how it was produced.
+func TestCompareIsSilentOnTheSameBytes(t *testing.T) {
+	doc := Render(sampleTree())
+	if d := Compare(doc, Render(sampleTree())); d != nil {
+		t.Fatalf("identical documents reported as different: %+v", d)
+	}
+}
+
+// TestCompareReportsTheFirstDifference is what the failure message leans on:
+// the line where the file and the binary stop agreeing, both sides of it, and
+// the size of the binary's document.
+func TestCompareReportsTheFirstDifference(t *testing.T) {
+	got := []byte("line one\nline two\nline three\n")
+	d := Compare([]byte("line one\nline 2\nline three\n"), got)
+	if d == nil {
+		t.Fatal("different documents reported as equal")
+	}
+	if d.Line != 2 {
+		t.Errorf("Line = %d, want 2", d.Line)
+	}
+	if d.Want != "line 2" || d.Got != "line two" {
+		t.Errorf("Want = %q, Got = %q, want the file's line and the binary's", d.Want, d.Got)
+	}
+	if d.Lines != 3 {
+		t.Errorf("Lines = %d, want 3", d.Lines)
+	}
+}
+
+// TestCompareNamesTheLineWhereTheFileEnds pins the truncated file: a document
+// that stops early still reports a line, never a nil difference.
+func TestCompareNamesTheLineWhereTheFileEnds(t *testing.T) {
+	d := Compare([]byte("line one\n"), []byte("line one\nline two\n"))
+	if d == nil {
+		t.Fatal("a truncated document is not equal to the whole one")
+	}
+	if d.Line != 2 {
+		t.Errorf("Line = %d, want 2 (the first line the file lacks)", d.Line)
+	}
+	if d.Want != "" || d.Got != "line two" {
+		t.Errorf("Want = %q, Got = %q, want the file's absence and the binary's line", d.Want, d.Got)
+	}
+}
+
+// TestCompareQuotesLineByteForByte keeps the diagnostic honest: the difference
+// carries the lines as they are, without wrapping or trimming.
+func TestCompareQuotesLineByteForByte(t *testing.T) {
+	line := "  - `--scope strings` — territorio o territorios (art. 30.6)   "
+	d := Compare([]byte("otra\n"), []byte(line+"\n"))
+	if d == nil || d.Got != line {
+		t.Fatalf("the binary's line is not quoted byte for byte: %+v", d)
+	}
+}
+
+// TestRenderDoesNotDependOnExecution pins the defect this rule fixed: cobra's
+// UseLine changes once the tree has run, because only then are the persistent
+// flags merged, so a document built from it would depend on who asked first.
+func TestRenderDoesNotDependOnExecution(t *testing.T) {
+	root := sampleTree()
+	before := string(Render(root))
+
+	root.SetOut(io.Discard)
+	root.SetErr(io.Discard)
+	root.SetArgs([]string{"data", "status"})
+	if err := root.Execute(); err != nil {
+		t.Fatalf("executing the sample tree: %v", err)
+	}
+
+	if after := string(Render(root)); after != before {
+		t.Errorf("the document changed after the tree ran:\nbefore:\n%s\nafter:\n%s", before, after)
 	}
 }
