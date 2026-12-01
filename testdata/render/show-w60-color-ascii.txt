@@ -1,0 +1,20 @@
+[1;38;2;230;182;115mSIA 000000 - Solicitud de ejemplo  [0m[38;2;126;135;145m* Tramitación electrónica[0m
+
+[38;2;126;135;145mOrganismo     [0m  Ministerio de Ejemplo - Dirección General de
+                Ejemplo
+[38;2;126;135;145mÁmbito        [0m  Administración del Estado
+[38;2;126;135;145mInicio        [0m  A solicitud del interesado
+[38;2;126;135;145mSilencio      [0m  Desestimatorio
+[38;2;126;135;145mIdentificación[0m  Cl@ve, certificado electrónico
+[38;2;126;135;145mRequisitos    [0m  Presentar el formulario de solicitud y la
+                documentación acreditativa del interés
+                legítimo (texto literal de la fuente, con
+                --full si es largo).
+[38;2;126;135;145mNormativa     [0m  Real Decreto 000/2026, de 2 de enero
+[38;2;126;135;145mEnlace        [0m  https://sede.ejemplo.gob.es/tramites/solicit
+                ud-ejemplo
+
+[38;2;126;135;145mFuente: Punto de Acceso General (administracion.gob.es), SIA[0m
+[38;2;126;135;145m- datos del 27 nov 2026[0m
+[38;2;126;135;145mProyecto independiente, sin vinculación con ninguna[0m
+[38;2;126;135;145mAdministración.[0m

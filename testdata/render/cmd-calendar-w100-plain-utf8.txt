@@ -1,0 +1,93 @@
+Calendario · 2026 · Estado
+
+  111 inhábiles en el año · 7 con festivo declarado oficialmente · 104 por regla semanal (sáb y dom)
+
+  Enero 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 3, 4, 10, 11, 17, 18,    Fin de semana                       Estado  BOE-A-2025-23702
+    24, 25, 31
+    1 ene                               Día 1: Inhábil en todo el           Estado  BOE-A-2025-23702
+                                        territorio nacional.
+    6 ene                               Día 6: Inhábil en todo el           Estado  BOE-A-2025-23702
+                                        territorio nacional.
+
+  Febrero 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 1, 7, 8, 14, 15, 21,     Fin de semana                       Estado  BOE-A-2025-23702
+    22, 28
+
+  Marzo 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 1, 7, 8, 14, 15, 21,     Fin de semana                       Estado  BOE-A-2025-23702
+    22, 28, 29
+
+  Abril 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 4, 5, 11, 12, 18, 19,    Fin de semana                       Estado  BOE-A-2025-23702
+    25, 26
+    3 abr                               Día 3: Inhábil en todo el           Estado  BOE-A-2025-23702
+                                        territorio nacional.
+
+  Mayo 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 2, 3, 9, 10, 16, 17,     Fin de semana                       Estado  BOE-A-2025-23702
+    23, 24, 30, 31
+    1 may                               Día 1: Inhábil en todo el           Estado  BOE-A-2025-23702
+                                        territorio nacional.
+
+  Junio 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 6, 7, 13, 14, 20, 21,    Fin de semana                       Estado  BOE-A-2025-23702
+    27, 28
+
+  Julio 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 4, 5, 11, 12, 18, 19,    Fin de semana                       Estado  BOE-A-2025-23702
+    25, 26
+
+  Agosto 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 1, 2, 8, 9, 15, 16, 22,  Fin de semana                       Estado  BOE-A-2025-23702
+    23, 29, 30
+
+  Septiembre 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 5, 6, 12, 13, 19, 20,    Fin de semana                       Estado  BOE-A-2025-23702
+    26, 27
+
+  Octubre 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 3, 4, 10, 11, 17, 18,    Fin de semana                       Estado  BOE-A-2025-23702
+    24, 25, 31
+    12 oct                              Día 12: Inhábil en todo el          Estado  BOE-A-2025-23702
+                                        territorio nacional.
+
+  Noviembre 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 1, 7, 8, 14, 15, 21,     Fin de semana                       Estado  BOE-A-2025-23702
+    22, 28, 29
+
+  Diciembre 2026
+
+    Fecha                               Motivo                              Ámbito  Fuente
+    sáb y dom: 5, 6, 12, 13, 19, 20,    Fin de semana                       Estado  BOE-A-2025-23702
+    26, 27
+    8 dic                               Día 8: Inhábil en todo el           Estado  BOE-A-2025-23702
+                                        territorio nacional.
+    25 dic                              Día 25: Inhábil en todo el          Estado  BOE-A-2025-23702
+                                        territorio nacional.
+
+Fuente de los datos: Agencia Estatal Boletín Oficial del Estado (https://www.boe.es) · calendarios
+revisados el 30 nov 2026
+Proyecto independiente, sin vinculación con ninguna Administración.

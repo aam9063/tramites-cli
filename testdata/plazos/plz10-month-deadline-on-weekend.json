@@ -1,0 +1,67 @@
+{
+  "id": "plz10-month-deadline-on-weekend",
+  "title_es": "Notificación el 3 de marzo + 2 meses: vence el 3 de mayo (sábado), se prorroga al lunes 5 de mayo.",
+  "rule_ref": "art. 30.4 y 30.5",
+  "covers": [
+    "months",
+    "deadline_on_nonworking_day"
+  ],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-03-03",
+    "amount": 2,
+    "unit": "month"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": [
+      "saturday",
+      "sunday"
+    ],
+    "excluded_dates": [],
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.4 + art. 30.5",
+    "starts_on": "2031-03-04",
+    "skipped": [
+      {
+        "date": "2031-05-03",
+        "motive": "weekend"
+      },
+      {
+        "date": "2031-05-04",
+        "motive": "weekend"
+      }
+    ],
+    "deadline": {
+      "date": "2031-05-05",
+      "type": "date"
+    },
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificación el lunes 2031-03-03; el cómputo arranca el martes 2031-03-04 (el día siguiente, art. 30.3).",
+    "El plazo concluye el día 3 (el de la notificación) en el segundo mes siguiente: el 3 de mayo de 2031.",
+    "El 3 de mayo de 2031 es sábado, día no contable (art. 30.2). Art. 30.5: el último día se prorroga al primer día hábil siguiente.",
+    "El 4 de mayo es domingo, también no habilitado: segundo salto.",
+    "El primer día hábil es el lunes 2031-05-05: vencimiento."
+  ],
+  "notes": [
+    "Es la combinación exacta de 30.4 con 30.5 que el texto no redacta: se marca como lectura uniforme en docs/plazos.md §2.4.",
+    "Corrección: `starts_on` decía 2031-04-01, que no es el día siguiente a la notificación; el día siguiente al 2031-03-03 es el 2031-03-04. El vencimiento y los saltos no cambian."
+  ],
+  "review": {
+    "status": "pending_human_review",
+    "validated": false,
+    "reviewed_by": null
+  },
+  "sources": [
+    {
+      "citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+    }
+  ]
+}

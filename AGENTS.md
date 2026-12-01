@@ -227,7 +227,7 @@ Evals en `evals/skills/`.
 - Nunca modifiques `testdata/plazos/` ni `data/calendarios/` para que pase un test.
 - Cada cálculo dice que es orientativo y que manda la notificación y el órgano. Ningún texto aconseja recurrir o no.
 - Las fiestas locales solo entran como días añadidos por el usuario, marcados como tales.
-- Cortesía con las fuentes: descarga en bloque, como mucho una vez al día, 1 petición por segundo, parar ante 429, 403 o reto.
+- Cortesía con las fuentes (`docs/ARRANQUE.md` §2.5): descarga en bloque, como mucho una vez al día, 1 petición por segundo durante la descarga del SIA partido en consultas, `User-Agent` honesto (`tramites-cli/<versión> (+URL del repo)`) y parar ante 429, 403 o reto.
 - Sin escudos, logos ni colores institucionales; el banner es propio.
 - Ningún test de PR toca la red.
 

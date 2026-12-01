@@ -1,0 +1,42 @@
+{
+  "id": "plz09-months-crossing-year",
+  "title_es": "Notificación el 31 de diciembre de 2030 + 2 meses: el 31 de febrero no existe, vence el 28 de febrero de 2031.",
+  "rule_ref": "art. 30.4",
+  "covers": ["months", "year_crossing"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2030-12-31",
+    "amount": 2,
+    "unit": "month"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.4",
+    "starts_on": "2031-01-01",
+    "skipped": [],
+    "deadline": {"date": "2031-02-28", "type": "date"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificación el martes 2030-12-31.",
+    "El cómputo arranca el miércoles 2031-01-01 (art. 30.4), aunque para los meses el vencimiento no depende del día de arranque sino del día de la notificación.",
+    "Art. 30.4: el plazo concluye «el mismo día en que se produjo la notificación» en el mes de vencimiento: dos meses a partir de diciembre de 2030 llevan a febrero de 2031, y el día 31 de febrero de 2031 no existe.",
+    "La misma regla manda entonces vencer «el último día del mes»: viernes 2031-02-28.",
+    "El vencimiento (viernes 2031-02-28) es día hábil: no hay prórroga (art. 30.5 no aplica)."
+  ],
+  "notes": [
+    "El cambio de año queda en medio, pero el plazo no se apoya en contar días del tramo: el ancla es el día de la notificación en el mes de vencimiento (docs/plazos.md §2.4, marcado allí como interpretación). Comparar con PLZ-25.",
+    "El art. 30.4 contiene además una tensión interna entre su frase principal y la redacción de su regla de relleno; está señalada en §3.8 de docs/plazos.md y exige decisión del propietario, sin cambiarse aquí el resultado adoptado."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

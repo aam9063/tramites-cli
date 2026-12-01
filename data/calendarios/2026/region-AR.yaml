@@ -1,0 +1,72 @@
+# Calendario de días inhábiles — Comunidad Autónoma de Aragón, 2026.
+#
+# Fuente: Decreto 70/2025, de 9 de julio, del Gobierno de Aragón, por el que se
+# fijan las fiestas laborables retribuidas, no recuperables e inhábiles para el
+# año 2026 en la Comunidad Autónoma de Aragón (BOA núm. 135, de 16/07/2025,
+# csv: BOA20250716011).
+#
+# transcription:
+#   source_format: structured (BOA PDF, https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808)
+#   date: 2026-11-30
+#
+# El artículo segundo del decreto declara inhábiles a efectos de cómputo de
+# plazos (art. 30.7 de la Ley 39/2015) las fiestas del artículo primero. Los
+# sábados y los domingos no se enumeran como fechas: son regla semanal, no
+# días declarados uno a uno.
+#
+# Los días inhábiles de ámbito local (hasta dos por municipio) NO forman parte
+# de este calendario: su ámbito más fino es la comunidad autónoma.
+#
+# Fuente de los datos: Gobierno de Aragón, Boletín Oficial de Aragón
+# (https://www.boa.aragon.es).
+
+scope: region:AR
+year: 2026
+source:
+  resolution: Decreto 70/2025, de 9 de julio, del Gobierno de Aragón
+  identifier: BOA-2025-135-BOA20250716011
+  publication_date: 2025-07-16
+  url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  attribution: "Fuente de los datos: Gobierno de Aragón, Boletín Oficial de Aragón (https://www.boa.aragon.es)"
+  transcription_date: 2026-11-30
+  document_updated_at: 2025-07-16
+weekly_non_working:
+  - saturday
+  - sunday
+days:
+  - date: 2026-01-01
+    reason: "Año Nuevo. Fiesta de ámbito nacional, repetida por el decreto autonómico."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  - date: 2026-01-06
+    reason: "Epifanía del Señor. Fiesta de ámbito nacional, repetida por el decreto autonómico."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  - date: 2026-04-02
+    reason: "Jueves Santo."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  - date: 2026-04-03
+    reason: "Viernes Santo. Fiesta de ámbito nacional, repetida por el decreto autonómico."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  - date: 2026-04-23
+    reason: "San Jorge, Día de Aragón."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  - date: 2026-05-01
+    reason: "Fiesta del Trabajo. Fiesta de ámbito nacional, repetida por el decreto autonómico."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  - date: 2026-08-15
+    reason: "Asunción de la Virgen."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  - date: 2026-10-12
+    reason: "Fiesta Nacional de España. Fiesta de ámbito nacional, repetida por el decreto autonómico."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  - date: 2026-11-02
+    reason: "Todos los Santos (2026-11-01), trasladado al lunes 2 de noviembre en el decreto autonómico."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  - date: 2026-12-07
+    reason: "Día de la Constitución Española (2026-12-06), trasladado al lunes 7 de diciembre en el decreto autonómico."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  - date: 2026-12-08
+    reason: "Inmaculada Concepción. Fiesta de ámbito nacional, repetida por el decreto autonómico."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808
+  - date: 2026-12-25
+    reason: "Natividad del Señor. Fiesta de ámbito nacional, repetida por el decreto autonómico."
+    url: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1403827540808

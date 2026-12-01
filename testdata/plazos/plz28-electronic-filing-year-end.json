@@ -1,0 +1,45 @@
+{
+  "id": "plz28-electronic-filing-year-end",
+  "title_es": "Presentación electrónica el 31 de diciembre a las 23:10 en día inhábil (calendario de prueba): se entiende hecha a la primera hora del primer día hábil de enero.",
+  "rule_ref": "art. 31.2.b",
+  "covers": ["electronic_filing", "filing_on_nonworking_day", "year_crossing"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "electronic_filing",
+    "filing_deadline_date": "2030-12-31",
+    "filed_at": "2030-12-31T23:10:00"
+  },
+  "calendar": {
+    "kind": "fixture",
+    "fixture_is_synthethic": true,
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": ["2030-12-31", "2031-01-01"],
+    "motive": "Cruce simulado de fin de año: dos días inhábiles seguidos (no son festivos reales).",
+    "note": "CALENDARIO DE PRUEBA declarado en el caso; no es un calendario real español y no declara ningún festivo real."
+  },
+  "expected": {
+    "rule": "art. 31.2.b",
+    "status": "computed",
+    "type": "filing_replacement",
+    "starts_on": "2031-01-02",
+    "effective_filing_at": "2031-01-02T00:00:00",
+    "skipped": [
+      {"date": "2030-12-31", "motive": "fixture_holiday"},
+      {"date": "2031-01-01", "motive": "fixture_holiday"}
+    ],
+    "deadline": null,
+    "on_time": true
+  },
+  "reasoning": [
+    "El último día para presentar es el martes 2030-12-31, inhábil en el calendario de prueba.",
+    "El registro electrónico está abierto 24 horas todos los días (art. 31.2.a); la presentación se registra a las 23:10 del último día del año.",
+    "Art. 31.2.b: presentación en día inhábil se entiende hecha en la primera hora del primer día hábil siguiente, salvo norma en contra: el primero es el jueves 2031-01-02, a las 00:00 (asunción marcada, docs/plazos.md §2.9).",
+    "Con 1 de enero de 2031 también inhábil en la prueba, el salto cruza dos días.",
+    "La presentación se considera en plazo y con orden de hora efectiva anterior a la del primer día hábil (art. 31.2.b)."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

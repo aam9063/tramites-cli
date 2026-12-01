@@ -1,0 +1,44 @@
+[1;38;2;230;182;115mPlazo - 3 días hábiles desde el jue 3 dic 2026 - Estado +[0m
+[1;38;2;230;182;115mAndalucía[0m
+
+  [1;38;2;230;182;115mDiciembre 2026[0m
+  lu ma mi ju vi sá do
+      1  2  3[38;2;97;175;239mo[0m 4[38;2;152;195;121m*[0m 5[38;2;126;135;145m-[0m 6[38;2;126;135;145m-[0m
+   7[38;2;224;108;117mx[0m 8[38;2;224;108;117mx[0m 9[38;2;152;195;121m*[0m[1;38;2;230;182;115m10[0m[1;38;2;230;182;115m#[0m11 12 13
+  14 15 16 17 18 19 20
+  21 22 23 24 25 26 27
+  28 29 30 31
+
+  [38;2;97;175;239mo[0m notificación   [38;2;152;195;121m*[0m día hábil contado   [38;2;224;108;117mx[0m inhábil
+  [38;2;126;135;145m-[0m fin de semana   [1;38;2;230;182;115m#[0m vencimiento
+
+  [38;2;126;135;145mVence:[0m  jueves 10 de diciembre de 2026
+          Se cuenta desde el día siguiente a la notificación
+          (art. 30.3); el primer día hábil es el vie 4 dic
+          2026.
+
+  [1;38;2;230;182;115mInhábiles saltados dentro del plazo:[0m
+
+    [1;38;2;230;182;115mFecha  Motivo           Ámbito           Fuente         [0m
+    5 dic  Fin de semana    Estado +         BOE-A-2025-2370
+                            Andalucía        +
+                                             BOJA-2025-187-2
+    6 dic  Fin de semana    Estado +         BOE-A-2025-2370
+                            Andalucía        +
+                                             BOJA-2025-187-2
+    7 dic  Inhábil por      Andalucía        BOJA-2025-187-2
+           conflicto de
+           ámbitos (art.
+           30.6)
+    8 dic  Día 8: Inhábil   Estado +         BOE-A-2025-2370
+           en todo el       Andalucía        +
+           territorio                        BOJA-2025-187-2
+           nacional.
+
+[38;2;126;135;145mOrientativo. Manda lo que diga la notificación y el órgano.[0m
+[38;2;126;135;145mNo es asesoramiento jurídico.[0m
+[38;2;126;135;145mFuente de los datos: Agencia Estatal Boletín Oficial del[0m
+[38;2;126;135;145mEstado (https://www.boe.es) - Fuente de los datos: Junta de[0m
+[38;2;126;135;145mAndalucía, Boletín Oficial de la Junta de Andalucía[0m
+[38;2;126;135;145m(https://www.juntadeandalucia.es/boja) - calendarios[0m
+[38;2;126;135;145mrevisados el 30 nov 2026[0m

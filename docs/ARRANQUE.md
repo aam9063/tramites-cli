@@ -89,10 +89,10 @@ No he encontrado ninguna CLI ni servidor MCP que haga esto. Repite la búsqueda 
   - Si un día es hábil donde vive el interesado e inhábil en la sede del órgano, o al revés, cuenta como inhábil.
   - Una presentación electrónica en día inhábil se entiende hecha a primera hora del siguiente hábil, salvo norma en contra.
   - Horas: hábiles las de un día hábil; más de 24 horas se expresa en días.
-  - Ampliación: hasta la mitad del plazo, antes de que venza; los plazos de recurso en general no se amplían.
+  - Ampliación (art. 32): potestativa de la Administración, hasta la mitad del plazo y antes de que venza; no se presume concedida ni la petición suspende el plazo. El motor nunca amplía por su cuenta; los plazos de recurso (arts. 122.1 y 124.1: un mes si el acto es expreso, en cualquier momento si es presunto) llevan siempre el aviso `extension_not_assumed`. Detalle en `docs/plazos.md` §3.1.
 - **Calendario de la Administración General del Estado (confirmado).** Lo publica cada año en el BOE la Secretaría de Estado de Función Pública; el de 2027 salió el 14 de noviembre de 2026, basado en la relación de fiestas laborales de 2027 publicada en el BOE del 13 de octubre de 2026. `administracion.gob.es` lista los calendarios de 2021 a 2027.
 - **Calendarios autonómicos (confirmado que existen; formato no).** Cada comunidad publica el suyo en su boletín; `administracion.gob.es` enlaza los de 2026 de las 19. Hay un enlace erróneo (el de Castilla y León apunta a un PDF del BOPA de Asturias): por eso cada dato lleva su fuente comprobada a mano.
-- **Formato (confirmado).** PDF y páginas del BOE; **ningún ICS ni CSV**. Por eso los calendarios se transcriben a `data/calendarios/<año>/<ámbito>.yaml`, **con la URL de la resolución oficial en cada día**, revisados por ti, y se compilan en el binario.
+- **Formato (confirmado).** PDF y páginas del BOE; **ningún ICS ni CSV**. El BOE ofrece además EPUB y XML del documento: SPIKE-03 comprueba si el anexo viene estructurado. Por eso los calendarios se transcriben a `data/calendarios/<año>/<ámbito>.yaml`, **con la URL de la resolución oficial en cada día**, revisados por ti, y se compilan en el binario.
 - **Fiestas locales.** No hay fuente única: fuera de la v1 salvo como días añadidos por el usuario (`--extra-inhabil`).
 
 ### 2.4 Condiciones de reutilización
@@ -163,10 +163,10 @@ Unidad: `dir3`, `name`, `level`, `parent_dir3`, `root_dir3`, `administration`, `
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "input": {"from": "2026-12-18", "amount": 10, "unit": "business_days", "scopes": ["state", "region:CV"], "extra_non_working": []},
-  "rule": "Ley 39/2015, art. 30.2 y 30.4",
-  "starts_on": "2026-12-21",
+  "rule": "art. 30.2 + art. 30.3",
+  "starts_on": "2026-12-19",
   "deadline": "2027-01-05",
   "skipped": [
     {"date": "2026-12-25", "reason": "Natividad del Señor", "source": "BOE-A-2025-23702"},
@@ -178,7 +178,12 @@ Unidad: `dir3`, `name`, `level`, `parent_dir3`, `root_dir3`, `administration`, `
 }
 ```
 
-(Fechas y días del ejemplo, ilustrativos: los reales salen de los calendarios transcritos.)
+El ejemplo es el que produce el binario para la notificación del 2026-12-18 con 10 días hábiles: `rule`
+lleva los artículos que el motor aplicó, y `starts_on` es el día siguiente a la notificación aunque sea
+sábado (el art. 30.3 no espera al primer día hábil; el primer día hábil contado aparece en `skipped`).
+Los textos de `reason` van abreviados aquí; en la salida real son los del calendario transcrito.
+
+`schema_version` es **2** desde REF-01: la versión 1 era el sobre sin la carga del plazo.
 
 `internal/plazos` es **puro** (sin red, sin disco, sin reloj: la fecha "hoy" entra como argumento) y **de riesgo alto**.
 
@@ -307,6 +312,7 @@ Un único valor JSON con `--json`, con `schema_version`, `meta.data_as_of`, `sou
 | 5 | `upstream_unavailable`, `rate_limited`, `blocked` | La fuente falla, limita o bloquea durante `data update` |
 | 6 | `network` | Sin red en `data update` |
 | 7 | `source_changed` | La descarga tiene una forma inesperada. Enlace a issue prellenada |
+| 8 | `spec_outdated` | El documento de referencia generado (`docs/cli-spec.md`) no coincide con el binario; la pista dice cómo regenerarlo |
 | 130 | | Interrumpido |
 
 No hay código 3: no hay autenticación.
@@ -407,7 +413,7 @@ internal/config        XDG y TOML
 internal/agentdocs     SKILL.md embebida
 ```
 
-Reglas (test de arquitectura, ARCH-01): solo `internal/source/...` hace HTTP; `cli`, `mcp` y `tui` pasan por `app`; `tui` no importa `cli`; `plazos`, `calendar` y `model` no importan `net/http` ni `os` ni llaman a `time.Now`.
+Reglas (test de arquitectura, ARCH-01): solo `internal/source/...` hace HTTP; `cli`, `mcp`, `tui` y `watch` pasan por `app` y no importan `source` (ningún subpaquete), `store`, `search`, `plazos` ni `calendar` directamente; `tui` no importa `cli`; `plazos`, `calendar` y `model` no importan `net/http` ni `os` ni llaman a `time.Now`.
 
 ### 8.3 Estructura del repositorio
 

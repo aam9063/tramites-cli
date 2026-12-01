@@ -1,0 +1,53 @@
+Plazo · 3 días hábiles desde el jue 3 dic 2026 ·
+Estado + Andalucía
+
+  Diciembre 2026
+  lu ma mi ju vi sá do
+      1  2  3○ 4● 5· 6·
+   7✕ 8✕ 9●10◆11 12 13
+  14 15 16 17 18 19 20
+  21 22 23 24 25 26 27
+  28 29 30 31
+
+  ○ notificación   ● día hábil contado   ✕ inhábil
+  · fin de semana   ◆ vencimiento
+
+  Vence:
+    jueves 10 de diciembre de 2026
+
+    Se cuenta desde el día siguiente a la
+    notificación (art. 30.3); el primer día hábil es
+    el vie 4 dic 2026.
+
+  Inhábiles saltados dentro del plazo:
+
+    Fecha   5 dic
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+    Fecha   6 dic
+    Motivo  Fin de semana
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+    Fecha   7 dic
+    Motivo  Inhábil por conflicto de ámbitos (art.
+            30.6)
+    Ámbito  Andalucía
+    Fuente  BOJA-2025-187-26
+
+    Fecha   8 dic
+    Motivo  Día 8: Inhábil en todo el territorio
+            nacional.
+    Ámbito  Estado + Andalucía
+    Fuente  BOE-A-2025-23702 + BOJA-2025-187-26
+
+Orientativo. Manda lo que diga la notificación y el
+órgano. No es asesoramiento jurídico.
+Fuente de los datos: Agencia Estatal Boletín Oficial
+del Estado (https://www.boe.es) · Fuente de los
+datos: Junta de Andalucía, Boletín Oficial de la
+Junta de Andalucía
+(https://www.juntadeandalucia.es/boja) · calendarios
+revisados el 30 nov 2026

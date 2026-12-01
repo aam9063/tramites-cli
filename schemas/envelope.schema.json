@@ -1,0 +1,301 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/aam9063/tramites-cli/schemas/envelope.schema.json",
+  "title": "tramites-cli success envelope",
+  "description": "The single JSON value a tramites command prints with --json (docs/ARRANQUE.md 6.1): contract frame, provenance and warnings beside the command payload at the top level of one object (REF-01; the 4.3 deadline payload and the CMD-01b calendar payload are not nested, and their payload families are told apart by their disjoint key sets: the deadline echo is `input`, the calendar echo is `year`/`scopes`).",
+  "type": "object",
+  "required": ["schema_version", "meta", "sources", "warnings"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "description": "Wire-contract version, matching model.SchemaVersion. 2 since REF-01: the deadline payload travels at the top level; the error envelope of 6.3 keeps its shape and carries no version.",
+      "const": 2
+    },
+    "meta": {
+      "type": "object",
+      "required": ["not_affiliated"],
+      "additionalProperties": false,
+      "properties": {
+        "data_as_of": {
+          "description": "ISO 8601 date of the local snapshot the data was read from; absent while no snapshot backs the result.",
+          "type": "string",
+          "format": "date"
+        },
+        "not_affiliated": {
+          "description": "Read-only, unaffiliated disclosure every output carries (docs/ARRANQUE.md 9).",
+          "const": true
+        }
+      }
+    },
+    "input": {
+      "description": "Echo of the deadline query as the command received it (docs/ARRANQUE.md 4.3): same spellings, nothing normalised behind the user. The calendar command (CMD-01b) does not use this echo object: two `input` echoes of one shared object would conflict, so the calendar query echoes as the top-level `year`/`scopes` pair instead.",
+      "type": "object",
+      "required": ["from", "amount", "unit", "scopes", "extra_non_working"],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "Civil ISO date of the trigger event (art. 30.3).",
+          "type": "string",
+          "format": "date"
+        },
+        "amount": {
+          "description": "Units counted, at least 1.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "description": "The CLI's spelling of the unit; the command refuses hours today, so it never emits one.",
+          "type": "string",
+          "enum": ["business_days", "calendar_days", "months", "years"]
+        },
+        "scopes": {
+          "description": "Territories as entered, in order: the first is the interested party's calendar, the second the organ seat's (art. 30.6).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "extra_non_working": {
+          "description": "User-added non-working dates (--extra-inhabil) as entered; an empty array when none were given, never null.",
+          "type": "array",
+          "items": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "rule": {
+      "description": "The rule the count applied, in the engine's verbatim wording.",
+      "type": "string",
+      "minLength": 1
+    },
+    "starts_on": {
+      "description": "ISO date the count starts on (art. 30.2: the day after the trigger, when it is a business day).",
+      "type": "string",
+      "format": "date"
+    },
+    "deadline": {
+      "description": "ISO date the deadline expires on; absent when the computation produced no day deadline — never a fabricated date.",
+      "type": "string",
+      "format": "date"
+    },
+    "skipped": {
+      "description": "Every day the count stepped over, in chronological order; an empty run when no day was skipped, never null.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "reason", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "description": "The skipped day, ISO.",
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "description": "The transcribed Spanish text the calendar carries for the day, or the motive's fixed wording.",
+            "type": "string"
+          },
+          "source": {
+            "description": "Provenance of the verdict: the identifier of the official resolution (the citation the BOE demands), or the --extra-inhabil marking for user-added days.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "year": {
+      "description": "Civil year the calendar command lists (CMD-01b), echoed as the number itself.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "scopes": {
+      "description": "Echo of the calendar command's territories (CMD-01b), as entered, in order: the first is the interested party's calendar, the second the organ seat's (art. 30.6). The deadline echo carries its territories inside `input`.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "days": {
+      "description": "Every non-working day of the civil year the calendar command lists, in chronological order (CMD-01b). An empty array states the fact 'the transcribed calendar declares no non-working day', never null.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "motive", "reason", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "description": "The day, ISO.",
+            "type": "string",
+            "format": "date"
+          },
+          "motive": {
+            "description": "Why the day is non-working, in the engine's tokens: the weekly rule, an official declared holiday, or an art. 30.6 conflict.",
+            "type": "string",
+            "enum": ["weekend", "holiday", "scope_conflict"]
+          },
+          "reason": {
+            "description": "The transcribed Spanish text the calendar carries for the day, or the motive's fixed wording.",
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "description": "Provenance of the verdict: the identifier of the official resolution (the citation the BOE demands); with two territories, both sides' identifiers joined.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "weekly_non_working": {
+      "description": "The calendar's weekly rule as transcribed (CMD-01b): the days of week that are non-working without being declared one by one, deduped and sorted. Every transcribed calendar declares the rule, so the array is never empty in a success answer.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": ["saturday", "sunday"]
+      }
+    },
+    "status": {
+      "description": "The engine status of the answer; every refusal surfaces through the 6.3 error envelope instead.",
+      "type": "string",
+      "enum": ["computed", "computed_with_external_rule"]
+    },
+    "updated_at": {
+      "description": "Instant the local snapshot was taken, RFC 3339 with the Europe/Madrid offset it was written with (CMD-02a, data update/status). The provenance entry also carries an updated_at: they are different keys (top level vs provenance entry) and different instants - the snapshot stamp beside the source's own stamps.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "age_days": {
+      "description": "Snapshot age in civil days, measured between Madrid dates: 0 the day of the update, 1 yesterday (CMD-02a; P-06).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "force": {
+      "description": "Echo of the update command's --force as entered; a status answer never carries this key (CMD-02a).",
+      "type": "boolean"
+    },
+    "files": {
+      "description": "How many declared distributions the last successful import actually read (CMD-02a). The counts of what the snapshot holds now are units/ugeps/services, read live from the database at answer time.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "deleted": {
+      "description": "How many records the last import removed because the source no longer carries them (CMD-02a).",
+      "type": "integer",
+      "minimum": 0
+    },
+    "declared_unparsed": {
+      "description": "How many catalogue distributions the ficha declares but no reader can parse yet (CMD-02a): declared, never guessed.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "units": {
+      "description": "DIR3 organic-unit records the snapshot holds now (CMD-02a), read live from the database at answer time.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "ugeps": {
+      "description": "DIR3 unidades de gestión económico-presupuestaria records the snapshot holds now (CMD-02a), read live at answer time.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "services": {
+      "description": "DIR3 service-code records the snapshot holds now (CMD-02a), read live at answer time.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "dir3": {
+      "description": "The unit's identifier, C_ID_UD_ORGANICA verbatim (UNIT-01: unit show / unit tree).",
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "description": "The unit's denomination, C_DNM_UD_ORGANICA verbatim, never normalised (P-04).",
+      "type": "string"
+    },
+    "level": {
+      "description": "N_NIVEL_JERARQUICO verbatim.",
+      "type": "string"
+    },
+    "administration": {
+      "description": "C_ID_NIVEL_ADMON verbatim; the code is not translated.",
+      "type": "string"
+    },
+    "entity_type": {
+      "description": "C_ID_TIPO_ENT_PUBLICA verbatim; what the code means is not verified in docs/fuentes.md, so it is never interpreted.",
+      "type": "string"
+    },
+    "state": {
+      "description": "C_ID_ESTADO verbatim. It is `state`, not `status`: the deadline payload owns `status`.",
+      "type": "string"
+    },
+    "official_since": {
+      "description": "D_VIG_ALTA_OFICIAL verbatim.",
+      "type": "string"
+    },
+    "tax_id": {
+      "description": "NIF_CIF verbatim.",
+      "type": "string"
+    },
+    "parent": { "$ref": "#/definitions/unit_ref" },
+    "root": { "$ref": "#/definitions/unit_ref" },
+    "edp": { "$ref": "#/definitions/unit_ref" },
+    "tree": {
+      "description": "The hierarchy from the root down to the unit, present only when the caller asked for it. A node whose record is not in this snapshot says so with in_snapshot=false instead of being dropped or invented (UNIT-01).",
+      "type": "array",
+      "items": { "$ref": "#/definitions/unit_node" }
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/source" }
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/warning" }
+    }
+  },
+  "definitions": {
+    "unit_ref": {
+      "description": "A related unit as the record names it: the identifier and the denomination written beside it, never a lookup.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir3"],
+      "properties": {
+        "dir3": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" }
+      }
+    },
+    "unit_node": {
+      "description": "One step of the hierarchy. in_snapshot is false when this snapshot does not hold the unit's record.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir3", "in_snapshot"],
+      "properties": {
+        "dir3": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "in_snapshot": { "type": "boolean" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "description": "One provenance entry: the record a fact came from, with the citation that source demands.",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "citation": { "type": "string", "minLength": 1 },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "warning": {
+      "type": "object",
+      "description": "A non-fatal observation travelling with a success result; code 0 also carries warnings (docs/ARRANQUE.md 6.3).",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "hint": { "type": "string" }
+      }
+    }
+  }
+}

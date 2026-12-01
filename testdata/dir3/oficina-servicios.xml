@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- codigo de servicio de oficina: fila 3 de Catalogo Servicios Oficina (codigo 1). Fragmento recortado a mano de un XLSX real de DIR3; solo para tests, nunca se regenera en build. -->
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <provenance>
+    <source-file>Catalogo-de-Servicios-de-Oficinas.xlsx</source-file>
+    <source-url>https://administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/Catalogo-de-Servicios-de-Oficinas.xlsx?idIniciativa=238&amp;idElemento=2835</source-url>
+    <source-worksheet>Catálogo Servicios Oficina</source-worksheet>
+    <rows>1,3</rows>
+    <downloaded>2026-11-30</downloaded>
+    <sha256-orig>7419b33aa6724679c409a40c313c6bab31af9031148c459b1c4debe83d3b7176</sha256-orig>
+    <note>Hand-trimmed static copy of a real DIR3 row for offline tests, never regenerated at build time. This is the service-code catalog (header + row 3, code 1), the only office-related table DIR3 publishes today. Real office listings with address or opening hours are NOT published in the bulk downloads.</note>
+  </provenance>
+  <sheetData>
+    <row r="1" spans="1:2">
+    <c r="A1" t="inlineStr"><is><t>Cod.</t></is></c>
+    <c r="B1" t="inlineStr"><is><t>Servicio</t></is></c>
+    </row>
+    <row r="3" spans="1:2">
+    <c r="A3" t="inlineStr"><is><t>1</t></is></c>
+    <c r="B3" t="inlineStr"><is><t>Oficina de Registro</t></is></c>
+    </row>
+  </sheetData>
+</worksheet>

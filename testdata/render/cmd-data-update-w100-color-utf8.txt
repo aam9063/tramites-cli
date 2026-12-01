@@ -1,0 +1,9 @@
+[1;38;2;230;182;115mDatos · instantánea actualizada[0m
+
+  [38;2;126;135;145mActualizada:    [0m  hoy a las 09:41 (30 nov 2026)
+  [38;2;126;135;145mContenido:      [0m  7 unidades · 5 UGEP · 2 servicios
+  [38;2;126;135;145mÚltima descarga:[0m  11 distribuciones leídas · 0 registros eliminados · 6 declaradas sin lector
+
+[38;2;126;135;145mOrigen de los datos: Agencia Estatal de Administración Digital del Ministerio para la Transformación[0m
+[38;2;126;135;145mDigital y de la Función Pública · datos del 30 nov 2026[0m
+[38;2;126;135;145mProyecto independiente, sin vinculación con ninguna Administración.[0m

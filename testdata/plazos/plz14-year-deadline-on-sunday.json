@@ -1,0 +1,40 @@
+{
+  "id": "plz14-year-deadline-on-sunday",
+  "title_es": "Notificación el sábado 16 de marzo de 2030 + 1 año: vencimiento el 16 de marzo de 2031 (domingo), prorrogado al lunes 17.",
+  "rule_ref": "art. 30.4 y 30.5",
+  "covers": ["years", "deadline_on_nonworking_day", "start_next_day_weekend"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2030-03-16",
+    "amount": 1,
+    "unit": "year"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.4 + art. 30.5",
+    "starts_on": "2030-03-17",
+    "skipped": [
+      {"date": "2031-03-16", "motive": "weekend"}
+    ],
+    "deadline": {"date": "2031-03-17", "type": "date"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificación el sábado 2030-03-16; el cómputo arranca el domingo 2030-03-17 (el arranque no necesita ser hábil; art. 30.3/30.4).",
+    "Art. 30.4: el plazo concluye el día 16 (el de la notificación) en el año de vencimiento: 16 de marzo de 2031.",
+    "El 16 de marzo de 2031 es domingo, día no contable (art. 30.2). Art. 30.5: prorroga al primer día hábil siguiente.",
+    "El lunes 2031-03-17 es hábil: vencimiento.",
+    "Observación: con un anclaje alternativo en el día de arranque (17 de marzo), el resultado también sería el lunes 2031-03-17; ambas lecturas coinciden."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}

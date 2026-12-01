@@ -1,0 +1,45 @@
+{
+  "id": "plz22-hours-across-weekend",
+  "title_es": "18 horas desde el viernes 14:00: el fin de semana no tiene horas hábiles, y vence el lunes a las 08:00 (interpretación marcada).",
+  "rule_ref": "art. 30.1",
+  "covers": ["hours", "hours_across_nonworking_day"],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-03-07",
+    "trigger_time": "14:00",
+    "amount": 18,
+    "unit": "hour"
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": ["saturday", "sunday"],
+    "excluded_dates": [],
+    "note": "Sin días festivos declarados. No es un calendario real español; los calendarios oficiales corresponden a SPIKE-03."
+  },
+  "expected": {
+    "rule": "art. 30.1",
+    "starts_on": "2031-03-07T14:00:00",
+    "skipped": [
+      {"date": "2031-03-08", "motive": "weekend", "note": "No hay horas hábiles en un día inhábil."},
+      {"date": "2031-03-09", "motive": "weekend", "note": "No hay horas hábiles en un día inhábil."}
+    ],
+    "deadline": {"date": "2031-03-10", "time": "08:00", "type": "datetime"},
+    "status": "computed"
+  },
+  "reasoning": [
+    "Notificación el viernes 2031-03-07 a las 14:00.",
+    "Horas hábiles del viernes (14:00 a 24:00): 10 horas.",
+    "Sábado 2031-03-08 y domingo 2031-03-09: día inhábil, sin horas hábiles (art. 30.1): el reloj se detiene.",
+    "El resto (8 horas) corre el lunes 2031-03-10 desde las 00:00: vencimiento a las 08:00 del lunes.",
+    "El vencimiento cae dentro del día hábil lunes: sin prorroga."
+  ],
+  "notes": [
+    "Interpretación MARCADA (docs/plazos.md §2.1): el texto dice que son hábiles todas las horas del día hábil y no fija banda horaria; la CLI considera hábiles las 00:00-24:00 de todo día hábil y detiene el reloj en los días inhábiles. Si el propietario elige otra banda horaria, cambia esto, no la ley."
+  ],
+  "review": {"status": "pending_human_review", "validated": false, "reviewed_by": null},
+  "sources": [
+    {"citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"}
+  ]
+}
