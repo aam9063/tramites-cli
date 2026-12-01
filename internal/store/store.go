@@ -24,7 +24,7 @@ import (
 // PRAGMA user_version. Bump it and add a migration step in migrationSteps
 // whenever the schema changes; a database written by a NEWER binary is
 // refused rather than silently misread.
-const schemaVersion = 1
+const schemaVersion = 2
 
 // baseSchemaSQL creates the version-1 schema. documents holds the snapshot
 // records with their verbatim texts; its rows are unique by (kind,
@@ -54,6 +54,20 @@ CREATE VIRTUAL TABLE IF NOT EXISTS search_index USING fts5 (
 );
 `
 
+// snapshotSchemaSQL creates the version-2 table: the stamp of the last
+// successful update, exactly one row, written in the same transaction as the
+// records it describes (REF-03). The CHECK keeps it one row: a stamp is a fact
+// about the snapshot, not a history.
+const snapshotSchemaSQL = `
+CREATE TABLE IF NOT EXISTS snapshot (
+	id                INTEGER PRIMARY KEY CHECK (id = 1),
+	updated_at        TEXT    NOT NULL,
+	files             INTEGER NOT NULL,
+	deleted           INTEGER NOT NULL,
+	declared_unparsed INTEGER NOT NULL
+);
+`
+
 // migrationSteps, indexed by the version they migrate FROM, bring a
 // database one version forward. Step 0 creates the base (version-1)
 // schema; every later version adds an ALTER-style step here.
@@ -61,6 +75,12 @@ var migrationSteps = map[int]func(*sql.Tx) error{
 	0: func(tx *sql.Tx) error {
 		if _, err := tx.Exec(baseSchemaSQL); err != nil {
 			return fmt.Errorf("cannot apply the base schema: %w", err)
+		}
+		return nil
+	},
+	1: func(tx *sql.Tx) error {
+		if _, err := tx.Exec(snapshotSchemaSQL); err != nil {
+			return fmt.Errorf("cannot create the snapshot table: %w", err)
 		}
 		return nil
 	},

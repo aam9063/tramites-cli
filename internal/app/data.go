@@ -228,56 +228,74 @@ func DataUpdate(in DataUpdateInput) (DataResult, error) {
 
 	// The once-a-day gate (§2.5): a snapshot stamped on the same civil
 	// Madrid day is reported, not re-downloaded, unless --force.
-	prev, hasPrev := readRecord(dir)
-	// A stamp on its own is not a snapshot. If the database is gone but the
-	// sidecar still says "updated today", trusting the stamp would create an
-	// empty database and report it as today's download: eleven files, zero
-	// units, and the user unable to recover until tomorrow. The gate only
-	// counts when the record's other half is there.
-	if !in.Force && hasPrev && sameCivilDay(prev.instant, now) && databasePresent(dir) {
-		res, err := buildSnapshotResult(KindUpdate, prev, dir, now)
+	//
+	// Since REF-03 the stamp lives inside the database, written in the same
+	// transaction as the records it describes, so the store is opened here and
+	// reused by the import below. Without a database there is nothing to gate:
+	// a stamp on its own is not a snapshot and would report eleven files and
+	// zero units as today's download.
+	var st *store.Store
+	if databasePresent(dir) {
+		st, err = store.Open(DatabasePath(dir))
 		if err != nil {
 			return DataResult{}, err
 		}
-		force := false
-		res.Force = &force
-		res.Warnings = append(res.Warnings, model.Warning{
-			Code:    "updated_today",
-			Message: "La instantánea ya se actualizó hoy: no se ha descargado nada nuevo.",
-			Hint:    "tramites data update --force",
-		})
-		return res, nil
+		defer func() { _ = st.Close() }()
+		if prev, ok := readStamp(st, dir); ok && !in.Force && sameCivilDay(prev.instant, now) {
+			res, err := buildSnapshotResult(KindUpdate, prev, dir, now)
+			if err != nil {
+				return DataResult{}, err
+			}
+			force := false
+			res.Force = &force
+			res.Warnings = append(res.Warnings, model.Warning{
+				Code:    "updated_today",
+				Message: "La instantánea ya se actualizó hoy: no se ha descargado nada nuevo.",
+				Hint:    "tramites data update --force",
+			})
+			return res, nil
+		}
 	}
 
 	fetch := in.Fetch
 	if fetch == nil {
 		fetch = source.NewHTTPFetcher(programVersion())
 	}
-	st, err := store.Open(DatabasePath(dir))
-	if err != nil {
-		return DataResult{}, err
-	}
-	defer func() { _ = st.Close() }()
-
-	stats, err := source.ImportDir3(st, fetch)
-	if err != nil {
-		// The importer never wrote half a snapshot; the previous stamp
-		// stays valid, exactly as §6.3 row 5 describes the failure.
-		return DataResult{}, err
+	if st == nil {
+		st, err = store.Open(DatabasePath(dir))
+		if err != nil {
+			return DataResult{}, err
+		}
+		defer func() { _ = st.Close() }()
 	}
 
+	// The stamp travels inside the import's own transaction (REF-03): a death
+	// after the commit leaves data and stamp together, never data newer than its
+	// date. The importer fills the counts it knows and stamps the instant here.
+	stamp := now.In(madridLoc()).Format(time.RFC3339)
+	stats, err := source.ImportDir3(st, fetch, source.WithStamp(stamp))
+	if err != nil {
+		// The importer wrote nothing and the transaction rolled back: the stamp
+		// of the last successful run is still the one the database holds.
+		return DataResult{}, err
+	}
+	// A sidecar left by a database written before REF-03 is not the truth any
+	// more. Removing it is courtesy, and failing to remove it is not a failed
+	// run: the row inside the database is what answers.
+	_ = os.Remove(SnapshotSidecarPath(dir))
+
+	instant, err := parseStamp(stamp)
+	if err != nil {
+		return DataResult{}, errs.Internal(
+			fmt.Sprintf("cannot read back the stamp this run just wrote: %v", err), "")
+	}
 	record := snapshotRecord{
-		UpdatedAt:        now.In(madridLoc()).Format(time.RFC3339),
+		UpdatedAt:        stamp,
 		Files:            stats.Files,
 		Deleted:          stats.Deleted,
 		DeclaredUnparsed: stats.Declared,
 	}
-	if err := writeRecord(dir, record); err != nil {
-		return DataResult{}, err
-	}
-
-	stamp, _ := parseStamp(record.UpdatedAt)
-	res, err := buildSnapshotResult(KindUpdate, fetchedRecord{instant: stamp, record: record}, dir, now)
+	res, err := buildSnapshotResult(KindUpdate, fetchedRecord{instant: instant, record: record}, dir, now)
 	if err != nil {
 		return DataResult{}, err
 	}
@@ -301,7 +319,12 @@ func DataStatus(in DataStatusInput) (DataResult, error) {
 	if missing := snapshotMissing(dir); missing != "" {
 		return DataResult{}, errs.DataMissing(missing, hintUpdate)
 	}
-	record, ok := readRecord(dir)
+	st, err := store.Open(DatabasePath(dir))
+	if err != nil {
+		return DataResult{}, err
+	}
+	defer func() { _ = st.Close() }()
+	record, ok := readStamp(st, dir)
 	if !ok {
 		// The database is there (snapshotMissing already said so) and the stamp
 		// is not: saying "nothing has been downloaded" would be a lie.
@@ -317,13 +340,12 @@ func DataStatus(in DataStatusInput) (DataResult, error) {
 const noSnapshotMessage = "there is no local snapshot yet: nothing has been downloaded"
 
 // snapshotMissing names the absent half of the snapshot, or returns
-// empty when both the database and the stamp record are in place.
+// empty when the database is in place. Since REF-03 the stamp lives inside
+// that database, in the same transaction as the records, so its absence is
+// discovered when reading it — not by listing files.
 func snapshotMissing(dir string) string {
 	if _, err := os.Stat(DatabasePath(dir)); err != nil {
 		return noSnapshotMessage
-	}
-	if _, err := os.Stat(SnapshotSidecarPath(dir)); err != nil {
-		return "there is a local database but no stamp record stamps it; run the update once to recover the report"
 	}
 	return ""
 }
@@ -422,7 +444,39 @@ func resolveDataDir(dir string) (string, error) {
 // absence (no snapshot was ever written), and a corrupt record is
 // treated the same way — the database is the truth of what the
 // snapshot holds, and the next successful run rewrites the stamp.
-func readRecord(dir string) (fetchedRecord, bool) {
+// readStamp reads the stamp of the last successful update. It lives in the
+// database, written inside the import's own transaction (REF-03), so data and
+// stamp cannot disagree.
+//
+// A database migrated from the older schema has no row yet: only then, and only
+// for reading, the legacy sidecar is consulted. It is never written again.
+func readStamp(st *store.Store, dir string) (fetchedRecord, bool) {
+	rec, ok, err := st.Snapshot()
+	if err == nil && ok {
+		instant, parseErr := parseStamp(rec.UpdatedAt)
+		if parseErr != nil || instant.IsZero() {
+			// A stamp that cannot be parsed cannot gate the once-a-day rule (no
+			// day could be compared) and cannot age: report no record. Falling
+			// back to the legacy file here would resurrect an older date.
+			return fetchedRecord{}, false
+		}
+		return fetchedRecord{
+			instant: instant,
+			record: snapshotRecord{
+				UpdatedAt:        rec.UpdatedAt,
+				Files:            rec.Files,
+				Deleted:          rec.Deleted,
+				DeclaredUnparsed: rec.DeclaredUnparsed,
+			},
+		}, true
+	}
+	return readLegacyRecord(dir)
+}
+
+// readLegacyRecord reads the sidecar of a database written before REF-03. It is
+// read-only on purpose: the app never writes that file again, and the first
+// successful update replaces it with the row inside the database.
+func readLegacyRecord(dir string) (fetchedRecord, bool) {
 	raw, err := os.ReadFile(SnapshotSidecarPath(dir))
 	if err != nil {
 		return fetchedRecord{}, false
@@ -438,42 +492,6 @@ func readRecord(dir string) (fetchedRecord, bool) {
 		return fetchedRecord{}, false
 	}
 	return fetchedRecord{instant: instant, record: record}, true
-}
-
-// writeRecord writes the stamp record atomically (temp file in the
-// same directory, then rename), so a reader can never see half a
-// record and a crash can never leave a torn stamp claiming an update
-// that did not finish.
-func writeRecord(dir string, record snapshotRecord) error {
-	raw, err := json.MarshalIndent(record, "", "\t")
-	if err != nil {
-		return errs.Internal(fmt.Sprintf("cannot serialise the snapshot stamp: %v", err), "")
-	}
-	raw = append(raw, '\n')
-	sidecar := SnapshotSidecarPath(dir)
-	tmp, err := os.CreateTemp(dir, snapshotFile+".tmp-")
-	if err != nil {
-		return errs.Internal(
-			fmt.Sprintf("cannot stage the snapshot stamp in %s: %v", dir, err),
-			"check that the data directory is writable")
-	}
-	tmpName := tmp.Name()
-	if _, err := tmp.Write(raw); err != nil {
-		_ = tmp.Close()
-		_ = os.Remove(tmpName)
-		return errs.Internal(fmt.Sprintf("cannot write the snapshot stamp: %v", err), "")
-	}
-	if err := tmp.Close(); err != nil {
-		_ = os.Remove(tmpName)
-		return errs.Internal(fmt.Sprintf("cannot write the snapshot stamp: %v", err), "")
-	}
-	if err := os.Rename(tmpName, sidecar); err != nil {
-		_ = os.Remove(tmpName)
-		return errs.Internal(
-			fmt.Sprintf("cannot set the snapshot stamp at %s: %v", sidecar, err),
-			"check that the data directory is writable")
-	}
-	return nil
 }
 
 // parseStamp reads the verbatim RFC 3339 stamp of a record.

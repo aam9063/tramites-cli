@@ -24,6 +24,10 @@ type Writable interface {
 	// Delete removes one document and its index rows; deleting an absent
 	// document succeeds.
 	Delete(kind, externalID string) error
+	// PutSnapshot replaces the snapshot stamp of the last successful update.
+	// It lives here, not on Store, so the stamp commits with the records it
+	// describes or not at all (REF-03).
+	PutSnapshot(rec Snapshot) error
 }
 
 // txStore is the Writable bound to one transaction.

@@ -54,31 +54,54 @@ type dir3Source struct {
 	docs []store.Document
 }
 
+// ImportOption tunes one import run.
+type ImportOption func(*importOptions)
+
+type importOptions struct {
+	stamp string
+}
+
+// WithStamp stamps the run: the instant of a successful update is written as the
+// snapshot stamp inside the same transaction as the records it describes, so the
+// database can never hold data newer than its stamp (REF-03). Without it the run
+// writes records and leaves the stamp the database already had.
+func WithStamp(updatedAt string) ImportOption {
+	return func(o *importOptions) { o.stamp = updatedAt }
+}
+
 // ImportDir3 brings the current content of the recorded 17 distributions
 // into the store. Fetch downloads the bytes, in the catalogue order, with
 // the §2.5 courtesy; the run writes nothing before every file parsed and
 // deletes no stale id before the upserts are done.
-func ImportDir3(st *store.Store, fetch Fetcher) (Dir3ImportStats, error) {
-	stats, err := importDir3(st, fetch, dir3.Catalogue())
-	// The catalogue declares more than the importer reads: their layouts were
-	// never observed, so they are listed but not fetched. The report says the
-	// count instead of implying full coverage.
-	for _, d := range dir3.Catalogue() {
-		if d.Reader == dir3.ReaderNone {
-			stats.Declared++
-		}
-	}
-	return stats, err
+func ImportDir3(st *store.Store, fetch Fetcher, opts ...ImportOption) (Dir3ImportStats, error) {
+	return importDir3(st, fetch, dir3.Catalogue(), opts...)
 }
 
 // importDir3 is the same run over an explicit distribution list — the
-// shape the tests exercise with fitted fixtures.
-func importDir3(st *store.Store, fetch Fetcher, dists []dir3.Distribution) (Dir3ImportStats, error) {
+// shape the tests exercise with fitted fixtures. The declared count is a fact of
+// the list, not of the download: it is counted here so both entry points report
+// it and the stamp carries it.
+func importDir3(st *store.Store, fetch Fetcher, dists []dir3.Distribution, opts ...ImportOption) (Dir3ImportStats, error) {
+	var cfg importOptions
+	for _, opt := range opts {
+		opt(&cfg)
+	}
+	declared := 0
+	for _, d := range dists {
+		if d.Reader == dir3.ReaderNone {
+			declared++
+		}
+	}
 	list, err := downloadDir3(fetch, dists)
 	if err != nil {
 		return Dir3ImportStats{}, err
 	}
-	return writeDir3(st, list)
+	stats, err := writeDir3(st, list, cfg.stamp, declared)
+	if err != nil {
+		return Dir3ImportStats{}, err
+	}
+	stats.Declared = declared
+	return stats, nil
 }
 
 // downloadDir3 fetches and parses every distribution that has a reader.
