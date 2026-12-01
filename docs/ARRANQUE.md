@@ -312,6 +312,7 @@ Un único valor JSON con `--json`, con `schema_version`, `meta.data_as_of`, `sou
 | 5 | `upstream_unavailable`, `rate_limited`, `blocked` | La fuente falla, limita o bloquea durante `data update` |
 | 6 | `network` | Sin red en `data update` |
 | 7 | `source_changed` | La descarga tiene una forma inesperada. Enlace a issue prellenada |
+| 8 | `spec_outdated` | El documento de referencia generado (`docs/cli-spec.md`) no coincide con el binario; la pista dice cómo regenerarlo |
 | 130 | | Interrumpido |
 
 No hay código 3: no hay autenticación.

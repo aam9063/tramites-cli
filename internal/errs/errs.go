@@ -32,6 +32,7 @@ const (
 	TypeBlocked              = "blocked"
 	TypeNetwork              = "network"
 	TypeSourceChanged        = "source_changed"
+	TypeSpecOutdated         = "spec_outdated"
 	TypeInterrupted          = "interrupted"
 )
 
@@ -45,6 +46,7 @@ const (
 	ExitUpstream      = 5   // upstream_unavailable, rate_limited, blocked
 	ExitNetwork       = 6   // network
 	ExitSourceChanged = 7   // source_changed
+	ExitSpecOutdated  = 8   // spec_outdated
 	ExitInterrupted   = 130 // interrupted
 )
 
@@ -64,6 +66,7 @@ var exitCodeByType = map[string]int{
 	TypeBlocked:              ExitUpstream,
 	TypeNetwork:              ExitNetwork,
 	TypeSourceChanged:        ExitSourceChanged,
+	TypeSpecOutdated:         ExitSpecOutdated,
 	TypeInterrupted:          ExitInterrupted,
 }
 
@@ -129,6 +132,11 @@ func Network(message, hint string) Error { return newError(TypeNetwork, message,
 // SourceChanged reports a download whose shape no longer matches
 // docs/fuentes.md. The hint carries the prefilled-issue link.
 func SourceChanged(message, hint string) Error { return newError(TypeSourceChanged, message, hint) }
+
+// SpecOutdated reports a generated reference document that no longer matches
+// the binary that printed it (docs/cli-spec.md, AGENT-01a). The hint carries
+// the command that regenerates it.
+func SpecOutdated(message, hint string) Error { return newError(TypeSpecOutdated, message, hint) }
 
 // Interrupted reports the SIGINT path.
 func Interrupted(message, hint string) Error { return newError(TypeInterrupted, message, hint) }

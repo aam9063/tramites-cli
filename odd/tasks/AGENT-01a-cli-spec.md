@@ -99,3 +99,11 @@ Orden: C1 → C2 → C3. Cada uno con sus tests; `make check` verde al cerrar ca
 
 - **L4** (corte en tres commits, no dos): C1 renderer+tests (~270), C2 comando
   (~140), C3 check+documento+gate (~250). Mismo plan aprobado, revisión más pequeña.
+
+- **L5** (decisión del propietario: tipo `spec_outdated` y código 8). Se entrega
+  en **este mismo PR**, en su propio commit, y no en un PR aparte: `P-10`
+  («Contrato estable. JSON con `schema_version`; cambios en PR aparte») apunta a
+  modificaciones de un contrato que otros ya consumen, y esto es un tipo de error
+  **aditivo** que nace con el comando que lo necesita y no cambia ningún tipo
+  existente. Si el revisor lo lee al revés, el cambio está aislado en un commit y
+  se puede sacar a su propio PR sin tocar el resto.
