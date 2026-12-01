@@ -253,3 +253,30 @@ func TestRenderDoesNotDependOnExecution(t *testing.T) {
 		t.Errorf("the document changed after the tree ran:\nbefore:\n%s\nafter:\n%s", before, after)
 	}
 }
+
+// TestRenderNamesShorthandFlags covers the spelling no command of this binary
+// uses yet: a flag with its own shorthand reads as the user types it, before the
+// long name it belongs to.
+func TestRenderNamesShorthandFlags(t *testing.T) {
+	root := &cobra.Command{Use: "tramites"}
+	root.Flags().StringP("scope", "s", "", "territory or territories")
+
+	doc := string(Render(root))
+	if !strings.Contains(doc, "`-s, --scope string`") {
+		t.Errorf("a shorthand flag is not spelled as typed:\n%s", doc)
+	}
+}
+
+// TestRenderKeepsPositionalArgumentsInTheUsage pins the case no command of this
+// binary has yet: a command that declares positional arguments keeps them in the
+// usage line, so a future command cannot silently lose them from the document.
+func TestRenderKeepsPositionalArgumentsInTheUsage(t *testing.T) {
+	root := &cobra.Command{Use: "tramites"}
+	root.PersistentFlags().Bool("json", false, "print one JSON value")
+	root.AddCommand(&cobra.Command{Use: "office <id>", Short: "Show one office"})
+
+	doc := string(Render(root))
+	if !strings.Contains(doc, "`tramites office <id> [flags]`") {
+		t.Errorf("positional arguments of a command are missing from the usage line:\n%s", doc)
+	}
+}

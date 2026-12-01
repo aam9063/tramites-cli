@@ -117,3 +117,11 @@ Orden: C1 → C2 → C3. Cada uno con sus tests; `make check` verde al cerrar ca
   artefacto equivocado no se deshace. Se salta, se entrega con el review gate de
   `AGENTS.md` §6.2 (subagente de contexto limpio que recalcula) y se anota el
   defecto: con PRs contra `dev`, la base derivada debería ser `dev`, no `main`.
+
+- **L7** (cierre). Entregado en 9 commits: `internal/clispec` (renderer + `Compare`), `output.Wrap`,
+  `tramites docs spec` con `--check`/`--file`, `docs/cli-spec.md` generado (306 líneas tras el
+  `probe` de prueba, 292 en la entrega), el paso nuevo de `scripts/check.sh` y la fila `REF-04`.
+  Evidencia: `docs spec` verde (`exit=0`), documento alterado `exit=8` nombrando línea, `--json`
+  `exit=2`, gate rojo al añadir un comando y verde al revertir, `make check` con `==> check: OK`.
+  Dos condiciones **no** cumplidas y declaradas en `odd/reviews/AGENT-01.md`: el revisor de contexto
+  limpio se colgó 30 min (la ronda no fue independiente) y la revisión nativa se saltó por L6.
