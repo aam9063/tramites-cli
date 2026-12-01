@@ -107,3 +107,13 @@ Orden: C1 → C2 → C3. Cada uno con sus tests; `make check` verde al cerrar ca
   **aditivo** que nace con el comando que lo necesita y no cambia ningún tipo
   existente. Si el revisor lo lee al revés, el cambio está aislado en un commit y
   se puede sacar a su propio PR sin tocar el resto.
+
+- **L6** (disposición del propietario: **saltar la revisión nativa de este
+  candidato**). `gentle_review inspect` ofreció `review.start` con
+  `--base-ref=2e43e33 --committed-only=true`, y ese `2e43e33` es el commit
+  inicial de `main` («docs: add project manual and startup brief»): el candidato
+  ofrecido son 349 ficheros y 35.501 líneas, la historia entera del proyecto, no
+  esta entrega. La autoridad es `not_replayable`, así que empezarla sobre el
+  artefacto equivocado no se deshace. Se salta, se entrega con el review gate de
+  `AGENTS.md` §6.2 (subagente de contexto limpio que recalcula) y se anota el
+  defecto: con PRs contra `dev`, la base derivada debería ser `dev`, no `main`.
