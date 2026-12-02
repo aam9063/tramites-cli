@@ -60,7 +60,7 @@ func TestFrameExactWidthInCells(t *testing.T) {
 			t.Errorf("width %d: frame lost its rounded border", width)
 		}
 		joined := strings.Join(lines, "\n")
-		for _, want := range []string{"Trámites", "Oficinas", "Plazos", "Calendario", "Datos", "Ayuda", "T R A M I T E S - C L I"} {
+		for _, want := range []string{"Trámites", "Unidades", "Plazos", "Calendario", "Datos", "Ayuda", "T R A M I T E S - C L I"} {
 			if !strings.Contains(joined, want) {
 				t.Errorf("width %d: opening screen missing %q", width, want)
 			}
@@ -182,8 +182,8 @@ func TestFiltersNameInTitleBar(t *testing.T) {
 
 // TestModelKeys pins the shell's keys: the quit trio returns a quit
 // command, `3` and `4` open their views with an ask in flight, and the
-// remaining menu keys answer with the not-ready status (TUI-04 owns
-// them).
+// remaining menu key answers with the not-ready status (the key that
+// waits for a source no download carries).
 func TestModelKeys(t *testing.T) {
 	for _, name := range []string{"q", "esc", "ctrl+c"} {
 		updated, cmd := key(t, New(), name)
@@ -194,7 +194,9 @@ func TestModelKeys(t *testing.T) {
 			t.Errorf("key %q: Update returned a %T, want tui.Model", name, updated)
 		}
 	}
-	for _, name := range []string{"1", "2"} {
+	// `1` has no view yet: its source, the SIA catalogue, does not exist
+	// today, so the menu answers it with the status line (TUI-04b S1).
+	for _, name := range []string{"1"} {
 		updated, _ := key(t, New(), name)
 		model := updated.(Model)
 		if model.Status == "" {
@@ -206,18 +208,23 @@ func TestModelKeys(t *testing.T) {
 	}
 	for _, entry := range []struct {
 		key, name string
+		ask       bool
 	}{
-		{"3", viewPlazos},
-		{"4", viewCalendario},
-		{"5", viewDatos},
+		{"2", viewUnidades, false},
+		{"3", viewPlazos, true},
+		{"4", viewCalendario, true},
+		{"5", viewDatos, true},
 	} {
 		updated, cmd := key(t, New(), entry.key)
 		model := updated.(Model)
 		if model.Name != entry.name {
 			t.Errorf("key %q must open %q, view = %q", entry.key, entry.name, model.Name)
 		}
-		if cmd == nil {
+		if entry.ask && cmd == nil {
 			t.Errorf("key %q must fire the view's ask to internal/app, got no command", entry.key)
+		}
+		if !entry.ask && cmd != nil {
+			t.Errorf("key %q must open with no ask in flight, got a command", entry.key)
 		}
 		if model.Status != "" {
 			t.Errorf("key %q: opening a view must clear the menu status, got %q", entry.key, model.Status)
@@ -282,12 +289,12 @@ func TestShortTerminalTradesTheDrawingForTheMenu(t *testing.T) {
 			if lines := strings.Split(view, "\n"); len(lines) > tt.height {
 				t.Fatalf("%d rows drew %d rows, want at most %d", tt.height, len(lines), tt.height)
 			}
-			for _, name := range []string{"Trámites", "Oficinas", "Plazos", "Calendario", "Datos", "Ayuda"} {
+			for _, name := range []string{"Trámites", "Unidades", "Plazos", "Calendario", "Datos", "Ayuda"} {
 				if !strings.Contains(view, name) {
 					t.Errorf("%d rows lost the view %q: every view must stay", tt.height, name)
 				}
 			}
-			if !strings.Contains(view, "por provincia y municipio") {
+			if !strings.Contains(view, "jerarquía") {
 				t.Errorf("%d rows: the descriptions are the information and must survive", tt.height)
 			}
 			if got := strings.Contains(view, "▐█"); got != tt.wantDrawing {
@@ -302,7 +309,7 @@ func TestShortTerminalTradesTheDrawingForTheMenu(t *testing.T) {
 // width contract.
 func TestUnmeasuredTerminalDrawsTheWholeOpening(t *testing.T) {
 	m := New()
-	if !strings.Contains(m.View(), "por provincia y municipio") {
+	if !strings.Contains(m.View(), "jerarquía") {
 		t.Error("an unmeasured terminal must draw the whole opening")
 	}
 }
@@ -314,7 +321,7 @@ func TestMediumTerminalTradesTheDrawingForTheDescriptions(t *testing.T) {
 	m := New()
 	updated, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 25})
 	view := updated.(Model).View()
-	if !strings.Contains(view, "por provincia y municipio") {
+	if !strings.Contains(view, "jerarquía") {
 		t.Error("25 rows: the descriptions are the information and must survive the drawing")
 	}
 	if strings.Contains(view, "▐█") {

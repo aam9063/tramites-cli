@@ -276,7 +276,7 @@ func TestOpenViewsAndBack(t *testing.T) {
 }
 
 func TestNotReadyKeysStillAnswer(t *testing.T) {
-	for _, name := range []string{"1", "2"} {
+	for _, name := range []string{"1"} {
 		updated, _ := key(t, New(), name)
 		model := updated.(Model)
 		if model.Status != statusNotReady {

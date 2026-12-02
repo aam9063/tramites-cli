@@ -20,6 +20,10 @@ type (
 	calendarFn   func(app.CalendarInput) (app.CalendarResult, error)
 	dataStatusFn func(app.DataStatusInput) (app.DataResult, error)
 	dataUpdateFn func(app.DataUpdateInput) (app.DataResult, error)
+	// The two calls of the Unidades view (TUI-04b): the name search runs
+	// app.SearchUnits, the identifier lookup runs app.Unit.
+	unitSearchFn func(query string, limit int) ([]app.UnitRef, error)
+	unitDetailFn func(app.UnitInput) (app.UnitResult, error)
 )
 
 // deadlineMsg carries the answer of a Deadline call: the token of the
@@ -70,6 +74,23 @@ type dataUpdateMsg struct {
 	err error
 }
 
+// unitSearchMsg is one name search the Unidades view asked for (TUI-04b).
+// The seq it carries is the request identity: a stale answer for a view
+// the person has already left is dropped, never installed.
+type unitSearchMsg struct {
+	seq  int
+	refs []app.UnitRef
+	err  error
+}
+
+// unitDetailMsg is one unit answer the Unidades view asked for with the
+// hierarchy, tagged with the same request identity.
+type unitDetailMsg struct {
+	seq int
+	res app.UnitResult
+	err error
+}
+
 // fetchDeadline runs the injected Deadline call and hands the answer
 // back as a message tagged with the token of the request it answers.
 func fetchDeadline(fn deadlineFn, in app.DeadlineInput, token deadlineToken) tea.Cmd {
@@ -111,5 +132,23 @@ func fetchDataUpdate(fn dataUpdateFn, seq int) tea.Cmd {
 	return func() tea.Msg {
 		res, err := fn(app.DataUpdateInput{})
 		return dataUpdateMsg{seq: seq, res: res, err: err}
+	}
+}
+
+// fetchUnitSearch runs the injected name search and hands the answer
+// back tagged with the request identity of the ask (TUI-04b).
+func fetchUnitSearch(fn unitSearchFn, query string, limit, seq int) tea.Cmd {
+	return func() tea.Msg {
+		refs, err := fn(query, limit)
+		return unitSearchMsg{seq: seq, refs: refs, err: err}
+	}
+}
+
+// fetchUnitDetail opens the unit named by one identifier and hands the
+// answer back tagged with the request identity of the ask (TUI-04b).
+func fetchUnitDetail(fn unitDetailFn, in app.UnitInput, seq int) tea.Cmd {
+	return func() tea.Msg {
+		res, err := fn(in)
+		return unitDetailMsg{seq: seq, res: res, err: err}
 	}
 }

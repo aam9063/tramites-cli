@@ -48,7 +48,7 @@ mapa.
 - Subfuncionalidades: ayuda de la raíz (`tramites`, `tramites --help`) y el flag persistente `--json`; el árbol lleva ya los comandos `deadline` (CMD-01), `calendar` (CMD-01b), `docs` con su subcomando `spec` (AGENT-01a) y `data` con sus subcomandos `update` y `status` (CMD-02a).
 - Cómo se llega: `./bin/tramites` sin argumentos o `./bin/tramites --help` (cobra); `--json` en la raíz lo heredan todos los comandos.
 - Herramienta MCP equivalente: ninguna todavía (llega con MCP-*).
-- Vista de la TUI y tecla: ninguna todavía: sin argumentos y en una terminal se abre el **armazón** (banner, menú de las cinco vistas y barra de atajos, TUI-01); en tubería, CI o agente imprime la ayuda de siempre. Las vistas llegan con TUI-03 a TUI-05.
+- Vista de la TUI y tecla: sin argumentos y en una terminal se abre el **armazón** con las vistas: `3` Plazos y `4` Calendario (TUI-03), `2` Unidades (TUI-04b), `5` Datos y `?` Ayuda; `1` Trámites avisa de que no está disponible porque el SIA no trae su catálogo. En tubería, CI o agente imprime la ayuda de siempre.
 - Código: cmd/tramites/main.go (bucle de ejecución, escaneo de `--json`, salida por código), internal/cli/root.go (árbol de comandos), internal/cli/docs.go (comando `docs`), internal/model/envelope.go, internal/errs/errs.go, internal/output/envelope.go
 - Fuente: ninguna (no consulta datos).
 - Esquema: `schemas/envelope.schema.json`, `schemas/error-envelope.schema.json`; goldens en `testdata/render/`.
@@ -93,14 +93,26 @@ mapa.
 ## armazón de la TUI (TUI-01)
 
 - Qué es (para el usuario): la pantalla que se abre con `tramites` y nada más, en una terminal: banner original, menú de las cinco vistas con su descripción y barra de atajos.
-- Subfuncionalidades: marco de borde redondeado con anchura exacta en celdas (40 a 140), barra de título con vista y filtros, barra de atajos que degrada por prioridad (`q salir` nunca desaparece) y adaptación a la altura: en una terminal corta cede primero el dibujo y luego las descripciones. `q`, `esc` y `ctrl+c` salen; pulsar una vista dice que todavía no está disponible.
+- Subfuncionalidades: marco de borde redondeado con anchura exacta en celdas (40 a 140), barra de título con vista y filtros, barra de atajos que degrada por prioridad (`q salir` nunca desaparece) y adaptación a la altura: en una terminal corta cede primero el dibujo y luego las descripciones. `q`, `esc` y `ctrl+c` salen; pulsar `1` dice que todavía no está disponible (bloqueada por la fuente).
 - Cómo se llega: `tramites` sin argumentos con stdin y stdout en terminal; en tubería imprime la ayuda.
 - Herramienta MCP equivalente: no aplica (es otra presentación).
-- Vista de la TUI y tecla: `1` Trámites, `2` Oficinas, `3` Plazos, `4` Calendario, `5` Datos y `?` Ayuda en el menú; `3` y `4` navegan desde TUI-03, y `1`, `2`, `5` y `?` avisan de que llegan con TUI-04 y TUI-05.
+- Vista de la TUI y tecla: `1` Trámites (bloqueada por la fuente: sin catálogo del SIA todavía), `2` Unidades (TUI-04b), `3` Plazos, `4` Calendario, `5` Datos y `?` Ayuda en el menú; `3` y `4` navegan desde TUI-03, `2` desde TUI-04b, y `1` avisa de que no está disponible.
 - Código: internal/tui/model.go (modelo Bubbletea, teclas y `Run`), frame.go (marco, título, barra de atajos), banner.go (dibujo y menú), theme.go (paleta), width.go (medida en celdas y recorte), cmd/tramites/main.go (la puerta del TTY).
 - Fuente: ninguna; no lee datos todavía.
 - Esquema: no aplica.
 - Trampas conocidas: la anchura se mide en celdas con `charmbracelet/x/ansi`, nunca con `len()`; sin `WindowSizeMsg` la altura se considera no medida y se dibuja todo; a 24 filas hay que ceder contenido, no desbordar.
+
+## vista Unidades (TUI-04b)
+
+- Qué es (para el usuario): la tecla `2` abre Unidades: buscar las unidades orgánicas del DIR3 por código DIR3 o por nombre y abrir la ficha de una con su jerarquía, de la raíz a la unidad.
+- Subfuncionalidades: buscador (`/` o escribir) con el criterio `código DIR3`/`nombre` que `tab` alterna y se ve en la línea «criterio»; `enter` busca por nombre (`app.SearchUnits`, solo unidades `dir3_unit`, listado con tope de 20) o abre el detalle por identificador (`app.Unit`); `↑`/`↓` mueven la selección sobre los resultados y `enter` abre el detalle con los campos **literales** de `unit show` y, debajo, el árbol de `unit tree`, cada ancestro marcado «en la instantánea» o «fuera de la instantánea» y el ancestro ausente conservando el nombre que declaró el hijo; `esc` vuelve a la lista y otro `esc` al menú; `q`/`ctrl+c` salen; estados `cargando…`, `data_missing` con su pista, `not_found` con su mensaje y sin resultados con una línea que lo dice (**nunca** una fila inventada).
+- Cómo se llega: `tramites` sin argumentos en una terminal, tecla `2`.
+- Herramienta MCP equivalente: `ver_unidad` (la vista lee los mismos casos de uso de internal/app, sin search: ese caso de uso nuevo es interno).
+- Vista de la TUI y tecla: `2` Unidades.
+- Código: internal/app/unit.go (`SearchUnits` sobre `store.Search`, filtrado a `dir3_unit`, puerta de datos sin instantánea), internal/tui/unidades.go (vista), unidades_test.go (tests del modelo), fetch.go (mensajes y peticiones), model.go (tecla `2` y casos de los mensajes), banner.go (menú).
+- Fuente: DIR3 (docs/fuentes.md#dir3).
+- Esquema: no aplica (la TUI es otra presentación).
+- Trampas conocidas: el identificador DIR3 no está en el índice de texto del store (solo título, cuerpo y palabras clave), así que la búsqueda por código no pasa por `SearchUnits`: `enter` con el criterio «código DIR3» abre el detalle directamente y ante un identificador desconocido muestra el `not_found` del caso de uso; una respuesta en vuelo de una vista abandonada se descarta por identidad de petición (el contador `seq` del modelo); la anchura va de 40 a 140 en celdas y una terminal corta cede primero la línea de uso.
 
 ## unit show / unit tree (UNIT-01)
 
@@ -108,7 +120,7 @@ mapa.
 - Subfuncionalidades: `unit show <dir3>` imprime identidad y campos **literales** (nivel, administración, tipo de entidad, estado, alta oficial, NIF, superior, principal, EDP); `unit tree <dir3>` añade la tabla de la jerarquía, con cada ancestro marcado `sí` o `no · fuera de la instantánea`; `--json` con la carga `unit` en el nivel superior del sobre; errores tipados (`data_missing` código 4 sin instantánea, `not_found` código 4 con identificador desconocido).
 - Cómo se llega: `tramites unit show E03168302` y `tramites unit tree E03168302`.
 - Herramienta MCP equivalente: `ver_unidad` (con `tree` opcional), con paridad de bytes con `--json`.
-- Vista de la TUI y tecla: `2` Oficinas en el diseño (la vista llega con TUI-03..05; hoy `tramites` sin argumentos en una terminal abre el armazón con el menú de inicio, TUI-01).
+- Vista de la TUI y tecla: `2` Unidades (TUI-04b, sección «vista Unidades»): los mismos campos literales y el mismo árbol que este comando dibuja, con el buscador por código o por nombre delante.
 - Código: internal/app/unit.go (caso de uso: instantánea y sello, `store.Get` de la unidad, campos desde el `Body` `clave: valor`, árbol con guarda de ciclos y tope), internal/model/unit.go (`UnitPayload`, `UnitRef`, `UnitNode`), internal/cli/unit.go, render_unit.go, unit_test.go, unit_golden_test.go, internal/cli/width_test.go, schemas/envelope.schema.json (claves `dir3`, `name`, `level`, `administration`, `entity_type`, `state`, `official_since`, `tax_id`, `parent`, `root`, `edp`, `tree`).
 - Fuente: DIR3 (docs/fuentes.md#dir3); **no hay oficinas en la descarga**, solo unidades orgánicas, UGEP y el catálogo de servicios.
 - Esquema: `schemas/envelope.schema.json` (v2; la carga `unit` usa `state`, no `status`, porque `status` es del plazo).
