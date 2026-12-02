@@ -71,6 +71,77 @@ type Calendar struct {
 	From, To MonthMark
 }
 
+// MonthSlotWidth is the width in cells of one day slot of the drawn
+// month: two for the right-aligned number, one for its mark or a space.
+const MonthSlotWidth = 3
+
+// MonthGridWidth is the width in cells of any week of the drawn month:
+// the seven weekday slots, fixed whatever the month or its marks are —
+// that is what keeps every weekday in its column.
+const MonthGridWidth = 7 * MonthSlotWidth
+
+// MonthGridPaint dresses the lines DrawMonthGrid draws; the geometry is
+// shared, the palette is the presentation's. Every field takes finished
+// text and returns it as the presentation writes it: the readable page
+// dresses title and marks with its call-local palette and bolds the
+// deadline's number on top of its mark, the TUI dresses title and
+// header with its theme and gives the weekend and the declared
+// non-working day the styles of its own palette. Which glyph a mark
+// shows is not paint: the kind decides it, and both presentations read
+// the same glyph table.
+type MonthGridPaint struct {
+	// ASCII asks for the ASCII substitutes (· becomes -) of the glyphs
+	// the kind picks: the readable page follows its Mode.ASCII, and the
+	// TUI, which never renders ASCII, says false.
+	ASCII bool
+	// Title dresses the month title ("Diciembre 2026").
+	Title func(title string) string
+	// Header dresses the Monday-first weekday header line.
+	Header func(header string) string
+	// Num dresses the right-aligned two-cell number of a marked day. It
+	// never touches an unmarked day: that keeps its plain number.
+	Num func(kind DayKind, num string) string
+	// Mark dresses the one-cell mark of a marked day; it receives the
+	// glyph's symbol the kind picked.
+	Mark func(kind DayKind, symbol string) string
+}
+
+// DrawMonthGrid draws one month of §5.2 — the month title, the weekday
+// header and one line per week — for both presentations that draw it, the
+// readable page of a run and the TUI. The geometry has its one definition
+// here: Monday-first weeks zero-padded with no day before the first and
+// after the last, one fixed MonthSlotWidth slot per day — two for the
+// right-aligned number, one for its symbol or a space — so the same
+// weekday starts at the same column in every row of the month, as §5.2
+// shows ("18○19·20·": the symbol lives in its cell and the separator
+// collapses into the slot), and no separator between slots, so the join
+// keeps every weekday column fixed.
+func DrawMonthGrid(mm MonthMark, paint MonthGridPaint) []string {
+	lines := []string{
+		paint.Title(monthTitle(mm)),
+		paint.Header(weekdayHeader()),
+	}
+	for _, week := range weeks(mm) {
+		cells := make([]string, len(week))
+		for slot, day := range week {
+			if day == 0 {
+				cells[slot] = emptyCell
+				continue
+			}
+			kind := mm.Means(day)
+			num := fmt.Sprintf("%2d", day)
+			if kind == DayPlain {
+				// An unmarked day leaves its symbol slot empty.
+				cells[slot] = num + " "
+				continue
+			}
+			cells[slot] = paint.Num(kind, num) + paint.Mark(kind, glyphOf(kind).Symbol(paint.ASCII))
+		}
+		lines = append(lines, strings.Join(cells, ""))
+	}
+	return lines
+}
+
 // RenderCalendar draws the two months side by side from 60 columns,
 // stacked one under the other below that, with the legend of the meanings
 // actually marked under the grid — as the §5.2 deadline example shows.
@@ -134,58 +205,32 @@ func RenderCalendar(c Calendar, m Mode) string {
 	return strings.Join(lines, "\n")
 }
 
-// monthBlock draws one month: the "Diciembre 2026" title, the weekday
-// header "lu ma mi ju vi sá do" and one line per week. Every day sits in
-// a fixed three-cell slot — two for the right-aligned number, one for its
-// symbol or a space — so the same weekday starts at the same column in
-// every row and both months, as the §5.2 example shows ("18○19·20·": the
-// symbol lives in its cell and the separator collapses into the slot).
+// monthBlock draws one month through DrawMonthGrid, painting it with
+// the palette of the mode: the palette's title, the palette's glyphs,
+// and the deadline's number inside the highlight's style. The header
+// stays plain — the readable page, unlike the TUI, does not dress it.
 func monthBlock(mm MonthMark, m Mode) []string {
 	p := stylesFor(m)
-	rows := weeks(mm)
-
-	var lines []string
-	lines = append(lines, styled(m, p.title, monthTitle(mm)))
-	lines = append(lines, weekdayHeader())
-
-	for _, week := range rows {
-		cells := make([]string, len(week))
-		for slot, day := range week {
-			if day == 0 {
-				cells[slot] = emptyCell
-				continue
+	return DrawMonthGrid(mm, MonthGridPaint{
+		ASCII:  m.ASCII,
+		Title:  func(title string) string { return styled(m, p.title, title) },
+		Header: func(header string) string { return header },
+		Num: func(kind DayKind, num string) string {
+			if kind == DayDeadline {
+				return styled(m, p.end, num)
 			}
-			num := fmt.Sprintf("%2d", day)
-			switch kind := mm.Means(day); kind {
-			case DayPlain:
-				// An unmarked day leaves its symbol slot empty.
-				cells[slot] = num + " "
-			case DayDeadline:
-				// The deadline is highlighted: bold number, bold symbol.
-				cells[slot] = styled(m, p.end, num) + styled(m, p.glyph(glyphOf(kind)), kind.symbol(m))
-			default:
-				cells[slot] = num + styled(m, p.glyph(glyphOf(kind)), kind.symbol(m))
-			}
-		}
-		// No separator between slots: each slot is already exactly three
-		// cells, so the join keeps every weekday column fixed.
-		lines = append(lines, strings.Join(cells, ""))
-	}
-	return lines
+			return num
+		},
+		Mark: func(kind DayKind, symbol string) string {
+			return styled(m, p.glyph(glyphOf(kind)), symbol)
+		},
+	})
 }
 
-// emptyCell is one unoccupied day slot: exactly three cells, like a
-// filled one, so the weekdays after it keep their column.
-const emptyCell = "   "
-
-// symbol returns the plain symbol of a day meaning; DayPlain carries
-// none.
-func (k DayKind) symbol(m Mode) string {
-	if g := glyphOf(k); g != 0 {
-		return g.Symbol(m.ASCII)
-	}
-	return ""
-}
+// emptyCell is one unoccupied day slot: exactly MonthSlotWidth cells,
+// like a filled one, so the weekdays after it keep their column. It is
+// derived, not written out, so the two cannot drift apart.
+var emptyCell = strings.Repeat(" ", MonthSlotWidth)
 
 // weeks slices a month into weeks that start on Monday, zero-padded with
 // no day before the first and after the last.
