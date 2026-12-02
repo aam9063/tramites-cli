@@ -1,4 +1,8 @@
-# Informe de review: TUI-04b
+# Informe de review: TUI-04
+
+Reviews **TUI-04b**, la mitad de TUI-04 que los datos sostienen (la vista Unidades). La otra mitad,
+`1` Trámites, sigue bloqueada por la fuente y no entra aquí. El fichero se llama TUI-04 porque es el
+identificador de tarea que nombra el título del PR (la puerta lee `TUI-04` de `TUI-04b`).
 
 - **Revisor**: `jd-judge-a` (contexto limpio, solo lectura). El primer intento devolvió un informe
   vacío; se relanzó con un encargo más corto y terminó. Además el agente orquestador miró el render y
