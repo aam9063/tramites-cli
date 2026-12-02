@@ -234,3 +234,65 @@ func TestLongWordNeverSplitHalfWay(t *testing.T) {
 		t.Error("the phrase must clip with a single ellipsis character")
 	}
 }
+
+// TestShortTerminalTradesTheDrawingForTheMenu pins what a short terminal
+// does to a shell that wants 36 rows: nothing overflows, nobody loses a
+// view, and the order of sacrifice is decoration first (the banner
+// drawing), information last (the §5.4 descriptions). Height 0 is "not
+// measured yet" and keeps the whole opening.
+func TestShortTerminalTradesTheDrawingForTheMenu(t *testing.T) {
+	for _, tt := range []struct {
+		name        string
+		height      int
+		wantDrawing bool
+	}{
+		{"24 rows: the drawing goes", 24, false},
+		{"25 rows: the drawing is still gone", 25, false},
+		{"50 rows: everything is back", 50, true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			m := New()
+			updated, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: tt.height})
+			view := updated.(Model).View()
+			if lines := strings.Split(view, "\n"); len(lines) > tt.height {
+				t.Fatalf("%d rows drew %d rows, want at most %d", tt.height, len(lines), tt.height)
+			}
+			for _, name := range []string{"Trámites", "Oficinas", "Plazos", "Calendario", "Datos", "Ayuda"} {
+				if !strings.Contains(view, name) {
+					t.Errorf("%d rows lost the view %q: every view must stay", tt.height, name)
+				}
+			}
+			if !strings.Contains(view, "por provincia y municipio") {
+				t.Errorf("%d rows: the descriptions are the information and must survive", tt.height)
+			}
+			if got := strings.Contains(view, "▐█"); got != tt.wantDrawing {
+				t.Errorf("%d rows: banner drawing present = %v, want %v", tt.height, got, tt.wantDrawing)
+			}
+		})
+	}
+}
+
+// TestUnmeasuredTerminalDrawsTheWholeOpening pins the fallback before the
+// first WindowSizeMsg: no height means no cut, and the frame still fits the
+// width contract.
+func TestUnmeasuredTerminalDrawsTheWholeOpening(t *testing.T) {
+	m := New()
+	if !strings.Contains(m.View(), "por provincia y municipio") {
+		t.Error("an unmeasured terminal must draw the whole opening")
+	}
+}
+
+// TestMediumTerminalTradesTheDrawingForTheDescriptions is the narrow band
+// between the two: the decoration leaves before the information, so a
+// 25-row window still explains every view even though the banner is gone.
+func TestMediumTerminalTradesTheDrawingForTheDescriptions(t *testing.T) {
+	m := New()
+	updated, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 25})
+	view := updated.(Model).View()
+	if !strings.Contains(view, "por provincia y municipio") {
+		t.Error("25 rows: the descriptions are the information and must survive the drawing")
+	}
+	if strings.Contains(view, "▐█") {
+		t.Error("25 rows: the banner drawing is the decoration and goes first")
+	}
+}

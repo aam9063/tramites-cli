@@ -183,6 +183,20 @@ func clampedOuter(width int) int {
 	}
 }
 
+// bodyRows is the room the body has inside the frame: the terminal rows
+// minus the rails and separators and the title and foot rows. Zero means
+// "not measured yet" (no WindowSizeMsg), and the body then draws whole.
+func bodyRows(height int) int {
+	if height <= 0 {
+		return 0
+	}
+	return maxInt(height-frameChrome, 0)
+}
+
+// frameChrome is the number of frame rows the body never gets: top rail,
+// title, separator, separator, foot and bottom rail.
+const frameChrome = 6
+
 // contentWidth is the room a content row has inside the frame: the
 // clamped outer width minus the two rails and the one cell of padding
 // either side.

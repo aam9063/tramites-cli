@@ -84,7 +84,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 // View draws one frame: start menu inside, title bar naming the view and
 // the active filters, shortcut bar degrading by priority at the foot.
 func (m Model) View() string {
-	body := startMenuBody(m.Status, contentWidth(m.Width))
+	body := startMenuBody(m.Status, contentWidth(m.Width), bodyRows(m.Height))
 	return Frame(m.Width, m.Name, m.Filters, body, openingFoot())
 }
 

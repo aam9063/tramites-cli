@@ -49,26 +49,72 @@ var bannerTitle = strings.Join(strings.Split("TRAMITES-CLI", ""), " ")
 // startMenuBody renders the opening screen inside the frame: the banner
 // title, the drawing and the menu of views. Everything wraps or clips
 // whole-word to the inner width, so the body never overflows.
-func startMenuBody(status string, inner int) []string {
-	var body []string
-	body = append(body, "")
-	body = append(body, centered(bannerTitle, bannerWidth(), inner, styleView)...)
-	body = append(body, "")
+func startMenuBody(status string, inner, height int) []string {
+	rich := append(startMenuHead(inner), startMenuEntries(inner, true)...)
+	rich = append(rich, startMenuStatus(status, inner)...)
+	if height <= 0 || len(rich) <= height {
+		return rich
+	}
+	// A short terminal is not a broken one. The decoration goes before the
+	// information: first the drawing leaves and the descriptions stay, then
+	// the descriptions, and only a screen that cannot hold the menu at all
+	// is cut.
+	withDesc := append([]string{}, startMenuEntries(inner, true)...)
+	withDesc = append(withDesc, startMenuStatus(status, inner)...)
+	if len(withDesc) <= height {
+		return withDesc
+	}
+	compact := append(startMenuHead(inner), startMenuEntries(inner, false)...)
+	compact = append(compact, startMenuStatus(status, inner)...)
+	if len(compact) <= height {
+		return compact
+	}
+	plain := startMenuEntries(inner, false)
+	plain = append(plain, startMenuStatus(status, inner)...)
+	if len(plain) <= height {
+		return plain
+	}
+	if height < 1 {
+		return nil
+	}
+	cut := append([]string{}, plain[:height]...)
+	cut[height-1] = styleDim.Render("…") // the list continues below
+	return cut
+}
+
+// startMenuHead is the banner title over the drawing, with air around both.
+func startMenuHead(inner int) []string {
+	body := []string{"", centered(bannerTitle, Width(bannerTitle), inner, styleView)[0], ""}
 	for _, line := range banner {
 		body = append(body, centeredLiteral(withStamp(line), bannerWidth(), inner)...)
 	}
-	body = append(body, "")
+	return append(body, "")
+}
+
+// startMenuEntries is the menu list; withDesc adds each view's §5.4 line
+// under its name, which is what a short terminal gives up first.
+func startMenuEntries(inner int, withDesc bool) []string {
+	body := make([]string, 0, len(menu))
 	for _, entry := range menu {
 		body = append(body, ind(2)+styleKey.Render(entry.key)+"  "+styleView.Render(entry.name))
+		if !withDesc || entry.desc == "" {
+			continue
+		}
 		for _, line := range wrapWords(entry.desc, inner-6) {
 			body = append(body, ind(6)+styleDim.Render(line))
 		}
 	}
-	if status != "" {
-		body = append(body, "")
-		for _, line := range wrapWords(status, inner-2) {
-			body = append(body, ind(1)+styleStamp.Render(line))
-		}
+	return body
+}
+
+// startMenuStatus is the transient line under the menu, wrapped to width.
+func startMenuStatus(status string, inner int) []string {
+	if status == "" {
+		return nil
+	}
+	body := []string{""}
+	for _, line := range wrapWords(status, inner-2) {
+		body = append(body, ind(1)+styleStamp.Render(line))
 	}
 	return body
 }
