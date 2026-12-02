@@ -88,3 +88,11 @@ Menú → vista: `3` abre Plazos, `4` abre Calendario. En cualquier vista, `esc`
   y sin resultado no se dibuja vencimiento. Anchura de cada pantalla comprobada en celdas a
   40/60/100/140 y altura con el mismo orden de renuncia (decoración antes que información). Falta
   por outside T5 y la grabación VHS, que no entran en esta entrega.
+- **L3** (revisión y cierre). Ronda de corrección de la revisión independiente: el fallo mayor era
+  la respuesta del plazo **sin identidad de petición** (dos `enter`, o `enter`+`esc`+`3`, podían
+  pintar un cálculo viejo bajo campos nuevos); ahora la vista captura la entrada, la lleva en el
+  mensaje y descarta la que no coincide. Además: gemelo del test del mes, todos los avisos en
+  pantalla y **sin el código de máquina** (`orientative:` no lo imprime la salida legible), la línea
+  de `artículos` cuando la regla no los nombra, el pie de procedencia con `datos al`, el año tecleado
+  visible y el comentario del corte a altura 7 corregido. La rejilla duplicada con `internal/output`
+  va al backlog como `REF-09`. Informe en `odd/reviews/TUI-03.md`.
