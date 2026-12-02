@@ -9,6 +9,7 @@ import (
 
 	"github.com/aam9063/tramites-cli/internal/app"
 	"github.com/aam9063/tramites-cli/internal/errs"
+	"github.com/aam9063/tramites-cli/internal/model"
 	"github.com/aam9063/tramites-cli/internal/output"
 )
 
@@ -44,6 +45,7 @@ type plazosView struct {
 	formErr string // what the two typed fields are missing, before any call
 	err     error  // the typed failure of the last computation
 	result  *app.DeadlineResult
+	req     deadlineToken // the input of the computation in flight
 
 	// The month the grid is looking at. cal remembers the request it
 	// answers, so a stale answer for a month or scope the view has left
@@ -62,10 +64,35 @@ type calRequest struct {
 	scope string
 }
 
+// deadlineToken names the computation in flight: the input captured at
+// enter, flattened to comparable scalars because app.DeadlineInput
+// carries slices and cannot compare itself. An answer installs only
+// when it carries the token the view still waits for; the zero token
+// names no request, so nothing matches it.
+type deadlineToken struct {
+	from   string
+	amount int
+	unit   string
+	scopes string
+}
+
+// deadlineTokenOf flattens one input into its token.
+func deadlineTokenOf(in app.DeadlineInput) deadlineToken {
+	return deadlineToken{
+		from:   in.From,
+		amount: in.Amount,
+		unit:   in.Unit,
+		scopes: strings.Join(in.Scopes, ","),
+	}
+}
+
 // openPlazos enters the Plazos view (S1): fresh fields with the cycle
 // values as defaults and the calendar of the current month asked to
-// internal/app. The view knows the current month only to choose which
-// month to look at first; no date value it shows is its own.
+// internal/app. The fresh state also drops the token of any computation
+// still in flight, so the answer the person left behind finds a request
+// the view no longer waits for and is never installed. The view knows
+// the current month only to choose which month to look at first; no
+// date value it shows is its own.
 func (m *Model) openPlazos() tea.Cmd {
 	now := time.Now()
 	m.Name = viewPlazos
@@ -206,7 +233,8 @@ func (v *plazosView) plazosBackspace() {
 
 // plazosEnter computes: invalid input names what is missing and calls
 // nothing (S5); valid input fires the injected Deadline call and clears
-// the stale answer, so no deadline of an older entry survives it.
+// the stale answer, so no deadline of an older entry survives it. The
+// input captured here is the token the answer must carry back.
 func (m *Model) plazosEnter() (tea.Model, tea.Cmd) {
 	v := &m.plazos
 	in, problem := v.deadlineInput()
@@ -216,7 +244,9 @@ func (m *Model) plazosEnter() (tea.Model, tea.Cmd) {
 	}
 	v.formErr = ""
 	v.loading, v.err, v.result = true, nil, nil
-	return *m, fetchDeadline(m.Deadline, in)
+	token := deadlineTokenOf(in)
+	v.req = token
+	return *m, fetchDeadline(m.Deadline, in, token)
 }
 
 // deadlineInput validates the two typed fields against the shape this
@@ -258,15 +288,22 @@ func validEntryDate(s string) bool {
 	return err == nil && day.Format("2006-01-02") == s
 }
 
-// answerDeadline takes the Deadline call's answer: the typed failure or
-// the result the engine computed, never one and the other (S5).
+// answerDeadline takes the Deadline call's answer: an answer whose
+// token the view no longer waits for is dropped untouched — the state
+// it would overwrite is a newer request's, or the fresh state of a
+// reopened view. The rest is the typed failure or the result the
+// engine computed, never one and the other (S5).
 func (m *Model) answerDeadline(msg deadlineMsg) tea.Cmd {
-	m.plazos.loading = false
+	v := &m.plazos
+	if msg.token != v.req {
+		return nil // the view has already moved on
+	}
+	v.loading = false
 	if msg.err != nil {
-		m.plazos.err, m.plazos.result = msg.err, nil
+		v.err, v.result = msg.err, nil
 		return nil
 	}
-	m.plazos.err, m.plazos.result = nil, &msg.res
+	v.err, v.result = nil, &msg.res
 	// The grid follows the count, not the wall clock: once something is
 	// computed, the month on screen is the one the deadline starts in. Moving
 	// it afterwards is still the person's business and never recomputes.
@@ -274,7 +311,7 @@ func (m *Model) answerDeadline(msg deadlineMsg) tea.Cmd {
 	if start.IsZero() {
 		return nil
 	}
-	m.plazos.monthYear, m.plazos.month = start.Year(), start.Month()
+	v.monthYear, v.month = start.Year(), start.Month()
 	return plazosMonthFetch(m)
 }
 
@@ -393,9 +430,8 @@ func plazosResultBlock(res *app.DeadlineResult, inner int) []string {
 	// show either, and the internal token never reaches the screen. A result
 	// without a deadline shows that on its own (no `vence` line, plus whatever
 	// warnings the app attached).
-	// The rule already names its articles ("art. 30.2 + art. 30.3"), so a second
-	// line repeating them is the kind of duplication the readable CLI avoids.
 	body = append(body, labeled("regla", res.Rule, inner)...)
+	body = append(body, articlesLine(res.Rule, res.Articles, inner)...)
 	body = append(body, labeled("empieza", output.FormatDateShortES(res.StartsOn), inner)...)
 	if res.HasDeadline {
 		body = append(body, labeled("vence", output.FormatDateLongES(res.Deadline), inner)...)
@@ -407,13 +443,46 @@ func plazosResultBlock(res *app.DeadlineResult, inner int) []string {
 	for _, row := range res.Skipped {
 		body = append(body, skippedLine(row, inner)...)
 	}
+	// Every warning the envelope carries, verbatim and in its place: the
+	// orientative notice keeps leading as the envelope orders them, and
+	// every engine warning arrives beside it — the readable CLI shows
+	// them all too (S6: the view adds no wording of its own).
 	for _, warning := range res.Envelope().Warnings {
-		if warning.Code == "orientative" {
-			body = append(body, wrapLines(warning.Message, 1, inner)...)
-			break
+		body = append(body, warningLines(warning, inner)...)
+	}
+	// The provenance footer AGENTS.md asks of every output: the
+	// attribution the consulted sources demand and the transcription
+	// stamp, the same ending the Calendario view and the readable CLI
+	// carry (S6).
+	body = append(body, provenanceLines(res.AttributionLines, res.DataAsOf, inner)...)
+	return body
+}
+
+// articlesLine is the articles the rule cites, but only when the rule's
+// own text does not already name them: some engine rules are the bare
+// articles joined ("art. 30.5 + art. 30.2"), and a second line echoing
+// the same citations is duplication, not explanation.
+func articlesLine(rule string, articles []string, inner int) []string {
+	if len(articles) == 0 {
+		return nil
+	}
+	for _, art := range articles {
+		if !strings.Contains(rule, art) {
+			return labeled("artículos", strings.Join(articles, " + "), inner)
 		}
 	}
-	return body
+	return nil
+}
+
+// warningLines is one warning of the envelope the way the readable CLI
+// carries it: its message, its hint when there is one, and never the wire code,
+// which is for programs and not for the person reading the screen.
+func warningLines(w model.Warning, inner int) []string {
+	lines := wrapLines(w.Message, 1, inner)
+	if w.Hint != "" {
+		lines = append(lines, wrapLines(w.Hint, 1, inner)...)
+	}
+	return lines
 }
 
 // skippedLine is one skipped day as internal/app handed it over: the

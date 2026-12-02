@@ -19,11 +19,15 @@ type (
 	calendarFn func(app.CalendarInput) (app.CalendarResult, error)
 )
 
-// deadlineMsg carries the answer of a Deadline call: the result with the
-// engine's whole explanation, or the typed failure of internal/app.
+// deadlineMsg carries the answer of a Deadline call: the token of the
+// request it answers, beside the result with the engine's whole
+// explanation, or the typed failure of internal/app. The token is the
+// monthMsg twin: a stale answer for a request the view has already left
+// is dropped, never installed.
 type deadlineMsg struct {
-	res app.DeadlineResult
-	err error
+	token deadlineToken
+	res   app.DeadlineResult
+	err   error
 }
 
 // monthMsg is the year of calendars the Plazos view asked for to draw
@@ -45,11 +49,11 @@ type yearMsg struct {
 }
 
 // fetchDeadline runs the injected Deadline call and hands the answer
-// back as a message.
-func fetchDeadline(fn deadlineFn, in app.DeadlineInput) tea.Cmd {
+// back as a message tagged with the token of the request it answers.
+func fetchDeadline(fn deadlineFn, in app.DeadlineInput, token deadlineToken) tea.Cmd {
 	return func() tea.Msg {
 		res, err := fn(in)
-		return deadlineMsg{res: res, err: err}
+		return deadlineMsg{token: token, res: res, err: err}
 	}
 }
 

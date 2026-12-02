@@ -3,6 +3,7 @@ package tui
 import (
 	"errors"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -483,11 +484,15 @@ func TestCalendarioKeys(t *testing.T) {
 	if view := updated.(Model); view.year != 2027 {
 		t.Errorf("`right must move to 2027, got %d", view.year)
 	}
-	// The digits name a year and enter reloads.
+	// The digits name a year and enter reloads; while they are typed the
+	// buffer has to stay visible beside the year.
 	updated, _ = press(t, updated, "2")
 	updated, _ = press(t, updated, "0")
 	updated, _ = press(t, updated, "2")
 	updated, _ = press(t, updated, "7")
+	if view := viewJoined(t, updated); !strings.Contains(view, "tecleado 2027") {
+		t.Errorf("the digits typed must stay visible before enter commits them:\n%s", view)
+	}
 	model = updated.(Model)
 	if model.calendario.buffer != "2027" {
 		t.Fatalf("the digits must build a year, buffer = %q", model.calendario.buffer)
@@ -497,6 +502,11 @@ func TestCalendarioKeys(t *testing.T) {
 		t.Fatal("enter must reload")
 	}
 	updated = runCmd(t, updated, cmd)
+	// enter applied the buffer: it is gone from the line and the year it
+	// named is the one on screen.
+	if view := viewJoined(t, updated); strings.Contains(view, "tecleado") {
+		t.Error("enter must apply the buffer and empty it")
+	}
 	// The listing shows the months grouped with their days and motives,
 	// and the provenance line the app returned.
 	view := viewJoined(t, updated)
@@ -614,9 +624,11 @@ func TestEveryScreenWidthInCells(t *testing.T) {
 func TestShortTerminalDropsTheDetailFirst(t *testing.T) {
 	// The two views keep the form and the answer on a short terminal,
 	// giving the grid's decoration up before the information, and never
-	// overflowing the frame. The heights below 7 rows cannot hold even
-	// the frame's chrome, and the shell keeps its unmeasured behaviour
-	// there.
+	// overflowing the frame. At height 7 the body keeps its one last row
+	// (bodyRows(7) is 1) and the cut marks it with `…`. Below that,
+	// bodyRows(6) returns 0, which the body cannot tell apart from
+	// "not measured yet", so it draws whole there — the shell keeps
+	// that unmeasured behaviour.
 	d := &countDeadline{fn: twoSkippedDays}
 	c := &countCalendar{fn: yearStub}
 	plazosFull, _ := openPlazosWithStub(t, d, c)
@@ -634,6 +646,13 @@ func TestShortTerminalDropsTheDetailFirst(t *testing.T) {
 		}
 		if strings.Contains(view, "…") && len(lines) == height {
 			cutSeen = true
+		}
+		if height == 7 {
+			// bodyRows(7) is 1: the body keeps its single row, and cutTail
+			// marks the cut with `…`. Pinned as the shell behaves.
+			if len(lines) != 7 || !strings.Contains(view, "…") {
+				t.Errorf("height 7: want the frame's 7 rows with the cut marked, drew %d rows:\n%s", len(lines), view)
+			}
 		}
 	}
 	if !cutSeen {
@@ -709,5 +728,171 @@ func TestGridFollowsTheComputation(t *testing.T) {
 	}
 	if d.calls != 1 {
 		t.Errorf("deadline calls = %d, want 1", d.calls)
+	}
+}
+
+// ruleOfAmount is a Deadline stub whose rule names its input, so a test
+// can tell two answers apart on screen.
+func ruleOfAmount(in app.DeadlineInput) app.DeadlineResult {
+	res := twoSkippedDays(in)
+	res.Rule = "Regla de " + strconv.Itoa(in.Amount) + "."
+	return res
+}
+
+// TestStaleDeadlineAnswerIsDropped fixes the answer inversion: a
+// computation left in flight while the fields change must not install
+// over the answer of the newer request.
+func TestStaleDeadlineAnswerIsDropped(t *testing.T) {
+	d := &countDeadline{fn: ruleOfAmount}
+	mtea, _ := openPlazosWithStub(t, d, &countCalendar{fn: yearStub})
+	model := mtea.(Model)
+	model.plazos.fields[0] = "2026-01-02"
+	model.plazos.fields[1] = "10"
+	// The first computation stays in flight while the fields change.
+	_, cmdTen := press(t, model, "enter")
+	model.plazos.fields[0] = "2026-03-10"
+	model.plazos.fields[1] = "5"
+	updated, cmdFive := press(t, model, "enter")
+	// The later computation lands first and installs.
+	updated = runCmd(t, updated, cmdFive)
+	if view := viewJoined(t, updated); !strings.Contains(view, "Regla de 5.") {
+		t.Fatalf("enter with the edited input must install its own answer:\n%s", view)
+	}
+	// The older answer lands afterwards: a message for a request the
+	// view has left. Dropping it is what keeps the newer answer whole.
+	updated, _ = updated.Update(cmdTen())
+	view := viewJoined(t, updated)
+	if strings.Contains(view, "Regla de 10.") {
+		t.Errorf("the older answer must be dropped, it painted over the newer one:\n%s", view)
+	}
+	if !strings.Contains(view, "Regla de 5.") {
+		t.Errorf("the newer answer must survive the stale one:\n%s", view)
+	}
+}
+
+// TestReopenedPlazosDropsTheInFlightAnswer: `esc` to the menu and `3`
+// again resets the view, and the answer the person left behind must not
+// paint a deadline on the fresh form.
+func TestReopenedPlazosDropsTheInFlightAnswer(t *testing.T) {
+	d := &countDeadline{fn: ruleOfAmount}
+	mtea, _ := openPlazosWithStub(t, d, &countCalendar{fn: yearStub})
+	model := mtea.(Model)
+	model.plazos.fields[0] = "2026-01-02"
+	model.plazos.fields[1] = "10"
+	updated, cmdTen := press(t, model, "enter") // still in flight
+	updated, _ = press(t, updated, "esc")
+	updated, cmdOpen := press(t, updated, "3")
+	updated = runCmd(t, updated, cmdOpen) // the fresh view's month ask
+	// Now the older answer lands on the blank form.
+	updated, _ = updated.Update(cmdTen())
+	view := viewJoined(t, updated)
+	if strings.Contains(view, "Regla de 10.") || strings.Contains(view, "vence") {
+		t.Errorf("the stale answer must not paint a deadline on the reopened form:\n%s", view)
+	}
+}
+
+// TestStalePlazosMonthAnswerIsDropped is the month/scope twin of the
+// year listing's staleness test: an answer for an ámbito the view has
+// already cycled away from must be dropped untouched.
+func TestStalePlazosMonthAnswerIsDropped(t *testing.T) {
+	c := &countCalendar{fn: yearStub}
+	mtea, _ := openPlazosWithStub(t, &countDeadline{fn: twoSkippedDays}, c)
+	model := startPlazosOn(mtea.(Model), 2026, time.January)
+	// Focus ámbito (tab three times) and cycle it: the region:AN ask
+	// stays in flight.
+	for i := 0; i < 3; i++ {
+		updated, _ := press(t, model, "tab")
+		model = updated.(Model)
+	}
+	updated, _ := press(t, model, "space")
+	model = updated.(Model)
+	if model.plazos.fields[3] != "region:AN" {
+		t.Fatalf("space must cycle the ámbito, got %q", model.plazos.fields[3])
+	}
+	// The person cycles again before AN lands: the view now waits for
+	// region:AR.
+	updated, cmdAR := press(t, model, "space")
+	model = updated.(Model)
+	// The stale AN answer arrives. Nothing of it may reach the view:
+	// the grid is still cargando…, waiting for its own answer.
+	updated, _ = updated.Update(monthMsg{year: 2026, scope: "region:AN",
+		res: stubYear(2026, "region:AN")})
+	if view := viewJoined(t, updated); !strings.Contains(view, "cargando…") {
+		t.Errorf("a stale month answer must be dropped: the view is still cargando…")
+	}
+	// The AR answer lands and the grid draws the month it belongs to.
+	updated = runCmd(t, updated, cmdAR)
+	view := viewJoined(t, updated)
+	if strings.Contains(view, "sin calendario") || !strings.Contains(view, "Enero 2026") {
+		t.Errorf("the fresh answer for region:AR must be the one the grid draws:\n%s", view)
+	}
+}
+
+// TestResultCarriesEveryWarningArticlesAndProvenance fixes three review
+// findings at once: every warning of the envelope reaches the screen
+// with its code and message verbatim, the articles the rule does not
+// already name get their own line (and stay hidden when the rule names
+// them), and the result ends in the provenance footer AGENTS.md asks of
+// every output. It logs the rendered frames at 60 and 100 columns for
+// the eyes the review asks to look at them.
+func TestResultCarriesEveryWarningArticlesAndProvenance(t *testing.T) {
+	d := &countDeadline{fn: func(in app.DeadlineInput) app.DeadlineResult {
+		res := twoSkippedDays(in)
+		res.Warnings = []string{"stale_snapshot: la instantánea de los calendarios tiene 45 días."}
+		return res
+	}}
+	mtea, _ := openPlazosWithStub(t, d, &countCalendar{fn: yearStub})
+	model := mtea.(Model)
+	model.plazos.fields[0] = "2026-01-02"
+	model.plazos.fields[1] = "10"
+	updated, cmd := press(t, model, "enter")
+	updated = runCmd(t, updated, cmd)
+	for _, w := range []int{60, 100} {
+		wide := updated.(Model)
+		wide.Height = 60
+		wide.Width = w
+		view := viewJoined(t, wide)
+		t.Logf("plazos resultado a %d columnas:\n%s", w, view)
+		for _, want := range []string{
+			"Orientativo. Manda lo que diga la notificación", // the notice, in its place
+			"la instantánea de los calendarios",
+			"45 días.", // the message verbatim, one line or wrapped
+			"artículos",
+			"30.2 + 30.3", // the articles the rule does not already name
+			"Fuente oficial de los calendarios.",
+			"datos al",   // the provenance footer: attribution
+			"2026-11-04", // and stamp, one line or wrapped (S6)
+		} {
+			if !strings.Contains(view, want) {
+				t.Errorf("the result lost %q at %d columns", want, w)
+			}
+		}
+		// And the wire codes never reach the screen: they are for programs, and the
+		// readable CLI does not print them either.
+		for _, wire := range []string{"orientative:", "stale_snapshot:"} {
+			if strings.Contains(view, wire) {
+				t.Errorf("the result leaked the warning code %q at %d columns", wire, w)
+			}
+		}
+	}
+	// The other shape: a rule that already carries the articles drawn
+	// whole, with no duplicate artículos line echoing them.
+	twin := &countDeadline{fn: func(in app.DeadlineInput) app.DeadlineResult {
+		res := twoSkippedDays(in)
+		res.Rule = "art. 30.2 + art. 30.3"
+		return res
+	}}
+	mtea, _ = openPlazosWithStub(t, twin, &countCalendar{fn: yearStub})
+	model = mtea.(Model)
+	model.plazos.fields[0] = "2026-01-02"
+	model.plazos.fields[1] = "10"
+	updated, cmd = press(t, model, "enter")
+	updated = runCmd(t, updated, cmd)
+	view := viewJoined(t, updated)
+	if strings.Contains(view, "artículos") {
+		t.Errorf("a rule that already names its articles must not gain a duplicate line:\n%s", view)
+	}
+	if got := strings.Count(view, "art. 30.2 + art. 30.3"); got != 1 {
+		t.Errorf("the articles must appear exactly once inside the rule, got %d:\n%s", got, view)
 	}
 }

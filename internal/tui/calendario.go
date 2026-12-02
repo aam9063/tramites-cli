@@ -153,10 +153,14 @@ func calendarioLines(v calendarView, year, inner int, weekends bool) []string {
 		body = nil
 	}
 	scope := scopeCycle[v.scope]
-	body = append(body,
-		"",
-		ind(1)+styleView.Render("año "+strconv.Itoa(year))+
-			styleDim.Render("  ·  ámbito "+scope))
+	head := styleView.Render("año "+strconv.Itoa(year)) +
+		styleDim.Render("  ·  ámbito "+scope)
+	// The digits typed but not committed yet stay on the line, so the
+	// person sees what they type before `enter` applies it.
+	if v.buffer != "" {
+		head += styleDim.Render("  ·  tecleado " + v.buffer)
+	}
+	body = append(append(body, ""), wrapLines(head, 1, inner)...)
 	switch {
 	case v.loading:
 		return append(body, ind(1)+styleDim.Render("cargando…"))
@@ -249,13 +253,20 @@ func declaredLine(row app.SkippedRow, inner int, withSource bool) []string {
 	return wrapLines(strings.Join(parts, " · "), 3, inner)
 }
 
-// provenanceLine is the ending the app returns: the attribution the
-// sources demand, verbatim, and the transcription stamp it names
-// (S6). The view adds no wording of its own.
-func provenanceLine(res *app.CalendarResult, inner int) []string {
-	parts := append([]string{}, res.AttributionLines...)
-	if res.DataAsOf != "" {
-		parts = append(parts, "datos al "+res.DataAsOf)
+// provenanceLines is the ending the app returns: the attribution the
+// sources demand, verbatim, and the transcription stamp it names (S6).
+// Both the Calendario view and the Plazos result end in this same line;
+// the view adds no wording of its own.
+func provenanceLines(attribution []string, dataAsOf string, inner int) []string {
+	parts := append([]string{}, attribution...)
+	if dataAsOf != "" {
+		parts = append(parts, "datos al "+dataAsOf)
 	}
 	return wrapLines(strings.Join(parts, " · "), 1, inner)
+}
+
+// provenanceLine is the Calendario view's ending, from the year listing
+// the app handed over.
+func provenanceLine(res *app.CalendarResult, inner int) []string {
+	return provenanceLines(res.AttributionLines, res.DataAsOf, inner)
 }
