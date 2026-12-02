@@ -51,3 +51,11 @@ cambio de la fuente.
   (`15      Oficina ORD`): las celdas se conservan literales, así que se publica tal cual y queda
   dicho en `docs/fuentes.md`, no limpio. `make check` en `==> check: OK`, incluidas las fixtures de
   `internal/source` y `internal/app`, que dibujaban la forma falsa y hubo que corregir con el lector.
+
+- **L4** (revisión y cierre). Work unit único de 417 líneas en dos commits (apertura de la tarea y
+  corrección), dentro del corte revisable de ~400 con tests y docs al lado del comportamiento.
+  Revisión nativa de RDD acotada a `dev` con tres lentes (linaje `review-0fba942914ee1937`, otro
+  modelo): aprobada, autoridad quemada; su único hallazgo es informativo y favorable. Verificador
+  independiente (`gentle-ai-verify`, contexto limpio): S1-S4 cumplidas con evidencia sobre el
+  fichero real. Dos hallazgos preexistentes declarados en `odd/reviews/SRC-03.md`; el que tiene
+  trabajo detrás va al backlog como `REF-07` para no revisar otro candidato después del cierre.
