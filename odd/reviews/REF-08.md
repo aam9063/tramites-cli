@@ -47,3 +47,33 @@ emite de verdad y cerró los dos huecos de test que las revisiones señalaron. S
 - El RED original no es observable de forma independiente (el caso y el código entraron en el mismo
   commit); estructuralmente el caso no compila contra el motor de `dev`.
 - Ningún cómputo con datos reales descargados: los casos usan calendarios de prueba, como todos.
+
+## PR B · el flag, el contrato y los papeles
+
+- **Revisores**: `gentle-ai-verify` (contexto limpio) y la nativa de RDD, abierta otra vez como
+  **ítem 3** por el contrato público (enum del estado, flag nuevo, entrada MCP): linaje
+  `review-18691fe7c9d4a587`, tres lentes, aprobada y quemada.
+- **Alcance**: `deadline --assume-no-holidays`, el rechazo en `calendar`, el enum y la validación del
+  sobre, la paridad MCP, los goldens nuevos (13) y los documentos.
+
+| Severidad | Fichero:línea | Hallazgo | Propuesta |
+|---|---|---|---|
+| major · corregido | `internal/output/jsonschema_test.go` | El sobre **provisional** estaba fijado byte a byte pero **no validado contra el esquema**: revertir el enum dejaba toda la suite en verde con el contrato mintiendo. | El golden nuevo entra en `TestGoldenValidatesAgainstSchemas`, al lado del de `computed`. Probado rompiéndolo: quitar `provisional` del enum hace fallar el test con «not in enum … got provisional». |
+| minor · corregido | `docs/plazos.md:197` | Seguía ofreciendo «`status: assumed` si aún se emite un resultado a falta de año o ámbito», una rama que no existe y que confunde `assumed` (hora 00:00 del registro) con esta salida. | Nombra `calendar_missing` y, con el flag, `provisional` con su aviso. |
+| minor · corregido | `internal/plazos/doc.go:7` | La misma afirmación obsoleta en el doc del paquete de riesgo alto. | Reescrita nombrando `AssumeNoHolidays` y `provisional`. |
+| minor · corregido | `internal/cli/calendar.go` | La pista del rechazo citaba `docs/plazos.md §3.6`, una ruta del repositorio, a una persona que usa la CLI. | La pista manda al comando que sí acepta el flag, sin rutas internas. |
+| note · descartado | `internal/app/deadline.go:696` | **R3-scope-mutation (nativa)**: «mutación de una copia en un `range`, puede no persistir». Revisado: `skippedRow` **construye y devuelve** un valor (`row.Scope = …` sobre la variable local, que se retorna) y los dos `range` que lo rodean solo leen (`payloadDays` arma una lista nueva). No hay mutación de copia que se pierda. | Se descarta con la evidencia; no se toca. |
+| note · aceptado | `internal/app/deadline.go` | Con el flag, `sources[]` viaja **vacío** y `meta.data_as_of` **ausente**: ninguna fuente contribuyó veredicto, y estampar la fecha de una instantánea que no se consultó sería mentir. `meta.not_affiliated` sigue ahí. El verificador lo juzgó honesto y dentro del esquema publicado. | Se documenta aquí y en el esquema. |
+
+- **Lo verificado**: sin el flag, la salida es **byte a byte** la de `dev` (comparada contra un binario
+  de línea base; los 13 goldens nuevos no modifican ninguno existente); con el flag, `provisional` en
+  la línea del vencimiento y el aviso **verbatim**; `calendar --assume-no-holidays` sale 2 con
+  mensaje y pista; el sobre valida; `calcular_plazo` responde **idéntico** a `deadline --json` (misma
+  salida byte a byte en una sesión stdio real); `docs/cli-spec.md` regenerado y comprobado por su
+  gate; `make check` en `==> check: OK`.
+- **Veredicto**: **aprobado** tras la ronda. Las dos revisiones dan por buena la semántica —que el
+  motor no consultó nada y que el papel lo dice en texto, JSON y MCP— y la única corrección de fondo
+  era la guarda del esquema, que ahora muerde.
+- **No verificado**: el aspecto y el tacto en una terminal real con colores de la página provisional
+  (los goldens cubren anchos, color y ASCII); `make live` no aplica; `staticcheck`/`govulncheck` solo
+  en CI (el verificador los reportó como no instalados en su copia).
