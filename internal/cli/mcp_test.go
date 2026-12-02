@@ -85,13 +85,20 @@ func TestMCPCommandAnswersToolsListOverStdin(t *testing.T) {
 	}
 
 	_ = inW.Close()
+	// The client hanging up must end the command, not just stop its answers.
+	// The budget is generous on purpose: a hosted runner under load made this
+	// 10s wait fail on macOS while the server had answered everything (run
+	// 46858723836), and a real hang never returns whatever the budget is. The
+	// elapsed time is printed so the next failure says how long it really took
+	// instead of only that it was slow.
+	shutAt := time.Now()
 	select {
 	case err := <-done:
 		if err != nil {
 			t.Errorf("tramites mcp returned %v", err)
 		}
-	case <-time.After(10 * time.Second):
-		t.Error("the command did not return after the client hung up")
+	case <-time.After(30 * time.Second):
+		t.Errorf("the command did not return %s after the client hung up", time.Since(shutAt).Round(time.Second))
 	}
 }
 
