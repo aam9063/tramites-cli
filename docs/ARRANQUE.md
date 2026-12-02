@@ -505,7 +505,7 @@ En archivo aparte, adaptado de tu plantilla de verificación primero y unido a O
 Copia de `.github/workflows/ci.yml` de trafico-cli con estos cambios:
 
 - **check** (Linux y Windows): `make check` → `scripts/check.sh` más test de arquitectura, validación de calendarios, casos de referencia de plazos, golden, test de ancho y `docs/cli-spec.md` al día.
-- **ci-macos** (`workflow_dispatch`, a demanda): el mismo `make check` en `macos-latest`, para quien tenga un Mac. No es un check requerido: los runners de macOS se encolaban tarde y un trabajo se canceló a los 15 minutos sin ejecutar nada. Decisión y reversión en `docs/adr/0002-macos-on-demand.md`.
+- **ci-macos** (a demanda: etiqueta `ci-macos` en el PR, o `workflow_dispatch` una vez el fichero está en la rama por defecto): el mismo `make check` en `macos-latest`, para quien tenga un Mac. No es un check requerido: los runners de macOS se encolaban tarde y un trabajo se canceló a los 15 minutos sin ejecutar nada. Decisión y reversión en `docs/adr/0002-macos-on-demand.md`.
 - **review-report**: `scripts/require_review.sh` con los prefijos `H|SPIKE|OPS|CORE|ARCH|SRC|CAL|PLZ|SRCH|CMD|MCP|TUI|WATCH|STORE|AGENT|EVAL|PORT|QA|REL|REF|CHORE`. Título del PR por variable de entorno, nunca interpolado.
 - **live** nocturno (2.5 y 9).
 - **calendar-reminder**: cada 1 de noviembre abre una issue "Transcribir calendarios de <año siguiente>", porque los calendarios salen en otoño (el de la AGE de 2027 salió el 14 de noviembre de 2026).
