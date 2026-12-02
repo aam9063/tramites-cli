@@ -13,9 +13,11 @@ func Width(s string) int {
 	return ansi.StringWidth(s)
 }
 
-// clip cuts s to w cells, whole glyphs only, marking the cut with `…`;
-// words are never split in two inside the mark they keep (S2). Strings
-// that already fit come back untouched.
+// clip cuts s to w cells, whole glyphs only, marking the cut with `…`.
+// It cuts at a cell boundary and can therefore land inside a word: the
+// word-preserving path is wrapWords, and clip is the last resort for a
+// string with no spaces to break on. Strings that already fit come back
+// untouched.
 func clip(s string, w int) string {
 	if Width(s) <= w {
 		return s
