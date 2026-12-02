@@ -13,9 +13,10 @@ import (
 // case (CMD-01 task rules; ARCH-01).
 func NewDeadlineCommand() *cobra.Command {
 	var (
-		from   string
-		amount int
-		unit   string
+		from             string
+		amount           int
+		unit             string
+		assumeNoHolidays bool
 	)
 	c := &cobra.Command{
 		Use:   "deadline",
@@ -41,11 +42,12 @@ and this is not legal advice.`,
 			scopes, _ := cmd.Flags().GetStringSlice("scope")
 			extra, _ := cmd.Flags().GetStringSlice("extra-inhabil")
 			res, err := app.Deadline(app.DeadlineInput{
-				From:            from,
-				Amount:          amount,
-				Unit:            unit,
-				Scopes:          scopes,
-				ExtraNonWorking: extra,
+				From:             from,
+				Amount:           amount,
+				Unit:             unit,
+				Scopes:           scopes,
+				ExtraNonWorking:  extra,
+				AssumeNoHolidays: assumeNoHolidays,
 			})
 			if err != nil {
 				return err // typed: output.Exit stamps the §6.3 envelope and code
@@ -61,6 +63,7 @@ and this is not legal advice.`,
 	c.Flags().StringVar(&unit, "unit", "", `how the deadline is measured: business_days, calendar_days, months, years, hours (the engine's own names business_day, natural_day, month, year, hour are translated at this boundary; "hours" is refused for now, because art. 30.1 counts hours from the hour and minute of the notification and this command carries a date only)`)
 	c.Flags().StringSlice("scope", nil, "territory or territories, comma-separated: state, region:AN, region:AR, region:AS — the ones transcribed today (one territory: only its calendar answers; two: the first is the interested party's and the second the organ seat's, and a day working on one side and non-working on the other is non-working in any case, art. 30.6)")
 	c.Flags().StringSlice("extra-inhabil", nil, "extra non-working dates the user adds, YYYY-MM-DD, comma-separated (marked as user-added in the output, never as official data)")
+	c.Flags().BoolVar(&assumeNoHolidays, "assume-no-holidays", false, "emergency exit (docs/plazos.md §3.6): with it the count takes no verdict from any official calendar — only Saturdays and Sundays are non-working and no declared holiday is subtracted, whatever is transcribed — and the deadline is marked provisional on the page and in the JSON, with its calendar_assumed warning; without it a missing calendar stays a calendar_missing refusal")
 	_ = c.MarkFlagRequired("from")
 	_ = c.MarkFlagRequired("amount")
 	_ = c.MarkFlagRequired("unit")

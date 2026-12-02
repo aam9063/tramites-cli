@@ -56,6 +56,16 @@ func goldenEntries(t *testing.T) map[string]app.DeadlineResult {
 			Unit:   "business_days",
 			Scopes: []string{"state", "region:AN"},
 		}),
+		// REF-08: the plz38 emergency exit — the flag off would be a
+		// calendar_missing refusal today; with it the count walks the
+		// weekends only and the result is provisional, never silent.
+		"cmd-deadline-assume-no-holidays": build("assume-no-holidays", app.DeadlineInput{
+			From:             "2031-12-10",
+			Amount:           17,
+			Unit:             "business_days",
+			Scopes:           []string{"state"},
+			AssumeNoHolidays: true,
+		}),
 	}
 }
 
@@ -89,6 +99,7 @@ func TestDeadlineGolden(t *testing.T) {
 	}{
 		{"cmd-deadline", entries["cmd-deadline"]},
 		{"cmd-deadline-art306", entries["cmd-deadline-art306"]},
+		{"cmd-deadline-assume-no-holidays", entries["cmd-deadline-assume-no-holidays"]},
 	} {
 		for _, g := range goldenConfigs {
 			golden := sample.name + "-" + g.name + ".txt"
@@ -110,24 +121,33 @@ func TestDeadlineGolden(t *testing.T) {
 		}
 	}
 
-	// The --json envelope of the exemplary entry, byte-pinned as the
-	// command prints it: one JSON value with the CORE-01 frame.
-	envGolden := "cmd-deadline-envelope.json"
-	var buf bytes.Buffer
-	if err := output.Envelope(&buf, entries["cmd-deadline"].Envelope()); err != nil {
-		t.Fatalf("Envelope: %v", err)
+	// The --json envelopes, byte-pinned as the command prints them: one
+	// JSON value with the CORE-01 frame, and the provisional case of
+	// REF-08 beside the §5.2 walk its golden pins.
+	envelopes := []struct {
+		golden string
+		res    app.DeadlineResult
+	}{
+		{"cmd-deadline-envelope.json", entries["cmd-deadline"]},
+		{"cmd-deadline-assume-no-holidays-envelope.json", entries["cmd-deadline-assume-no-holidays"]},
 	}
-	if *updateGolden {
-		if err := os.WriteFile(filepath.Join(goldenDir, envGolden), buf.Bytes(), 0o644); err != nil {
-			t.Fatalf("writing golden %s: %v", envGolden, err)
+	for _, sample := range envelopes {
+		var buf bytes.Buffer
+		if err := output.Envelope(&buf, sample.res.Envelope()); err != nil {
+			t.Fatalf("Envelope: %v", err)
 		}
-		return
-	}
-	raw, err := os.ReadFile(filepath.Join(goldenDir, envGolden))
-	if err != nil {
-		t.Fatalf("read golden %s (generate with -update): %v", envGolden, err)
-	}
-	if want := string(raw); buf.String() != want {
-		t.Errorf("deadline envelope differs from golden:\n--- got\n%s\n--- golden\n%s", buf.String(), want)
+		if *updateGolden {
+			if err := os.WriteFile(filepath.Join(goldenDir, sample.golden), buf.Bytes(), 0o644); err != nil {
+				t.Fatalf("writing golden %s: %v", sample.golden, err)
+			}
+			continue
+		}
+		raw, err := os.ReadFile(filepath.Join(goldenDir, sample.golden))
+		if err != nil {
+			t.Fatalf("read golden %s (generate with -update): %v", sample.golden, err)
+		}
+		if want := string(raw); buf.String() != want {
+			t.Errorf("deadline envelope %s differs from golden:\n--- got\n%s\n--- golden\n%s", sample.golden, buf.String(), want)
+		}
 	}
 }

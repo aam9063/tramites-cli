@@ -65,6 +65,12 @@ func TestGoldenValidatesAgainstSchemas(t *testing.T) {
 	if err := validateAgainst(parseJSONValue(t, mustGolden(t, "cmd-deadline-envelope.json")), success); err != nil {
 		t.Errorf("deadline envelope golden violates envelope.schema.json: %v", err)
 	}
+	// REF-08 (PR B): the provisional envelope is the real --json bytes of the
+	// §3.6 emergency exit, so the status the contract gained travels
+	// schema-checked beside the computed one it shares the object with.
+	if err := validateAgainst(parseJSONValue(t, mustGolden(t, "cmd-deadline-assume-no-holidays-envelope.json")), success); err != nil {
+		t.Errorf("provisional deadline envelope golden violates envelope.schema.json: %v", err)
+	}
 	// CMD-01b (T4): the calendar golden is the real --json bytes of the
 	// whole AGE year 2026, regenerated from the binary path, so the
 	// calendar payload travels validated against the schema beside the

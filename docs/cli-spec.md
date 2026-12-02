@@ -88,6 +88,10 @@ and it is not legal advice.
 
 **Flags**
 
+- `--assume-no-holidays` — refused here: this view lists the transcribed
+  official non-working days, and under the flag there would be nothing official
+  to list (deadline --assume-no-holidays computes one deadline without the
+  declared holidays, marked provisional)
 - `--scope strings` (obligatoria) — territory or territories, comma-separated:
   state, region:AN, region:AR, region:AS — the ones transcribed today (one
   territory: only its calendar answers; two: the first is the interested party's
@@ -204,6 +208,12 @@ and this is not legal advice.
 **Flags**
 
 - `--amount int` (obligatoria) — units to count, at least 1
+- `--assume-no-holidays` — emergency exit (docs/plazos.md §3.6): with it the
+  count takes no verdict from any official calendar — only Saturdays and Sundays
+  are non-working and no declared holiday is subtracted, whatever is transcribed
+  — and the deadline is marked provisional on the page and in the JSON, with its
+  calendar_assumed warning; without it a missing calendar stays a
+  calendar_missing refusal
 - `--extra-inhabil strings` — extra non-working dates the user adds, YYYY-MM-DD,
   comma-separated (marked as user-added in the output, never as official data)
 - `--from string` (obligatoria) — civil date YYYY-MM-DD of the notification that

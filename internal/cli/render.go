@@ -35,8 +35,26 @@ func renderDeadline(res app.DeadlineResult, m output.Mode) string {
 			output.RenderFields([]output.Field{{Key: "", Value: "Ninguno dentro del plazo."}},
 				narrowIndent(body, 2)))
 	}
+	if len(res.Warnings) > 0 {
+		blocks = append(blocks, engineWarningBlocks(res, body)...)
+	}
 	blocks = append(blocks, output.RenderFooter(deadlineFooter(res), m))
 	return joinBlocks(blocks...)
+}
+
+// engineWarningBlocks carries the engine's own notices verbatim (REF-08:
+// a computation under --assume-no-holidays is never silent), below the
+// Vence block, wrapped to the width. The command owns neither the text
+// nor its code: it prints what internal/app returned.
+func engineWarningBlocks(res app.DeadlineResult, m output.Mode) []string {
+	fields := make([]output.Field, 0, len(res.Warnings))
+	for _, w := range res.Warnings {
+		fields = append(fields, output.Field{Value: w})
+	}
+	return []string{
+		output.RenderSection("Avisos:", m),
+		output.RenderFields(fields, narrowIndent(m, 2)),
+	}
 }
 
 // unitPhrase renders the deadline into the heading's Spanish grammar:
@@ -159,9 +177,27 @@ func withinCountedSpan(t time.Time, res app.DeadlineResult) bool {
 // deliberately not printed: no transcribed rule fixes a cut-off hour for
 // a day deadline, and printing one would invent a rule.
 func deadlineFields(res app.DeadlineResult, m output.Mode) []output.Field {
+	value := output.FormatDateLongES(res.Deadline)
+	if mark := provisionalMark(res); mark != "" {
+		value += " " + mark
+	}
 	return []output.Field{
-		{Key: "Vence:", Value: output.FormatDateLongES(res.Deadline)},
+		{Key: "Vence:", Value: value},
 		{Key: "", Value: countExplanation(res, m)},
+	}
+}
+
+// provisionalMark is the reader-facing mark of a status that is not a
+// plain computation (REF-08: the --assume-no-holidays exit). It prints
+// the engine's own token — never a paraphrase — on the Vence line, where
+// a reader cannot miss it; a computed result carries nothing, so every
+// page of today keeps its bytes.
+func provisionalMark(res app.DeadlineResult) string {
+	switch res.Status {
+	case "computed", "computed_with_external_rule", "":
+		return ""
+	default:
+		return "(" + res.Status + ")"
 	}
 }
 

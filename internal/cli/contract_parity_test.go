@@ -103,6 +103,18 @@ func TestMCPAnswersTheSameJSONAsTheCommand(t *testing.T) {
 			tool: "dias_inhabiles",
 			args: map[string]any{"year": 2026, "scope": []string{"state"}},
 		},
+		{
+			// REF-08: the emergency exit rides the same envelope on both
+			// paths, so parity is proven on the provisional case itself.
+			name: "deadline assume_no_holidays",
+			cli: []string{"deadline", "--json", "--from", "2031-12-10", "--amount", "17",
+				"--unit", "business_days", "--scope", "state", "--assume-no-holidays"},
+			tool: "calcular_plazo",
+			args: map[string]any{
+				"from": "2031-12-10", "amount": 17,
+				"unit": "business_days", "scope": []string{"state"}, "assume_no_holidays": true,
+			},
+		},
 	}
 
 	for _, tc := range tests {
