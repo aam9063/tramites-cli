@@ -491,7 +491,10 @@ func assertUsage(t *testing.T, err error, needle string) {
 }
 
 // TestDeadlineCalendarMissingIsTheManualExample ties the §6.3 example to the
-// failure this command really produces (REF-05). The manual quotes one
+// failure this command really produces (REF-05). Its input is the captured one:
+// region:AN has no transcribed calendar for 2028 (data/calendarios/), which is
+// the precondition that makes this the calendar_missing case; transcribing that
+// calendar moves the example with it. The manual quotes one
 // calendar_missing envelope as the contract example and its golden is
 // testdata/render/error-calendar-missing.json; before REF-05 that example was
 // invented (a Spanish message and a flag the binary never had), so nothing
