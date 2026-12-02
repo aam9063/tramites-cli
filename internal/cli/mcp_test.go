@@ -3,13 +3,14 @@ package cli
 import (
 	"bytes"
 	"errors"
-	"io"
-	"strings"
-	"testing"
-	"time"
-
 	"github.com/aam9063/tramites-cli/internal/errs"
 	"github.com/aam9063/tramites-cli/internal/output"
+	"io"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+	"time"
 )
 
 // TestMCPCommandAnswersToolsListOverStdin is the session test AGENTS.md §5.1 asks
@@ -32,31 +33,20 @@ func TestMCPCommandAnswersToolsListOverStdin(t *testing.T) {
 		`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`,
 	}, "\n") + "\n"
 
-	inR, inW := io.Pipe()
-	outR, outW := io.Pipe()
+	// A real OS pipe on the input and a guarded buffer on the output: the
+	// server writes into memory, so nothing it writes can block on a reader
+	// that walked away. (An io.Pipe needs a live reader for every write, and
+	// abandoning it after the listing is what made this test hang at 10s on
+	// macOS and at 30s on Ubuntu: the product was fine, the test was not.)
+	inR, inW, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("os.Pipe: %v", err)
+	}
+	defer func() { _ = inR.Close() }()
+	out := &syncBuffer{}
 	restore := output.Stdout
-	output.Stdout = outW
+	output.Stdout = out
 	t.Cleanup(func() { output.Stdout = restore })
-
-	answered := make(chan string, 1)
-	go func() {
-		var sb strings.Builder
-		buf := make([]byte, 4096)
-		for {
-			n, err := outR.Read(buf)
-			if n > 0 {
-				sb.Write(buf[:n])
-				if strings.Contains(sb.String(), `"tools"`) {
-					answered <- sb.String()
-					return
-				}
-			}
-			if err != nil {
-				answered <- sb.String()
-				return
-			}
-		}
-	}()
 
 	root := NewRootCommand()
 	root.SetIn(inR)
@@ -66,40 +56,55 @@ func TestMCPCommandAnswersToolsListOverStdin(t *testing.T) {
 
 	done := make(chan error, 1)
 	go func() { done <- root.Execute() }()
-	go func() { _, _ = io.WriteString(inW, requests) }()
-
-	var got string
-	select {
-	case got = <-answered:
-	case <-time.After(20 * time.Second):
-		t.Fatal("the server answered nothing within 20s")
+	if _, err := io.WriteString(inW, requests); err != nil {
+		t.Fatalf("write the requests: %v", err)
 	}
+
+	// The listing is what proves the session works; the client then hangs up.
+	deadline := time.Now().Add(20 * time.Second)
+	for !strings.Contains(out.String(), `"tools"`) {
+		if time.Now().After(deadline) {
+			t.Fatalf("the server answered nothing within 20s; stdout was %q", out.String())
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	got := out.String()
 	if !strings.Contains(got, `"id":1`) {
 		t.Errorf("the server did not answer initialize; stdout was %q", got)
-	}
-	if !strings.Contains(got, `"tools"`) {
-		t.Errorf("the server did not answer tools/list; stdout was %q", got)
 	}
 	if strings.Contains(got, "data_update") {
 		t.Errorf("the listing exposes the download: %q", got)
 	}
 
+	// Hanging up must end the command, not just stop its answers.
 	_ = inW.Close()
-	// The client hanging up must end the command, not just stop its answers.
-	// The budget is generous on purpose: a hosted runner under load made this
-	// 10s wait fail on macOS while the server had answered everything (run
-	// 46858723836), and a real hang never returns whatever the budget is. The
-	// elapsed time is printed so the next failure says how long it really took
-	// instead of only that it was slow.
-	shutAt := time.Now()
 	select {
 	case err := <-done:
 		if err != nil {
 			t.Errorf("tramites mcp returned %v", err)
 		}
 	case <-time.After(30 * time.Second):
-		t.Errorf("the command did not return %s after the client hung up", time.Since(shutAt).Round(time.Second))
+		t.Error("the command did not return after the client hung up")
 	}
+}
+
+// syncBuffer is a writer safe to read while the program under test writes:
+// the MCP server writes from its own goroutine and the test reads meanwhile.
+type syncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *syncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *syncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
 }
 
 // TestMCPRefusesJSON pins the refusal: the protocol carries its own messages, so
