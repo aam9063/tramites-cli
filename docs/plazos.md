@@ -603,6 +603,12 @@ calcula**. Hay una salida explícita, no silenciosa: con `--assume-no-holidays` 
 domingos y marca el resultado `provisional`, con aviso visible en texto, JSON y MCP. Nunca se inventa un
 festivo (P-09).
 
+**Caso de referencia.** `plz38` (§5) graba la salida: notificación el 2031-12-10 + 17 días hábiles
+con `--assume-no-holidays`, con 2031 transcrito y 2032 sin calendario — vence el viernes 2032-01-02,
+con los seis sábados y domingos de diciembre saltados y ningún festivo (el motor no consultó ningún
+`calendario`), `status: provisional` y el aviso `calendar_assumed` nombrando 2032 y el ámbito sin
+transcripción (REF-08 §3.6, S4 y S5). Sin el flag, la misma entrada es `calendar_missing`.
+
 ### 3.7 Plazos en días naturales (era la 7) · resuelta por interpretación
 
 **Qué dice el texto.** 30.2: los plazos en días son hábiles salvo que una ley o el Derecho de la Unión
@@ -730,6 +736,8 @@ fuente del BOE, y no ficha alguna se marca como validada hasta que el propietari
 | plz35 | arts. 31.2 y 30.1 | **fila 2**: el mismo caso un minuto después del vencimiento: calcula y marca `on_time` falso |
 | plz36 | art. 31.2.c | **fila 4**: plazo de la Administración de 24 horas presentado en viernes: cuenta desde la hora efectiva, con el fin de semana saltado e interpretación marcada |
 | plz37 | arts. 30.4 y 32.1 | el ancla del art. 32.3 es el vencimiento **real**, ya prorrogado por el 30.5: una concesión anterior a ese día no dispara el error |
+| plz38 | art. 30.2 y 30.3 (REF-08 §3.6) | salida de emergencia: 2031-12-10 + 17 días hábiles con `--assume-no-holidays` cruzando a un año sin calendario (2032): vence el 2032-01-02, `status: provisional` y aviso `calendar_assumed`; sin el flag es `calendar_missing` (pendiente de revisión) |
+| plz39 | art. 30.2 y 30.3 (REF-08 §3.6) | S4 sin mezclas: el mismo flag sobre un cómputo con calendario completo (2031-03-03 + 5 días hábiles, un festivo declarado): el festivo cuenta, vence el 2031-03-10, `provisional` entero (pendiente de revisión) |
 
 La interpretación marcada en cada ficha queda descrita en el propio JSON y en §2 de este
 documento; la revisión humana la confirmará o la corregirá. Nada de esto es asesoramiento
