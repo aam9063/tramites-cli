@@ -65,9 +65,23 @@ const (
 type Status string
 
 const (
-	StatusComputed               Status = "computed"
-	StatusCalendarMissing        Status = "calendar_missing"
-	StatusAssumed                Status = "assumed"
+	StatusComputed        Status = "computed"
+	StatusCalendarMissing Status = "calendar_missing"
+	// StatusAssumed: the 00:00 first hour of an electronic register open
+	// 24 hours a day (art. 31.2.a, docs/plazos.md §3.3). It is what the
+	// register-relocation results carry, and it never means "guessed
+	// holidays": that emergency exit has its own status.
+	StatusAssumed Status = "assumed"
+	// StatusProvisional: a computed deadline counted under the
+	// AssumeNoHolidays resolution (REF-08, docs/plazos.md §3.6). It states
+	// only what the count used: the Saturdays and Sundays of art. 30.2's
+	// own wording and no declared holiday, whether or not a calendar
+	// covers the years of the computation (S4: the result is marked as a
+	// whole, never half-official). It says nothing about art. 31.2 —
+	// StatusAssumed keeps its meaning there — and it is not legal
+	// advice: the notification and the organ decide, never this result
+	// (S6).
+	StatusProvisional            Status = "provisional"
 	StatusNoDeadline             Status = "no_deadline"
 	StatusPendingHumanDecision   Status = "pending_human_decision"
 	StatusExtensionAfterDeadline Status = "extension_after_deadline"
@@ -173,6 +187,16 @@ type Input struct {
 	// an entry the deadline computed is the original one and nothing else
 	// (docs/plazos.md §3.1 point 1).
 	Extension *Extension
+	// AssumeNoHolidays is the emergency exit of REF-08 (docs/plazos.md
+	// §3.6; the --assume-no-holidays flag is wired in PR B). When it is
+	// true the count takes no verdict from the injected calendars: it
+	// counts Saturdays and Sundays and no declared holiday for every year
+	// and scope, and the result comes out marked provisional as a whole
+	// (S4) with a warning naming the years and scopes that had no
+	// transcribed calendar (S5). When it is false nothing changes: a day
+	// the calendar cannot answer for is still a calendar_missing result,
+	// exactly as before.
+	AssumeNoHolidays bool
 }
 
 // Extension is the explicit entry of an extension agreement under art. 32
@@ -302,6 +326,18 @@ type ExtensionRecord struct {
 // extensions of art. 32 (slice D). It is a pure function: no os, no
 // net/http, no time.Now, no map iteration for ordering.
 func Compute(in Input) Result {
+	res := computeInput(in)
+	if in.AssumeNoHolidays {
+		return markProvisional(in, res)
+	}
+	return res
+}
+
+// computeInput is the resolution Compute used to be, without the
+// AssumeNoHolidays closure the wrapper above applies (REF-08, S4): the
+// result a computed path returns internally is marked once, at the top,
+// so no branch of the engine carries the flag by itself.
+func computeInput(in Input) Result {
 	// Entries governed outside the day-count articles are resolved first:
 	// art. 31.2.b places an electronic filing in time (it repositions an
 	// instant, it does not count units), and the appeal deadlines of arts.
@@ -562,19 +598,21 @@ func computeFiling(in Input) Result {
 	}
 	switch in.Unit {
 	case UnitHour:
-		if in.Calendar != nil {
-			if v, ok := in.Calendar.NonWorking(in.FiledAt.On); ok {
-				if v.NonWorking {
-					// §3.2 row 3: interested party, hours, filing on a
-					// non-working day. No legal source resolves the case, so
-					// the engine refuses — the behaviour plz17 pins.
-					return refusal([]string{article31_2b, article30_1},
-						"the electronic filing fell on a non-working day with an hours deadline: art. 31.2.b limits the relocation to deadlines fixed in working days and art. 30.1 does not resolve the case either, so the engine declines to compute (docs/plazos.md §3.2, row 3)")
-				}
-				// §3.2 row 2: the filing day is working, letter b) has
-				// nothing to relocate, and the entry is computed.
-				return computeInterestedHoursFiling(in)
+		// The hours rows ask one day only: whether the filing day is
+		// working (art. 31.3: the one calendar of the register). Under
+		// AssumeNoHolidays the weekends-only resolution answers it without
+		// consulting anyone (in.dayOff, REF-08).
+		if v, ok := in.dayOff(in.FiledAt.On); ok {
+			if v.NonWorking {
+				// §3.2 row 3: interested party, hours, filing on a
+				// non-working day. No legal source resolves the case, so
+				// the engine refuses — the behaviour plz17 pins.
+				return refusal([]string{article31_2b, article30_1},
+					"the electronic filing fell on a non-working day with an hours deadline: art. 31.2.b limits the relocation to deadlines fixed in working days and art. 30.1 does not resolve the case either, so the engine declines to compute (docs/plazos.md §3.2, row 3)")
 			}
+			// §3.2 row 2: the filing day is working, letter b) has
+			// nothing to relocate, and the entry is computed.
+			return computeInterestedHoursFiling(in)
 		}
 		return withCalendarMissing(Result{
 			Articles: []string{article31_2b, article30_1},
@@ -603,7 +641,7 @@ func computeFiling(in Input) Result {
 		Warnings: []string{},
 	}
 	for {
-		verdict, ok := lookup(in.Calendar, day)
+		verdict, ok := in.dayOff(day) // art. 31.3's single calendar; under AssumeNoHolidays the weekends-only verdict (REF-08)
 		if !ok {
 			return withCalendarMissing(res, "the calendar cannot say whether "+day.String()+" is working", day)
 		}
@@ -1020,6 +1058,13 @@ func itoa(n int) string {
 // non-working on the other is non-working in any case, with motive
 // scope_conflict. ok is false when a consulted calendar cannot answer.
 func (in Input) dayOff(day Date) (DayVerdict, bool) {
+	// REF-08 (docs/plazos.md §3.6, S4): under AssumeNoHolidays the count
+	// takes no verdict from the calendars — Saturdays and Sundays and no
+	// declared holiday. The calendars are asked only after the count, for
+	// coverage, so the warning can name what lacked a transcription.
+	if in.AssumeNoHolidays {
+		return assumedDayOff(day)
+	}
 	residence, ok := lookup(in.Calendar, day)
 	if !ok {
 		return DayVerdict{}, false
@@ -1041,7 +1086,7 @@ func (in Input) dayOff(day Date) (DayVerdict, bool) {
 		return DayVerdict{
 			NonWorking: true,
 			Motive:     residence.Motive,
-			Source:     sourceOf(residence, "calendar:interested_party") + "+" + sourceOf(seat, "calendar:body"),
+			Source:     sourceOf(residence, scopeInterestedParty) + "+" + sourceOf(seat, scopeBody),
 		}, true
 	default:
 		// Art. 30.6: a day working for one side and non-working for the
