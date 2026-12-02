@@ -43,8 +43,9 @@ var banner = []string{
 // bannerStamp is the stamp head of the drawing, styled in its own colour.
 const bannerStamp = "▉▉"
 
-// bannerTitle is `TRAMITES-CLI` above the drawing, letter-spaced.
-var bannerTitle = strings.Join(strings.Split("TRAMITES-CLI", ""), " ")
+// bannerTitle is `TRAMITES-CLI` above the drawing, letter-spaced so it
+// reads as the wordmark of the opening rather than as a command line.
+const bannerTitle = "T R A M I T E S - C L I"
 
 // startMenuBody renders the opening screen inside the frame: the banner
 // title, the drawing and the menu of views. Everything wraps or clips
