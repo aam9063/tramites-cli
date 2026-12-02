@@ -24,8 +24,8 @@
   (`5· 6·`, `8✕`, `25✕`) y la leyenda, todas las líneas exactas a la anchura del marco; y ahora con
   un test de líneas exactas que faltaba.
 - **Una sola definición**: la cabecera `lu ma mi ju vi sá do`, la fila de semanas, la anchura de celda
-  y el `%2d` viven solo en `internal/output`; los ayudantes viejos (`DayKind.symbol`,ebizitza
-  `weekdayHeader`, `daySlot`, `gridWidth`) están borrados, no deprecados.
+  y el `%2d` viven solo en `internal/output`; los ayudantes viejos (`DayKind.symbol`, `weekdayHeader`, `daySlot`,
+  `gridWidth`) están borrados, no deprecados.
 - `make check` entero en `==> check: OK`, tres veces sobre este candidato.
 
 ## Veredicto
