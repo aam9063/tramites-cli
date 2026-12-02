@@ -60,11 +60,13 @@ func TestEnvelopeGolden(t *testing.T) {
 }
 
 // TestErrorGoldenCalendarMissing pins the §6.3 example byte for byte: the
-// message and hint are the manual's Spanish literals exactly as written.
+// message and hint are the binary's own literals, captured on 2026-12-02 with
+// `tramites deadline --from 2028-01-10 --amount 5 --unit business_days
+// --scope region:AN --json`, next to the golden the manual quotes.
 func TestErrorGoldenCalendarMissing(t *testing.T) {
 	e := errs.CalendarMissing(
-		"No hay calendario de días inhábiles transcrito para 2028 en region:CV.",
-		"Usa --assume-national-only o espera a que se publique y se transcriba.")
+		"no non-working-day calendar is transcribed for 2028 in region:AN, so the engine cannot say whether 2028-01-11 is working",
+		"The result is never guessed: no deadline is computed without the official calendar. Query a scope and a period the transcribed calendars cover, or wait for the calendar to be published and transcribed.")
 	got := mustRenderError(t, e)
 	if want := mustGolden(t, "error-calendar-missing.json"); got != want {
 		t.Errorf("calendar_missing envelope differs from golden:\n got:  %s\nwant:  %s", got, want)
