@@ -49,3 +49,11 @@ cliente— sigue verificada, y además queda verificada contra el binario real e
   mecanismo identificado (escritura bloqueada en un `io.Pipe` sin lector), el arreglo que lo elimina
   por construcción y veinte ejecuciones seguidas en verde.
 - No hubo revisor independiente: se declara arriba.
+
+## Nota de CI (2026-12-02)
+
+GitHub Actions tardó en despachar los eventos de esta rama: los `push` y `pull_request` llegaron con
+minutos de retraso y un `workflow_dispatch` a mano sirvió para ver el gate en verde mientras tanto
+(ubuntu y windows `success`; `review-report` sale `skipped` en un dispatch porque ese trabajo solo vive
+en `pull_request`, y un requerido en `skipped` no satisface la protección). Este commit existe para
+volver a disparar los eventos; no cambia nada del arreglo.
