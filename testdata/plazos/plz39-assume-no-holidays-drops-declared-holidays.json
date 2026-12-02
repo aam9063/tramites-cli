@@ -49,11 +49,7 @@
     "warnings": [
       {
         "code": "calendar_assumed",
-        "message_es": "only Saturdays and Sundays were counted"
-      },
-      {
-        "code": "calendar_assumed",
-        "message_es": "and no declared holiday"
+        "message_es": "calendar_assumed: the result is provisional: only Saturdays and Sundays were counted as non-working, and no declared holiday; the transcribed calendars were not consulted, so their declared non-working days were not subtracted"
       }
     ]
   },

@@ -24,7 +24,9 @@
       "sunday"
     ],
     "excluded_dates": [],
-    "uncovered_years": [2032],
+    "uncovered_years": [
+      2032
+    ],
     "note": "Calendario doble de prueba: weekends_only transcrito para 2031 y sin cobertura para 2032, que es el año del §3.6 sin transcripción. Sin el flag, la misma entrada es calendar_missing (§2.2); con el flag, el cómputo no consulta el calendario: solo sábados y domingos y ningún festivo declarado."
   },
   "expected": {
@@ -64,11 +66,7 @@
     "warnings": [
       {
         "code": "calendar_assumed",
-        "message_es": "only Saturdays and Sundays were counted"
-      },
-      {
-        "code": "calendar_assumed",
-        "message_es": "and no declared holiday"
+        "message_es": "calendar_assumed: the result is provisional: only Saturdays and Sundays were counted as non-working, and no declared holiday; no non-working-day calendar is transcribed for 2032 in calendar:interested_party"
       }
     ]
   },

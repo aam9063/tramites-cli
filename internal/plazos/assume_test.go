@@ -154,3 +154,108 @@ func TestAssumeNoHolidaysDropsDeclaredHolidays(t *testing.T) {
 		}
 	})
 }
+
+// holidayWindowCalendar is a transcribed calendar with one declared holiday
+// inside the window the two-scope test counts: underneath the flag that
+// holiday must not subtract a day, so a leak would show up as a "holiday"
+// motive in the skipped rows.
+type holidayWindowCalendar struct{}
+
+func (holidayWindowCalendar) NonWorking(day Date) (DayVerdict, bool) {
+	if day.Year == 2031 && day.Month == 12 && day.Day == 15 {
+		return DayVerdict{NonWorking: true, Motive: MotiveHoliday, Source: "BOE-TEST-0001"}, true
+	}
+	return weekendCalendar{}.NonWorking(day)
+}
+
+// TestAssumeNoHolidaysTwoScopesConsultNothing pins the art. 30.6 pair and the
+// provenance of every skipped day under the flag: with two calendars in play,
+// no verdict comes from either of them — the declared holiday they carry is
+// not subtracted — every skip says where its answer came from, and the result
+// is still marked and warned as a whole.
+func TestAssumeNoHolidaysTwoScopesConsultNothing(t *testing.T) {
+	withFlag := Input{
+		Trigger:          TriggerNotification,
+		OccurredOn:       Date{Year: 2031, Month: 12, Day: 10},
+		Amount:           8,
+		Unit:             UnitBusinessDay,
+		Calendar:         holidayWindowCalendar{},
+		BodyCalendar:     holidayWindowCalendar{},
+		AssumeNoHolidays: true,
+	}
+	res := Compute(withFlag)
+	if res.Status != StatusProvisional {
+		t.Fatalf("status = %s, want provisional", res.Status)
+	}
+	if len(res.Skipped) == 0 {
+		t.Fatal("the window crosses a weekend, so something must be skipped")
+	}
+	for _, row := range res.Skipped {
+		if row.Motive != MotiveWeekend {
+			t.Errorf("skipped %s: motive = %q, want only weekends under the flag (a declared holiday was subtracted)", row.Date, row.Motive)
+		}
+		if !strings.Contains(row.Source, assumedSource) {
+			t.Errorf("skipped %s: source = %q, want it to name %q", row.Date, row.Source, assumedSource)
+		}
+	}
+	warned := false
+	for _, w := range res.Warnings {
+		if strings.HasPrefix(w, assumedWarningCode+":") {
+			warned = true
+		}
+	}
+	if !warned {
+		t.Errorf("a provisional result must carry the %s warning, got %v", assumedWarningCode, res.Warnings)
+	}
+
+	// The same entry without the flag does subtract the declared holiday: that
+	// is what makes the assertion above mean something.
+	withFlag.AssumeNoHolidays = false
+	plain := Compute(withFlag)
+	holidaySeen := false
+	for _, row := range plain.Skipped {
+		if row.Motive == MotiveHoliday {
+			holidaySeen = true
+		}
+	}
+	if !holidaySeen {
+		t.Error("without the flag the declared holiday must be subtracted; the contrast is what pins the flag")
+	}
+}
+
+// TestAssumeNoHolidaysNamesTheUncoveredBodySide pins the second half of the
+// coverage probe (native review R3-001): when only the organ's calendar is
+// missing for a year, the warning must name that side, not the interested
+// party's.
+func TestAssumeNoHolidaysNamesTheUncoveredBodySide(t *testing.T) {
+	res := Compute(Input{
+		Trigger:          TriggerNotification,
+		OccurredOn:       Date{Year: 2031, Month: 12, Day: 10},
+		Amount:           17,
+		Unit:             UnitBusinessDay,
+		Calendar:         weekendCalendar{},
+		BodyCalendar:     uncoveredCalendar{},
+		AssumeNoHolidays: true,
+	})
+	if res.Status != StatusProvisional {
+		t.Fatalf("status = %s, want provisional", res.Status)
+	}
+	var warning string
+	for _, w := range res.Warnings {
+		if strings.HasPrefix(w, assumedWarningCode+":") {
+			warning = w
+		}
+	}
+	if warning == "" {
+		t.Fatalf("a provisional result must carry the %s warning, got %v", assumedWarningCode, res.Warnings)
+	}
+	if !strings.Contains(warning, scopeBody) {
+		t.Errorf("the warning must name the uncovered side %q, got %q", scopeBody, warning)
+	}
+	if !strings.Contains(warning, "2032") {
+		t.Errorf("the warning must name the uncovered year, got %q", warning)
+	}
+	if strings.Contains(warning, scopeInterestedParty) {
+		t.Errorf("the interested party's calendar is transcribed for every year crossed; the warning names it anyway: %q", warning)
+	}
+}
