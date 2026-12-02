@@ -499,7 +499,8 @@ En archivo aparte, adaptado de tu plantilla de verificación primero y unido a O
 
 Copia de `.github/workflows/ci.yml` de trafico-cli con estos cambios:
 
-- **check** (Linux, macOS y Windows): `make check` → `scripts/check.sh` más test de arquitectura, validación de calendarios, casos de referencia de plazos, golden, test de ancho y `docs/cli-spec.md` al día.
+- **check** (Linux y Windows): `make check` → `scripts/check.sh` más test de arquitectura, validación de calendarios, casos de referencia de plazos, golden, test de ancho y `docs/cli-spec.md` al día.
+- **ci-macos** (`workflow_dispatch`, a demanda): el mismo `make check` en `macos-latest`, para quien tenga un Mac. No es un check requerido: los runners de macOS se encolaban tarde y un trabajo se canceló a los 15 minutos sin ejecutar nada. Decisión y reversión en `docs/adr/0002-macos-on-demand.md`.
 - **review-report**: `scripts/require_review.sh` con los prefijos `H|SPIKE|OPS|CORE|ARCH|SRC|CAL|PLZ|SRCH|CMD|MCP|TUI|WATCH|STORE|AGENT|EVAL|PORT|QA|REL|REF|CHORE`. Título del PR por variable de entorno, nunca interpolado.
 - **live** nocturno (2.5 y 9).
 - **calendar-reminder**: cada 1 de noviembre abre una issue "Transcribir calendarios de <año siguiente>", porque los calendarios salen en otoño (el de la AGE de 2027 salió el 14 de noviembre de 2026).
@@ -546,7 +547,7 @@ Prefijos: H, SPIKE, OPS, CORE, ARCH, SRC, CAL, PLZ, SRCH, CMD, MCP, TUI, WATCH, 
 
 | ID | Tarea | Depende | Criterio de aceptación |
 |---|---|---|---|
-| OPS-01 | Esqueleto copiado de trafico-cli (Makefile, scripts, CI, GoReleaser, `install.sh`, `odd/`, `AGENTS.md`, `CLAUDE.md`) | H-02 | `make check` verde en los tres SO; PR de prueba mergeado a `dev` por el agente |
+| OPS-01 | Esqueleto copiado de trafico-cli (Makefile, scripts, CI, GoReleaser, `install.sh`, `odd/`, `AGENTS.md`, `CLAUDE.md`) | H-02 | `make check` verde en los SO que la CI cubre (hoy Linux y Windows; macOS a demanda desde el 2026-12-02, §12); PR de prueba mergeado a `dev` por el agente |
 | CORE-01 | Salida legible con todas las reglas de 5.2 (incluido el calendario dibujado) y `--json`, sobre de error, códigos, procedencia | OPS-01 | Golden a 100 y 60, color y sin color, UTF-8 y ASCII; test de ancho |
 | CORE-02 | Config XDG, permisos, escrituras atómicas | OPS-01 | Tests con HOME temporal |
 | CORE-03 | Store SQLite con búsqueda de texto completo pure Go | OPS-01 | `CGO_ENABLED=0`; búsqueda sin acentos ni mayúsculas probada |

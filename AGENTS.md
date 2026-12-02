@@ -136,7 +136,7 @@ Capas, de más fuerte a más débil: (1) arquitectura y convenciones del código
 | Sin TTY, `tramites` sin argumentos imprime la ayuda | test de `cmd/tramites` |
 | `docs/cli-spec.md` coincide con el binario | `tramites docs spec --check` |
 | PR con ID trae `odd/reviews/<ID>.md` con `## Hallazgos` y `## Veredicto` | `scripts/require_review.sh` |
-| `CGO_ENABLED=0` compila en Linux, macOS y Windows | matriz de CI |
+| `CGO_ENABLED=0` compila y el gate pasa en Linux y Windows; para macOS compila la release | matriz de CI, y `ci-macos.yml` a demanda (ADR 0002: el check de macOS bloqueaba PRs sin poder diagnosticarse desde otro sistema) |
 | Sin comentarios que narren historia, instrucciones del chat o decisiones; el contexto va en el PR y en `odd/`. Se permiten doc comments de Go y el *porqué* técnico no evidente | review gate (blanda) hasta que exista un lint propio |
 
 ### 5.2 Convenciones ("el camino corto es el correcto")
