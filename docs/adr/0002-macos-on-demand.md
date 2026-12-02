@@ -19,9 +19,12 @@ cruza a `darwin` con `CGO_ENABLED=0`, así que el binario para macOS se sigue pr
 ## Decisión
 
 1. `ci.yml` corre la matriz en **Linux y Windows**.
-2. `ci-macos.yml`, lanzado **a mano** (`workflow_dispatch`), corre el mismo `make check` en
-   `macos-latest`. Sirve para quien tenga un Mac —propietario o colaborador— y quiera la señal
-   antes de abrir un PR, y para comprobar un cambio que toque algo específico de macOS.
+2. `ci-macos.yml` corre el mismo `make check` en `macos-latest` cuando alguien **pide la señal**,
+   y solo entonces: se dispara con la etiqueta `ci-macos` en un PR, y también a mano
+   (`workflow_dispatch`) en cuanto el fichero esté en la rama por defecto, que es lo que GitHub
+   exige para lanzarlo. La etiqueta es una petición, nunca un check requerido: no puede bloquear
+   un merge. Sirve para quien tenga un Mac —propietario o colaborador— y para comprobar un cambio
+   que toque algo específico de macOS.
 3. El check de macOS **deja de ser requerido** en el ruleset de `dev` y `main`: un check requerido
    que no se lanza nunca bloquea para siempre.
 4. Las releases siguen publicando `darwin` (amd64 y arm64) con GoReleaser.
