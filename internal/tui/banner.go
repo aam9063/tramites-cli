@@ -19,8 +19,11 @@ type menuEntry struct {
 // is not in this delivery: pressing a key answers with the status line;
 // the views arrive with TUI-03..TUI-05.
 var menu = []menuEntry{
-	{"1", "Trámites", "buscador `/`, filtros por ámbito y comunidad, detalle con `enter`"},
-	{"2", "Oficinas", "por provincia y municipio, detalle con `enter`"},
+	// `1` Trámites stays written the way §5.4 designs it, marked as blocked
+	// by the source: the SIA catalogue does not exist yet (TUI-04b L1).
+	{"1", "Trámites", "buscador `/`, filtros por ámbito y comunidad, detalle con `enter` · sin catálogo del SIA todavía (bloqueado por la fuente)"},
+	// `2` passes to Unidades: what the DIR3 download really brings (TUI-04b S1).
+	{"2", "Unidades", "buscador `/` por código DIR3 o por nombre, detalle con `enter`, con la jerarquía de la raíz a la unidad"},
 	{"3", "Plazos", "calculadora interactiva: fecha, cantidad, unidad y ámbito; el calendario del mes se redibuja con `←`/`→`"},
 	{"4", "Calendario", "inhábiles por año y ámbito"},
 	{"5", "Datos", "fecha de cada instantánea y `u` para actualizar"},

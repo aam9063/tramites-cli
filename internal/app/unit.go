@@ -38,6 +38,66 @@ const (
 // chain longer than any real administration, stops here instead of hanging.
 const maxTreeDepth = 32
 
+// UnitRef is one unit's identity, the shape both the query and the search
+// hand over: the DIR3 identifier and the name the record declares.
+type UnitRef = model.UnitRef
+
+// SearchUnits answers the organic units of the local snapshot whose indexed
+// text matches a free-text query (TUI-04b T1): it delegates to the store's
+// search, keeps only records of its own kind (dir3_unit) and hands every hit
+// over with the identifier and the denomination the record declares. Without
+// a snapshot it is the typed data_missing failure, like the unit query.
+func SearchUnits(query string, limit int) ([]UnitRef, error) {
+	return searchUnits("", query, limit)
+}
+
+// searchUnits is the search behind SearchUnits, with the data directory a
+// parameter so its behavior tests seed their own snapshot (never the user's).
+func searchUnits(dataDir, query string, limit int) ([]UnitRef, error) {
+	dir, err := resolveDataDir(dataDir)
+	if err != nil {
+		return nil, err
+	}
+	if !databasePresent(dir) {
+		return nil, errs.DataMissing(noSnapshotMessage, hintUpdate)
+	}
+	st, err := store.Open(DatabasePath(dir))
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = st.Close() }()
+
+	// More hits than the caller asked for, because the kinds that never reach
+	// the answer must not spend the unit budget: the cap applied below is what
+	// keeps the promise about units. The over-fetch is bounded — twenty times
+	// the asked limit, never under 200 nor over 2000 — so a one-word query like
+	// "de" cannot load the whole catalogue. If a ranking ever buried every unit
+	// below that ceiling the answer would be shorter than asked, which is the
+	// price of not reading 20,000 rows to satisfy a list of twenty.
+	overFetch := limit * 20
+	if overFetch < 200 {
+		overFetch = 200
+	}
+	if overFetch > 2000 {
+		overFetch = 2000
+	}
+	hits, err := st.Search(query, overFetch)
+	if err != nil {
+		return nil, err
+	}
+	units := make([]UnitRef, 0, len(hits))
+	for _, hit := range hits {
+		if hit.Document.Kind != source.KindDir3Unit {
+			continue
+		}
+		units = append(units, UnitRef{Dir3: hit.Document.ExternalID, Name: hit.Document.Title})
+	}
+	if limit > 0 && len(units) > limit {
+		units = units[:limit]
+	}
+	return units, nil
+}
+
 // UnitInput is one unit query. WithTree asks for the hierarchy from the root down
 // to the unit; an empty DataDir means the XDG data directory.
 type UnitInput struct {

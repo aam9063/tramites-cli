@@ -41,16 +41,18 @@ func viewsFoot() []string {
 const viewStart = "inicio"
 
 // statusNotReady answers a menu key whose view the source cannot feed
-// yet: Trámites and Oficinas wait for a source that does not bring their
-// files today (TUI-04). The line speaks to the person in front of the
+// yet: Trámites waits for the SIA catalogue, which no download carries
+// today (TUI-04b L1). The line speaks to the person in front of the
 // terminal, so the ticket numbers stay here and out of it.
 const statusNotReady = "esa vista todavía no está disponible"
 
-// The four views this delivery line carves out (S1, S2): the deadline
-// calculator, the year's calendar, the snapshot page and the help.
+// The five views this delivery line carves out (S1, S2): the units of
+// DIR3, the deadline calculator, the year's calendar, the snapshot page
+// and the help.
 const (
 	viewPlazos     = "Plazos"
 	viewCalendario = "Calendario"
+	viewUnidades   = "Unidades"
 	viewDatos      = "Datos"
 	viewAyuda      = "Ayuda"
 )
@@ -67,18 +69,21 @@ type Model struct {
 	Filters []string // active filters, shown after the view
 	Status  string   // transient line under the menu
 
-	// The four use cases of internal/app the views consume, injected so
+	// The use cases of internal/app the views consume, injected so
 	// the tests replace them (S5, S6): New wires the real ones.
-	Deadline   deadlineFn
-	Calendar   calendarFn
-	DataStatus dataStatusFn
-	DataUpdate dataUpdateFn
+	Deadline    deadlineFn
+	Calendar    calendarFn
+	DataStatus  dataStatusFn
+	DataUpdate  dataUpdateFn
+	SearchUnits unitSearchFn
+	Unit        unitDetailFn
 
 	// The per-view state. Each view keeps its own loading and error
 	// state (S5); the shell never computes a date of its own.
 	plazos     plazosView
 	calendario calendarView
 	datos      datosView
+	unidades   unidadesView
 
 	// seq is the request identity of the async answers that carry no
 	// other identity of their own (S6): the Datos view's status asks
@@ -97,13 +102,15 @@ type Model struct {
 // the real use cases of internal/app behind the two data views.
 func New() Model {
 	return Model{
-		Width:      defaultOuter,
-		Name:       viewStart,
-		Deadline:   app.Deadline,
-		Calendar:   app.Calendar,
-		DataStatus: app.DataStatus,
-		DataUpdate: app.DataUpdate,
-		year:       time.Now().Year(),
+		Width:       defaultOuter,
+		Name:        viewStart,
+		Deadline:    app.Deadline,
+		Calendar:    app.Calendar,
+		DataStatus:  app.DataStatus,
+		DataUpdate:  app.DataUpdate,
+		SearchUnits: app.SearchUnits,
+		Unit:        app.Unit,
+		year:        time.Now().Year(),
 	}
 }
 
@@ -135,6 +142,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case dataUpdateMsg:
 		return m, m.answerDatosUpdate(msg)
+	case unitSearchMsg:
+		m.answerUnidadesSearch(msg)
+		return m, nil
+	case unitDetailMsg:
+		m.answerUnidadesDetail(msg)
+		return m, nil
 	case tea.KeyMsg:
 		switch m.Name {
 		case viewPlazos:
@@ -143,6 +156,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateCalendario(msg)
 		case viewDatos:
 			return m.updateDatos(msg)
+		case viewUnidades:
+			return m.updateUnidades(msg)
 		case viewAyuda:
 			return m.updateAyuda(msg)
 		}
@@ -158,10 +173,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "5":
 			cmd := m.openDatos()
 			return m, cmd
+		case "2":
+			cmd := m.openUnidades()
+			return m, cmd
 		case "?":
 			cmd := m.openAyuda()
 			return m, cmd
-		case "1", "2":
+		case "1":
 			m.Status = statusNotReady
 			return m, nil
 		}
@@ -183,6 +201,8 @@ func (m Model) View() string {
 		body = calendarioBody(m.calendario, m.year, inner, bodyRows(m.Height))
 	case viewDatos:
 		body = datosBody(m.datos, inner, bodyRows(m.Height))
+	case viewUnidades:
+		body = unidadesBody(m.unidades, inner, bodyRows(m.Height))
 	case viewAyuda:
 		body = ayudaBody(inner, bodyRows(m.Height))
 	default:
