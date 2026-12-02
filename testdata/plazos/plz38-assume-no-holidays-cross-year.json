@@ -1,0 +1,98 @@
+{
+  "id": "plz38-assume-no-holidays-cross-year",
+  "title_es": "REF-08 §3.6: notificación el 10-12-2031 + 17 días hábiles con --assume-no-holidays cruza hasta el 02-01-2032; 2032 es un año sin calendario transcrito y el resultado sale provisional.",
+  "rule_ref": "art. 30.2 y 30.3",
+  "covers": [
+    "business_days",
+    "assume_no_holidays",
+    "year_without_calendar",
+    "provisional"
+  ],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-12-10",
+    "amount": 17,
+    "unit": "business_day",
+    "assume_no_holidays": true
+  },
+  "calendar": {
+    "kind": "weekends_only",
+    "excluded_weekdays": [
+      "saturday",
+      "sunday"
+    ],
+    "excluded_dates": [],
+    "uncovered_years": [2032],
+    "note": "Calendario doble de prueba: weekends_only transcrito para 2031 y sin cobertura para 2032, que es el año del §3.6 sin transcripción. Sin el flag, la misma entrada es calendar_missing (§2.2); con el flag, el cómputo no consulta el calendario: solo sábados y domingos y ningún festivo declarado."
+  },
+  "expected": {
+    "rule": "art. 30.2 + art. 30.3",
+    "starts_on": "2031-12-11",
+    "skipped": [
+      {
+        "date": "2031-12-13",
+        "motive": "weekend"
+      },
+      {
+        "date": "2031-12-14",
+        "motive": "weekend"
+      },
+      {
+        "date": "2031-12-20",
+        "motive": "weekend"
+      },
+      {
+        "date": "2031-12-21",
+        "motive": "weekend"
+      },
+      {
+        "date": "2031-12-27",
+        "motive": "weekend"
+      },
+      {
+        "date": "2031-12-28",
+        "motive": "weekend"
+      }
+    ],
+    "deadline": {
+      "date": "2032-01-02",
+      "type": "date"
+    },
+    "status": "provisional",
+    "warnings": [
+      {
+        "code": "calendar_assumed",
+        "message_es": "only Saturdays and Sundays were counted"
+      },
+      {
+        "code": "calendar_assumed",
+        "message_es": "and no declared holiday"
+      }
+    ]
+  },
+  "reasoning": [
+    "Notificación el miércoles 2031-12-10; con el flag el cómputo no consulta los calendarios transcritos: solo sábados y domingos (art. 30.2), ningún festivo declarado, y el resultado se marca provisional entero (S4).",
+    "El cómputo arranca el jueves 2031-12-11 (el día siguiente, art. 30.3).",
+    "Sábados y domingos no contables entre el 11-12-2031 y el 02-01-2032: 12-13, 12-14, 12-20, 12-21, 12-27 y 12-28 — seis días saltados, ninguno festivo.",
+    "Quince días contados llegan al miércoles 2031-12-31; los dos últimos días contados, el jueves 2032-01-01 y el viernes 2032-01-02, caen en el año sin calendario transcrito.",
+    "El vencimiento es el viernes 2032-01-02; el estado es provisional y el aviso calendar_assumed nombra 2032 y el ámbito sin transcripción (S5)."
+  ],
+  "notes": [
+    "Fecha esperada calculada a mano con Python 3 (datetime): contar 17 días hábiles desde 2031-12-11 con solo sábados y domingos no contables da el 2032-01-02.",
+    "Sin el flag la misma entrada es calendar_missing: el año 2032 no tiene calendario transcrito y no se calcula (§2.2 y §3.6).",
+    "El aviso no dice si conviene recurrir ni cuándo presentar: es una marca orientativa de una cuenta de emergencia, no asesoramiento (S6)."
+  ],
+  "review": {
+    "status": "pending_human_review",
+    "validated": false,
+    "reviewed_by": null
+  },
+  "sources": [
+    {
+      "citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+    }
+  ]
+}

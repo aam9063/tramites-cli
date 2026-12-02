@@ -1,0 +1,82 @@
+{
+  "id": "plz39-assume-no-holidays-drops-declared-holidays",
+  "title_es": "REF-08 §3.6 S4: con --assume-no-holidays un cómputo que SÍ tenía calendario también deja de restar los festivos declarados; el resultado se marca provisional entero, sin mezclas.",
+  "rule_ref": "art. 30.2 y 30.3",
+  "covers": [
+    "business_days",
+    "assume_no_holidays",
+    "fixture_holiday",
+    "provisional"
+  ],
+  "orientative": true,
+  "not_affiliated": true,
+  "input": {
+    "trigger": "notification",
+    "trigger_date": "2031-03-03",
+    "amount": 5,
+    "unit": "business_day",
+    "assume_no_holidays": true
+  },
+  "calendar": {
+    "kind": "fixture",
+    "excluded_weekdays": [
+      "saturday",
+      "sunday"
+    ],
+    "excluded_dates": [
+      "2031-03-05"
+    ],
+    "note": "Calendario de prueba con cobertura completa (ningún año sin transcripción) y un festivo declarado a mano (fixture_holiday, nunca real): el 2031-03-05, miércoles. Con el flag el cómputo no lo resta; sin el flag, sí. No es un calendario real español."
+  },
+  "expected": {
+    "rule": "art. 30.2 + art. 30.3",
+    "starts_on": "2031-03-04",
+    "skipped": [
+      {
+        "date": "2031-03-08",
+        "motive": "weekend"
+      },
+      {
+        "date": "2031-03-09",
+        "motive": "weekend"
+      }
+    ],
+    "deadline": {
+      "date": "2031-03-10",
+      "type": "date"
+    },
+    "status": "provisional",
+    "warnings": [
+      {
+        "code": "calendar_assumed",
+        "message_es": "only Saturdays and Sundays were counted"
+      },
+      {
+        "code": "calendar_assumed",
+        "message_es": "and no declared holiday"
+      }
+    ]
+  },
+  "reasoning": [
+    "Notificación el lunes 2031-03-03; el cómputo arranca el martes 2031-03-04 (art. 30.3).",
+    "Con el flag, S4: el resultado se marca entero, tenga o no calendario — mitad oficial, mitad supuesto, no. Aquí el calendario completo deja de hablar: solo sábados y domingos.",
+    "El festivo declarado del 2031-03-05 NO aparece en skipped[]: el motor no lo restó porque no consultó el calendario (el festivo cuenta); solo se saltan el sábado 2031-03-08 y el domingo 2031-03-09.",
+    "Cinco días contados: 03-04, 03-05 (el festivo declarado, contado), 03-06, 03-07 y 03-10 (lunes). Vence el 2031-03-10, un día antes que con el festivo restado (vencería el 2031-03-11).",
+    "El aviso calendar_assumed nombra lo que se usó; el estado es provisional (S5). No asesoramiento (S6)."
+  ],
+  "notes": [
+    "La fecha esperada se calculó con Python 3 (datetime): 5 días hábiles desde 2031-03-04 contando solo fines de semana no contables = 2031-03-10 (lunes), con 03-08 sábado y 03-09 domingo saltados.",
+    "Contraste contenido: sin el flag, la ficha equivalente saldría computed con el festivo en skipped[] con motivo fixture_holiday y vencimiento el 2031-03-11 — el comportamiento previo no cambia (test de Go TestAssumeNoHolidaysDropsDeclaredHolidays lo fija con la misma entrada)."
+  ],
+  "review": {
+    "status": "pending_human_review",
+    "validated": false,
+    "reviewed_by": null
+  },
+  "sources": [
+    {
+      "citation": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565"
+    }
+  ]
+}

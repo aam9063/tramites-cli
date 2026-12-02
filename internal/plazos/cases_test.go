@@ -60,6 +60,8 @@ type caseDoc struct {
 			Amount            int    `json:"amount"`
 			Unit              string `json:"unit"`
 		} `json:"extension"`
+		// REF-08 (docs/plazos.md §3.6): the emergency exit of case plz38.
+		AssumeNoHolidays bool `json:"assume_no_holidays"`
 	} `json:"input"`
 	Calendar struct {
 		Kind             string   `json:"kind"`
@@ -68,6 +70,11 @@ type caseDoc struct {
 		Scopes           map[string]struct {
 			ExcludedDates []string `json:"excluded_dates"`
 		} `json:"scopes"`
+		// UncoveredYears are the civil years this test calendar cannot
+		// answer for: a fitted stand-in for a year without transcription,
+		// which the calendar_missing path refuses and the AssumeNoHolidays
+		// flag counts on weekends alone (case plz38).
+		UncoveredYears []int `json:"uncovered_years"`
 	} `json:"calendar"`
 	Expected struct {
 		Rule     string `json:"rule"`
@@ -116,10 +123,16 @@ type caseDoc struct {
 type fixtureCalendar struct {
 	excludedDates    map[string]bool
 	excludedWeekdays map[time.Weekday]bool
+	uncoveredYears   map[int]bool
 	source           string
 }
 
 func (c fixtureCalendar) NonWorking(day Date) (DayVerdict, bool) {
+	if c.uncoveredYears[day.Year] {
+		// A year without transcription: no answer, exactly as a real
+		// calendar that does not cover the date would report.
+		return DayVerdict{}, false
+	}
 	src := c.source
 	if src == "" {
 		src = "calendar"
@@ -165,10 +178,15 @@ func dateSet(dates []string, kind string) map[string]bool {
 // calendarsFromDoc builds the injected calendars of a case: one per art.
 // 30.6 side when the case declares two profiles, otherwise a single one.
 func calendarsFromDoc(doc caseDoc) (interested, body Calendar) {
+	uncovered := map[int]bool{}
+	for _, y := range doc.Calendar.UncoveredYears {
+		uncovered[y] = true
+	}
 	if doc.Input.BodyCalendar == "" {
 		return fixtureCalendar{
 			excludedDates:    dateSet(doc.Calendar.ExcludedDates, doc.Calendar.Kind),
 			excludedWeekdays: weekdaySet(doc.Calendar.ExcludedWeekdays),
+			uncoveredYears:   uncovered,
 		}, nil
 	}
 	interestedScopes := doc.Calendar.Scopes["interested_party"]
@@ -176,10 +194,12 @@ func calendarsFromDoc(doc caseDoc) (interested, body Calendar) {
 	return fixtureCalendar{
 			excludedDates:    dateSet(interestedScopes.ExcludedDates, doc.Calendar.Kind),
 			excludedWeekdays: weekdaySet(doc.Calendar.ExcludedWeekdays),
+			uncoveredYears:   uncovered,
 			source:           "calendar:interested_party",
 		}, fixtureCalendar{
 			excludedDates:    dateSet(bodyScopes.ExcludedDates, doc.Calendar.Kind),
 			excludedWeekdays: weekdaySet(doc.Calendar.ExcludedWeekdays),
+			uncoveredYears:   uncovered,
 			source:           "calendar:body",
 		}
 }
@@ -237,9 +257,10 @@ func runCase(t *testing.T, path string) {
 	interested, body := calendarsFromDoc(doc)
 
 	in := Input{
-		Trigger:      Trigger(doc.Input.Trigger),
-		Calendar:     interested,
-		BodyCalendar: body,
+		Trigger:          Trigger(doc.Input.Trigger),
+		Calendar:         interested,
+		BodyCalendar:     body,
+		AssumeNoHolidays: doc.Input.AssumeNoHolidays,
 	}
 	switch {
 	case doc.Input.Trigger == string(TriggerElectronicFiling):
@@ -546,7 +567,11 @@ func compareStartsOn(t *testing.T, doc caseDoc, res Result) {
 func compareDeadline(t *testing.T, doc caseDoc, res Result) {
 	t.Helper()
 	computed := doc.Expected.Status == string(StatusComputed) ||
-		doc.Expected.Status == string(StatusComputedWithExternalRule)
+		doc.Expected.Status == string(StatusComputedWithExternalRule) ||
+		// REF-08: a provisional result is a computed one under the
+		// AssumeNoHolidays resolution — same shape, same deadline, marked
+		// status (docs/plazos.md §3.6).
+		doc.Expected.Status == string(StatusProvisional)
 	switch {
 	case computed && doc.Expected.Type == "filing_replacement":
 		if res.Deadline != nil {
