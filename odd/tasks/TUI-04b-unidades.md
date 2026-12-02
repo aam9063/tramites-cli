@@ -59,3 +59,8 @@ no publica dirección, localidad ni provincia: `docs/fuentes.md`). La tecla `2` 
 - **L2** (estado). `dev` @ `fba0950`. Existe `app.Unit(UnitInput)` (show y árbol) y
   `store.Search(query, limit)`; no existe ningún caso de uso de búsqueda de unidades.
   TUI-01/03/05 están dentro: el armazón, las vistas Plazos y Calendario, y Datos y Ayuda.
+- **L3** (CI). El PR n.º 48 no recibió checks: GitHub no disparó los eventos `push` ni `pull_request`
+  de la rama (los mismos minutos en que la API devolvía 504). Un `workflow_dispatch` a mano corrió el
+  gate —ubuntu y windows en verde— pero su `review-report` sale *skipped* porque ese trabajo solo vive
+  en `pull_request`, y un check requerido en `skipped` no satisface la protección. Un commit más
+  vuelve a disparar los eventos; queda escrito para no confundirlo con un fallo del código.
