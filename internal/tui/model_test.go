@@ -181,8 +181,9 @@ func TestFiltersNameInTitleBar(t *testing.T) {
 }
 
 // TestModelKeys pins the shell's keys: the quit trio returns a quit
-// command, and the menu keys answer with the not-ready status instead of
-// navigating (navigation is TUI-03..TUI-05).
+// command, `3` and `4` open their views with an ask in flight, and the
+// remaining menu keys answer with the not-ready status (TUI-04 owns
+// them).
 func TestModelKeys(t *testing.T) {
 	for _, name := range []string{"q", "esc", "ctrl+c"} {
 		updated, cmd := key(t, New(), name)
@@ -193,7 +194,7 @@ func TestModelKeys(t *testing.T) {
 			t.Errorf("key %q: Update returned a %T, want tui.Model", name, updated)
 		}
 	}
-	for _, name := range []string{"1", "2", "3", "4", "5", "?"} {
+	for _, name := range []string{"1", "2", "5", "?"} {
 		updated, _ := key(t, New(), name)
 		model := updated.(Model)
 		if model.Status == "" {
@@ -201,6 +202,24 @@ func TestModelKeys(t *testing.T) {
 		}
 		if model.Name != viewStart {
 			t.Errorf("menu key %q: the menu must not navigate yet, view = %q", name, model.Name)
+		}
+	}
+	for _, entry := range []struct {
+		key, name string
+	}{
+		{"3", viewPlazos},
+		{"4", viewCalendario},
+	} {
+		updated, cmd := key(t, New(), entry.key)
+		model := updated.(Model)
+		if model.Name != entry.name {
+			t.Errorf("key %q must open %q, view = %q", entry.key, entry.name, model.Name)
+		}
+		if cmd == nil {
+			t.Errorf("key %q must fire the view's ask to internal/app, got no command", entry.key)
+		}
+		if model.Status != "" {
+			t.Errorf("key %q: opening a view must clear the menu status, got %q", entry.key, model.Status)
 		}
 	}
 }

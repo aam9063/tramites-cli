@@ -167,6 +167,21 @@ func rail(style lipgloss.Style, left, mid, right string) string {
 	return style.Render(left + mid + right)
 }
 
+// cutTail trims lines to height rows the way the start menu ends a cut:
+// the body keeps its first rows and the last one marks the cut with an
+// ellipsis, so a list continues below instead of overflowing.
+func cutTail(lines []string, height int) []string {
+	if height < 1 {
+		return nil
+	}
+	if len(lines) <= height {
+		return lines
+	}
+	cut := append([]string{}, lines[:height]...)
+	cut[height-1] = styleDim.Render("…") // the list continues below
+	return cut
+}
+
 // clampedOuter applies the §5.2 width contract to a terminal width: 40 to
 // 140 cells, with an 80 fallback for a model that has not seen a
 // WindowSizeMsg yet.

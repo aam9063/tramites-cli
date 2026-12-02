@@ -2,8 +2,11 @@ package tui
 
 import (
 	"io"
+	"time"
 
-	"github.com/charmbracelet/bubbletea"
+	tea "github.com/charmbracelet/bubbletea"
+
+	"github.com/aam9063/tramites-cli/internal/app"
 )
 
 // foot of the opening screen: the five views named the way the menu
@@ -22,7 +25,8 @@ func openingFoot() Foot {
 }
 
 // viewsFoot names the five data views of §5.4 as the foot bar carries
-// them; navigation arrives with TUI-03..TUI-05.
+// them; the two views of this delivery are on screen already, the other
+// three arrive with TUI-04 and TUI-05.
 func viewsFoot() []string {
 	names := make([]string, 0, 5)
 	for _, entry := range menu[:5] {
@@ -31,30 +35,62 @@ func viewsFoot() []string {
 	return names
 }
 
-// viewStart names the opening screen in the title bar; the data views
-// add their names on arrival (TUI-03..TUI-05).
+// viewStart names the opening screen in the title bar; the two data
+// views of this delivery name themselves under viewPlazos and
+// viewCalendario.
 const viewStart = "inicio"
 
-// statusNotReady answers a menu key for now: the views are TUI-03 to
-// TUI-05 and this delivery is the shell. The line speaks to the person in
-// front of the terminal, so the ticket numbers stay here and out of it.
+// statusNotReady answers a menu key whose view the source cannot feed
+// yet: Trámites and Oficinas wait for a source that does not bring their
+// files today (TUI-04). The line speaks to the person in front of the
+// terminal, so the ticket numbers stay here and out of it.
 const statusNotReady = "esa vista todavía no está disponible"
 
-// Model is the shell the views will inherit: width, the view named in
+// The two data views this delivery carves out (S1): the deadline
+// calculator and the year's calendar.
+const (
+	viewPlazos     = "Plazos"
+	viewCalendario = "Calendario"
+)
+
+// Model is the shell the views live in: width, the view named in
 // the title bar, the filters it carries and the status line under the
-// menu. No search and no calculation live here — every data view will
-// fetch through internal/app (S4, ARCH-01).
+// menu. No search and no calculation live here — the views fetch
+// through internal/app with the calls injected below (S3, ARCH-01), so
+// the tests substitute them and no test needs a terminal.
 type Model struct {
 	Width   int      // cells of the frame, clamped to 40..140
 	Height  int      // rows of the terminal, kept for the views
 	Name    string   // view named in the title bar
 	Filters []string // active filters, shown after the view
 	Status  string   // transient line under the menu
+
+	// The two use cases of internal/app the views consume, injected so
+	// the tests replace them (S5): New wires the real ones.
+	Deadline deadlineFn
+	Calendar calendarFn
+
+	// The per-view state. Each view keeps its own loading and error
+	// state (S5); the shell never computes a date of its own.
+	plazos     plazosView
+	calendario calendarView
+
+	// The year the Calendario view opens on: the current one. The app
+	// answers honestly when the transcribed calendars do not cover it
+	// (S5), and the tests set it explicitly.
+	year int
 }
 
-// New returns the model at its opening: the start menu and no filters.
+// New returns the model at its opening: the start menu, no filters and
+// the real use cases of internal/app behind the two data views.
 func New() Model {
-	return Model{Width: defaultOuter, Name: viewStart}
+	return Model{
+		Width:    defaultOuter,
+		Name:     viewStart,
+		Deadline: app.Deadline,
+		Calendar: app.Calendar,
+		year:     time.Now().Year(),
+	}
 }
 
 // Init starts the program; the alt screen takes over the rendering.
@@ -62,19 +98,41 @@ func (m Model) Init() tea.Cmd {
 	return nil
 }
 
-// Update turns the terminal keys into the shell's two behaviours so far:
-// resizing refits the frame to the cells reported, `q`, `esc` and `ctrl+c`
-// quit cleanly, and the menu keys say the view is not ready yet.
+// Update turns the terminal into the shell: resizing refits the frame to
+// the cells reported, the menu keys open the two views this delivery
+// brings and answer the others, the views own their keys while they are
+// on screen (esc back to the menu, q and ctrl+c quit), and every answer
+// of internal/app flows in as its own message (S1, S5).
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.Width, m.Height = msg.Width, msg.Height
 		return m, nil
+	case deadlineMsg:
+		return m, m.answerDeadline(msg)
+	case monthMsg:
+		m.answerMonth(msg)
+		return m, nil
+	case yearMsg:
+		m.answerYear(msg)
+		return m, nil
 	case tea.KeyMsg:
+		switch m.Name {
+		case viewPlazos:
+			return m.updatePlazos(msg)
+		case viewCalendario:
+			return m.updateCalendario(msg)
+		}
 		switch msg.String() {
 		case "q", "esc", "ctrl+c":
 			return m, tea.Quit
-		case "1", "2", "3", "4", "5", "?":
+		case "3":
+			cmd := m.openPlazos()
+			return m, cmd
+		case "4":
+			cmd := m.openCalendario()
+			return m, cmd
+		case "1", "2", "5", "?":
 			m.Status = statusNotReady
 			return m, nil
 		}
@@ -82,11 +140,36 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// View draws one frame: start menu inside, title bar naming the view and
-// the active filters, shortcut bar degrading by priority at the foot.
+// View draws one frame: the view named in the title bar inside (the
+// start menu, Plazos or Calendario), the active filters, and the
+// shortcut bar degrading by priority at the foot with the current view
+// bracketed.
 func (m Model) View() string {
-	body := startMenuBody(m.Status, contentWidth(m.Width), bodyRows(m.Height))
-	return Frame(m.Width, m.Name, m.Filters, body, openingFoot())
+	inner := contentWidth(m.Width)
+	var body []string
+	switch m.Name {
+	case viewPlazos:
+		body = plazosBody(m.plazos, inner, bodyRows(m.Height))
+	case viewCalendario:
+		body = calendarioBody(m.calendario, m.year, inner, bodyRows(m.Height))
+	default:
+		body = startMenuBody(m.Status, inner, bodyRows(m.Height))
+	}
+	return Frame(m.Width, m.Name, m.Filters, body, viewFoot(m))
+}
+
+// viewFoot is the foot bar of a view: the same ranked hint chain as the
+// opening, with the view on screen bracketed. The opening names itself
+// `[inicio]`, so an empty current view keeps that behaviour.
+func viewFoot(m Model) Foot {
+	foot := openingFoot()
+	for _, entry := range menu {
+		if entry.name == m.Name {
+			foot.Current = entry.key + " " + entry.name
+			break
+		}
+	}
+	return foot
 }
 
 // Run opens the program on the streams cmd/tramites gives it (already

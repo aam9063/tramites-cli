@@ -94,6 +94,18 @@ func ind(n int) string {
 	return strings.Repeat(" ", n)
 }
 
+// wrapLines breaks s (plain or already styled) whole-word to lines of
+// at most w cells, prefixed with the indent, so a styled body line is
+// laid out with the same Width rule as everything else. Always returns
+// at least one line.
+func wrapLines(s string, indent, w int) []string {
+	lines := wrapWords(s, w-indent)
+	for i, line := range lines {
+		lines[i] = ind(indent) + line
+	}
+	return lines
+}
+
 // maxInt is the cell arithmetic helper that keeps clipping sane.
 func maxInt(a, b int) int {
 	if a > b {
