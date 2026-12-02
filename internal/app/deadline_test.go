@@ -1,6 +1,10 @@
 package app
 
 import (
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -483,6 +487,39 @@ func assertUsage(t *testing.T, err error, needle string) {
 	}
 	if !strings.Contains(e.Message, needle) {
 		t.Errorf("message %q does not name %q", e.Message, needle)
+	}
+}
+
+// TestDeadlineCalendarMissingIsTheManualExample ties the §6.3 example to the
+// failure this command really produces (REF-05). The manual quotes one
+// calendar_missing envelope as the contract example and its golden is
+// testdata/render/error-calendar-missing.json; before REF-05 that example was
+// invented (a Spanish message and a flag the binary never had), so nothing
+// could notice it drifting. A reworded message or hint now breaks here until
+// the example, its golden and the captured output are regenerated together.
+func TestDeadlineCalendarMissingIsTheManualExample(t *testing.T) {
+	_, failure := Deadline(DeadlineInput{
+		From:   "2028-01-10",
+		Amount: 5,
+		Unit:   "business_days",
+		Scopes: []string{"region:AN"},
+	})
+	var e errs.Error
+	if !errors.As(failure, &e) {
+		t.Fatalf("Deadline: error %v (%T), want the typed calendar_missing failure", failure, failure)
+	}
+	raw, err := os.ReadFile(filepath.Join("..", "..", "testdata", "render", "error-calendar-missing.json"))
+	if err != nil {
+		t.Fatalf("read the §6.3 example golden: %v", err)
+	}
+	var golden struct {
+		Error errs.Error `json:"error"`
+	}
+	if err := json.Unmarshal(raw, &golden); err != nil {
+		t.Fatalf("decode the §6.3 example golden: %v", err)
+	}
+	if e != golden.Error {
+		t.Errorf("the §6.3 example and the real failure disagree: real %#v, want %#v", e, golden.Error)
 	}
 }
 

@@ -8,12 +8,13 @@ import (
 	"github.com/aam9063/tramites-cli/internal/model"
 )
 
-// calendarMissingExample rebuilds the §6.3 example error, message and hint
-// exactly as the manual writes them.
+// calendarMissingExample rebuilds the §6.3 example error with the message and
+// hint the binary itself produces (captured 2026-12-02; AGENTS.md §6.4 keeps
+// program messages in English).
 func calendarMissingExample() errs.Error {
 	return errs.CalendarMissing(
-		"No hay calendario de días inhábiles transcrito para 2028 en region:CV.",
-		"Usa --assume-national-only o espera a que se publique y se transcriba.")
+		"no non-working-day calendar is transcribed for 2028 in region:AN, so the engine cannot say whether 2028-01-11 is working",
+		"The result is never guessed: no deadline is computed without the official calendar. Query a scope and a period the transcribed calendars cover, or wait for the calendar to be published and transcribed.")
 }
 
 // populatedEnvelope builds an envelope with every optional frame filled,

@@ -300,8 +300,13 @@ Un único valor JSON con `--json`, con `schema_version`, `meta.data_as_of`, `sou
 ### 6.3 Errores y códigos de salida
 
 ```json
-{"error": {"type": "calendar_missing", "message": "No hay calendario de días inhábiles transcrito para 2028 en region:CV.", "exit_code": 4, "hint": "Usa --assume-national-only o espera a que se publique y se transcriba."}}
+{"error":{"type":"calendar_missing","message":"no non-working-day calendar is transcribed for 2028 in region:AN, so the engine cannot say whether 2028-01-11 is working","exit_code":4,"hint":"The result is never guessed: no deadline is computed without the official calendar. Query a scope and a period the transcribed calendars cover, or wait for the calendar to be published and transcribed."}}
 ```
+
+El ejemplo es la **salida real** del binario, capturada el 2026-12-02 con
+`tramites deadline --from 2028-01-10 --amount 5 --unit business_days --scope region:AN --json`
+(`exit=4`). Los mensajes del programa van en inglés (`AGENTS.md` §6.4); si un mensaje cambia, el
+ejemplo y su golden (`testdata/render/error-calendar-missing.json`) se regeneran juntos.
 
 | Código | Tipos | Significado |
 |---|---|---|
