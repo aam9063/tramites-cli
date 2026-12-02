@@ -194,3 +194,36 @@ func parseServicesRows(t *testing.T, rows [][]string) ([]OfficeService, error) {
 	defer book.Close()
 	return book.ParseServices("Catálogo Servicios Oficina")
 }
+
+// TestParseServicesRejectsAColumnToTheRight pins REF-07: the recorded catalog
+// has two columns of record and nothing beyond them. A third value in a record
+// row is a shape change and must be refused, not dropped in silence while its
+// header column is ignored.
+func TestParseServicesRejectsAColumnToTheRight(t *testing.T) {
+	_, err := parseServicesRows(t, [][]string{
+		{},
+		{"", "Cod.", "Servicio"},
+		{"", "A(2)", "A(50)"},
+		{"", "1", "Oficina de Registro", "algo más"},
+	})
+	if !errors.Is(err, ErrUnexpectedLayout) {
+		t.Fatalf("ParseServices error = %v, want ErrUnexpectedLayout", err)
+	}
+	if !strings.Contains(err.Error(), "columns 2-3") {
+		t.Errorf("the error must name the recorded columns, got %v", err)
+	}
+	// And the empty cell in that column stays legitimate: a trailing blank is
+	// how the genuine file pads, not a shape change.
+	got, err := parseServicesRows(t, [][]string{
+		{},
+		{"", "Cod.", "Servicio"},
+		{"", "A(2)", "A(50)"},
+		{"", "1", "Oficina de Registro", ""},
+	})
+	if err != nil {
+		t.Fatalf("a trailing empty cell must stay valid: %v", err)
+	}
+	if len(got) != 1 || got[0].Code != "1" {
+		t.Fatalf("got %#v, want the one record", got)
+	}
+}

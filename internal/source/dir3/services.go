@@ -88,6 +88,16 @@ func (b *Book) ParseServices(sheet string) ([]OfficeService, error) {
 			return fmt.Errorf("%w: sheet %q row %d: a service without code is not a record (got %q)",
 				ErrUnexpectedLayout, sheet, rowIndex, cols)
 		}
+		// The recorded shape has two columns of record and nothing to their
+		// right (REF-07): a third value is a shape change, not a detail to drop
+		// silently. cellAt is 1-based, so the slice index of column D is the
+		// 1-based number of the last recorded column, serviceColName.
+		for i := serviceColName; i < len(cols); i++ {
+			if strings.TrimSpace(cols[i]) != "" {
+				return fmt.Errorf("%w: sheet %q row %d: a service record carries only columns %d-%d, got %q in column %d",
+					ErrUnexpectedLayout, sheet, rowIndex, serviceColCode, serviceColName, cols[i], i+1)
+			}
+		}
 		services = append(services, OfficeService{Code: code, Name: cellAt(cols, serviceColName)})
 		return nil
 	})
