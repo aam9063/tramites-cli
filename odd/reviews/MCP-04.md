@@ -6,6 +6,12 @@
 - **Alcance**: `internal/cli/mcp_test.go` — el test `TestMCPCommandAnswersToolsListOverStdin`, que
   tumbó el CI de `dev` (run 46934629849).
 
+## Hallazgos
+
+| Severidad | Fichero | Hallazgo | Arreglo |
+|---|---|---|---|
+| blocker · corregido | `internal/cli/mcp_test.go` | El test abandonaba el lector de un `io.Pipe` y cualquier escritura posterior del servidor quedaba bloqueada para siempre: `dev` en rojo a los 30 s. | Buffer con candado para la salida y pipe del sistema para la entrada; sin lector que se vaya. |
+
 ## El fallo
 
 `dev` quedó en rojo porque ese test no terminaba: `--- FAIL: TestMCPCommandAnswersToolsListOverStdin
