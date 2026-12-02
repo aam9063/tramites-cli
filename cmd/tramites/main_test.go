@@ -209,8 +209,8 @@ func TestShellGate(t *testing.T) {
 		{"help flag wins", []string{"--help"}, true, true, false},
 	}
 	for _, tt := range tests {
-		if got := shell(tt.args, tt.inTTY, tt.outTTY); got != tt.want {
-			t.Errorf("%s: shell(%v, %v, %v) = %v, want %v", tt.name, tt.args, tt.inTTY, tt.outTTY, got, tt.want)
+		if got := opensShell(tt.args, tt.inTTY, tt.outTTY); got != tt.want {
+			t.Errorf("%s: opensShell(%v, %v, %v) = %v, want %v", tt.name, tt.args, tt.inTTY, tt.outTTY, got, tt.want)
 		}
 	}
 }

@@ -37,7 +37,7 @@ func main() {
 // receives its streams instead of detecting them. A pipe, CI or an agent
 // keeps the help of today, as it printed it before the TUI existed.
 func run(args []string) {
-	if shell(args, inIsTTY(), outIsTTY()) {
+	if opensShell(args, inIsTTY(), outIsTTY()) {
 		if err := tui.Run(os.Stdin, output.Stdout); err != nil {
 			output.Exit(errs.Internal(err.Error(), "Retry in a real terminal, or use the subcommands."), jsonRequested(args))
 		}
@@ -50,9 +50,9 @@ func run(args []string) {
 	}
 }
 
-// shell is the TTY decision, pure for the tests: the interactive shell
+// opensShell is the TTY decision, pure for the tests: the interactive shell
 // takes over only with no arguments and both streams on a terminal.
-func shell(args []string, inTTY, outTTY bool) bool {
+func opensShell(args []string, inTTY, outTTY bool) bool {
 	return len(args) == 0 && inTTY && outTTY
 }
 

@@ -61,3 +61,14 @@ puede cerrar no es un entregable, es una trampa.
 - **L3** (alcance). TUI-01 y la mitad de TUI-02 en la misma entrega: sin menú ni teclas de salida,
   TUI-01 dibujaría un marco del que no se puede salir. El menú de inicio es el contenido mínimo del
   marco y la salida es lo que lo hace usable; el resto de TUI-02 (VHS y pulido del banner) espera.
+- **L4** (revisión y cierre). Seis commits en una sola entrega, con esta frontera de corte: la ficha
+  (1), el paquete `internal/tui` con sus tests (2), la puerta del TTY en `cmd/tramites` (3), el ajuste
+  de altura con el título centrado (4) y los dos avisos de la nativa (5, 6). Son 773 líneas nuevas de
+  paquete más `go.mod`: una sola unidad de comportamiento (el armazón y su puerta), partida por
+  unidades revisables, no por ficheros. Revisión nativa abierta como **ítem 5** por la dependencia
+  nueva: `review-f83adc0338db4d45` aprobó antes del trabajo de altura y `review-9616e334a209a825` el
+  candidato final, las dos con autoridad quemada. Verificador independiente: S1-S6 cumplidas, sin
+  blockers, y las cuatro salidas de tubería idénticas byte a byte contra el binario de `dev`. Lo que
+  encontró este agente mirando el render y no los tests: el contenido pegado a los raíles y la
+  pantalla que no cabía en 80×24; los dos corregidos y con test. Informe en `odd/reviews/TUI-01.md`.
+  Queda fuera, por diseño: las vistas (TUI-03 a TUI-05) y la grabación VHS.
