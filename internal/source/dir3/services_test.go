@@ -212,8 +212,10 @@ func TestParseServicesRejectsAColumnToTheRight(t *testing.T) {
 	if !strings.Contains(err.Error(), "columns 2-3") {
 		t.Errorf("the error must name the recorded columns, got %v", err)
 	}
-	// And the empty cell in that column stays legitimate: a trailing blank is
-	// how the genuine file pads, not a shape change.
+	// And a trailing blank stays legitimate: the genuine file has three cells
+	// per row and no fourth, which is the same thing to the parser — a cell
+	// with no content either way (TrimSpace decides). The writer skips empty
+	// values, so this row pins the absent case, which is what the source does.
 	got, err := parseServicesRows(t, [][]string{
 		{},
 		{"", "Cod.", "Servicio"},
