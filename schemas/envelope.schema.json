@@ -28,7 +28,7 @@
       }
     },
     "input": {
-      "description": "Echo of the deadline query as the command received it (docs/ARRANQUE.md 4.3): same spellings, nothing normalised behind the user. The calendar command (CMD-01b) does not use this echo object: two `input` echoes of one shared object would conflict, so the calendar query echoes as the top-level `year`/`scopes` pair instead.",
+      "description": "Echo of the deadline query as the command received it (docs/ARRANQUE.md 4.3): same spellings, nothing normalised behind the user. Since REF-08 the echo does not carry --assume-no-holidays: the emergency exit states itself through status: provisional and the calendar_assumed warning, and bytes between the CLI and the MCP tool stay equal either way (docs/plazos.md §3.6). The calendar command (CMD-01b) does not use this echo object: two `input` echoes of one shared object would conflict, so the calendar query echoes as the top-level `year`/`scopes` pair instead.",
       "type": "object",
       "required": ["from", "amount", "unit", "scopes", "extra_non_working"],
       "additionalProperties": false,
@@ -153,9 +153,9 @@
       }
     },
     "status": {
-      "description": "The engine status of the answer; every refusal surfaces through the 6.3 error envelope instead.",
+      "description": "The engine status of the answer; every refusal surfaces through the 6.3 error envelope instead. `computed` and `computed_with_external_rule` come from a count that leaned on a transcribed calendar; `provisional` (REF-08, docs/plazos.md §3.6) comes from the deadline command's --assume-no-holidays emergency exit, which counted only the Saturdays and Sundays of art. 30.2 and no declared holiday, and always travels with the calendar_assumed warning in the same answer — never silent.",
       "type": "string",
-      "enum": ["computed", "computed_with_external_rule"]
+      "enum": ["computed", "computed_with_external_rule", "provisional"]
     },
     "updated_at": {
       "description": "Instant the local snapshot was taken, RFC 3339 with the Europe/Madrid offset it was written with (CMD-02a, data update/status). The provenance entry also carries an updated_at: they are different keys (top level vs provenance entry) and different instants - the snapshot stamp beside the source's own stamps.",
@@ -288,7 +288,7 @@
     },
     "warning": {
       "type": "object",
-      "description": "A non-fatal observation travelling with a success result; code 0 also carries warnings (docs/ARRANQUE.md 6.3).",
+      "description": "A non-fatal observation travelling with a success result; code 0 also carries warnings (docs/ARRANQUE.md 6.3). Codes are free tokens, and one of them is `calendar_assumed` (REF-08): the provisional result of --assume-no-holidays carries it on every path, text, JSON and MCP alike.",
       "required": ["code", "message"],
       "additionalProperties": false,
       "properties": {

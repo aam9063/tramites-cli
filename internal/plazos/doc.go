@@ -4,8 +4,9 @@
 // import net/http or os nor call time.Now (ARCH-01) — today's date enters as
 // an argument — and every rule first lands as a reference case in
 // testdata/plazos/ with its legal text in docs/plazos.md. Without a calendar
-// for a year/scope the result is calendar_missing or status: assumed, never
-// a silent deadline.
+// for a year/scope the result is calendar_missing, never a silent deadline;
+// the one way out is Input.AssumeNoHolidays, which counts weekends only and
+// comes back provisional with its warning (REF-08, docs/plazos.md §3.6).
 //
 // Slice A of PLZ-01 (odd/tasks/PLZ-01-motor.md) implements the day units of
 // art. 30 Ley 39/2015: business days and natural days, the start rule of

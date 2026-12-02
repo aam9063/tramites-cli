@@ -128,7 +128,7 @@ Capas, de más fuerte a más débil: (1) arquitectura y convenciones del código
 | Todos los casos de `testdata/plazos/` dan exactamente su resultado esperado | tests de `internal/plazos` |
 | Cada día de `data/calendarios/` tiene fecha válida, motivo y URL oficial, sin duplicados | `scripts/check-calendars.sh` y test |
 | Ningún cálculo de plazo sale sin `rule`, `starts_on`, `skipped` y `deadline` | test de esquema |
-| Si falta el calendario de un año o ámbito, el resultado es `calendar_missing` o `status: assumed`, nunca un vencimiento silencioso | test de `internal/plazos` |
+| Si falta el calendario de un año o ámbito, el resultado es `calendar_missing`; solo la salida explícita `--assume-no-holidays` computa, marcada `provisional` con su aviso, nunca un vencimiento silencioso | test de `internal/plazos` |
 | La salida JSON valida contra `schemas/`; paridad MCP con `--json` | golden, `contract_parity_test.go` |
 | El MCP no expone herramientas con `Mutating: true` ni `data update` | test de sesión sobre `tools/list` |
 | Ninguna línea de la salida legible ni de la TUI se sale del ancho (40 a 140 columnas, en celdas) | test de ancho |
@@ -223,7 +223,7 @@ Evals en `evals/skills/`.
 - Toda salida lleva `sources[]` con la cita que exige cada fuente, `meta.data_as_of` y `not_affiliated`.
 - Los textos del SIA y DIR3 se conservan literales; lo ausente es `null`.
 - Todo plazo se explica: regla, inicio, días saltados con motivo y fuente, vencimiento.
-- Nunca inventes un día inhábil ni un calendario. Sin calendario, `calendar_missing` o `assumed`.
+- Nunca inventes un día inhábil ni un calendario. Sin calendario, `calendar_missing`; solo la salida explícita `--assume-no-holidays` computa un resultado `provisional`, siempre con su aviso.
 - Nunca modifiques `testdata/plazos/` ni `data/calendarios/` para que pase un test.
 - Cada cálculo dice que es orientativo y que manda la notificación y el órgano. Ningún texto aconseja recurrir o no.
 - Las fiestas locales solo entran como días añadidos por el usuario, marcados como tales.

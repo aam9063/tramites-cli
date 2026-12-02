@@ -2,6 +2,7 @@ package cli
 
 import (
 	"github.com/aam9063/tramites-cli/internal/app"
+	"github.com/aam9063/tramites-cli/internal/errs"
 	"github.com/aam9063/tramites-cli/internal/output"
 	"github.com/spf13/cobra"
 )
@@ -13,7 +14,10 @@ import (
 // itself walks nothing: internal/app owns the use case (CMD-01b task
 // rules; ARCH-01).
 func NewCalendarCommand() *cobra.Command {
-	var year int
+	var (
+		year    int
+		refused bool
+	)
 	c := &cobra.Command{
 		Use:   "calendar",
 		Short: "List the non-working days of one year and territory from the compiled official calendars",
@@ -42,6 +46,16 @@ and it is not legal advice.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			jsonMode, _ := cmd.Flags().GetBool("json")
 			scopes, _ := cmd.Flags().GetStringSlice("scope")
+			if refused {
+				// REF-08 (T5b): the flag computes nothing in this view. The
+				// calendar lists the transcribed official non-working days;
+				// under the flag's weekends-only count there would be
+				// nothing official to list, and the typed usage error says
+				// so (§6.3, exit 2).
+				return errs.Usage(
+					"calendar does not accept --assume-no-holidays: this view lists the transcribed official non-working days, so under the flag's weekends-only count there would be nothing official to list.",
+					"Compute a deadline instead: deadline --assume-no-holidays counts only Saturdays and Sundays and marks the result provisional.")
+			}
 			res, err := app.Calendar(app.CalendarInput{
 				Year:   year,
 				Scopes: scopes,
@@ -57,6 +71,7 @@ and it is not legal advice.`,
 	}
 	c.Flags().IntVar(&year, "year", 0, "civil year to list (for example --year 2027); the transcribed calendars are the ones under data/calendarios/, and a year none covers is a calendar_missing error, never an empty list")
 	c.Flags().StringSlice("scope", nil, "territory or territories, comma-separated: state, region:AN, region:AR, region:AS — the ones transcribed today (one territory: only its calendar answers; two: the first is the interested party's and the second the organ seat's, and a day working on one side and non-working on the other is non-working in any case, art. 30.6)")
+	c.Flags().BoolVar(&refused, "assume-no-holidays", false, "refused here: this view lists the transcribed official non-working days, and under the flag there would be nothing official to list (deadline --assume-no-holidays computes one deadline without the declared holidays, marked provisional)")
 	_ = c.MarkFlagRequired("year")
 	_ = c.MarkFlagRequired("scope")
 	return c

@@ -46,6 +46,7 @@ func TestHelpListsDeadlineAndItsFlags(t *testing.T) {
 	help := buf.String()
 	for _, needle := range []string{
 		"deadline", "--from", "--amount", "--unit", "--scope", "--extra-inhabil",
+		"--assume-no-holidays",
 		"business_days, calendar_days, months, years, hours",
 		"business_day, natural_day, month, year, hour",
 		"state, region:AN, region:AR, region:AS",
@@ -320,5 +321,87 @@ func TestDeadlineNamesOnlyTheScopeWithoutCoverage(t *testing.T) {
 	}
 	if strings.Contains(e.Message, "state") {
 		t.Errorf("message = %q, names a scope that does cover 2027", e.Message)
+	}
+}
+
+// REF-08: the readable page carries the provisional mark on the Vence
+// line, where a reader cannot miss it, and the engine's warning verbatim
+// beneath it. With the flag off, the same entry stays calendar_missing.
+func TestDeadlineReadableMarksProvisional(t *testing.T) {
+	out, err := runDeadline(t, "deadline", "--from", "2031-12-10", "--amount", "17",
+		"--unit", "business_days", "--scope", "state", "--assume-no-holidays")
+	if err != nil {
+		t.Fatalf("deadline --assume-no-holidays: %v", err)
+	}
+	// The page wraps long lines, so the verbatim texts are matched over
+	// whitespace-normalised reading order: the warning must appear whole,
+	// the engine's wording, never a paraphrase (S5).
+	flat := strings.Join(strings.Fields(out), " ")
+	for _, needle := range []string{
+		"viernes 2 de enero de 2032",
+		// The engine's own status token, on the deadline line itself (T5).
+		"(provisional)",
+		// The engine's warning, verbatim: the app owns the text, never a
+		// paraphrase of it (S5).
+		"calendar_assumed: the result is provisional: only Saturdays and Sundays " +
+			"were counted as non-working, and no declared holiday",
+	} {
+		if !strings.Contains(flat, needle) {
+			t.Errorf("readable page must contain %q, got:\n%s", needle, out)
+		}
+	}
+}
+
+// REF-08: the flag off keeps every byte of today's answer: the same entry
+// refuses with calendar_missing and computes nothing.
+func TestDeadlineReadableWithoutTheFlagStaysCalendarMissing(t *testing.T) {
+	_, err := runDeadline(t, "deadline", "--from", "2031-12-10", "--amount", "17",
+		"--unit", "business_days", "--scope", "state")
+	var e errs.Error
+	if !errIs(err, &e) || e.Type != errs.TypeCalendarMissing || e.ExitCode != errs.ExitNotFound {
+		t.Fatalf("error = %v, want calendar_missing/4", err)
+	}
+}
+
+// REF-08: --json serves the provisional status and the calendar_assumed
+// warning at the top level of the CORE-01 envelope.
+func TestDeadlineJSONAssumeNoHolidays(t *testing.T) {
+	out, err := runDeadline(t, "deadline", "--json", "--from", "2031-12-10", "--amount", "17",
+		"--unit", "business_days", "--scope", "state", "--assume-no-holidays")
+	if err != nil {
+		t.Fatalf("deadline --json --assume-no-holidays: %v", err)
+	}
+	dec := json.NewDecoder(strings.NewReader(out))
+	dec.UseNumber()
+	var env map[string]any
+	if err := dec.Decode(&env); err != nil {
+		t.Fatalf("stdout is not one JSON value: %v (stdout %q)", err, out)
+	}
+	if env["status"] != "provisional" {
+		t.Errorf("status = %v, want provisional", env["status"])
+	}
+	if want := "2032-01-02"; env["deadline"] != want {
+		t.Errorf("deadline = %v, want %s (plz38)", env["deadline"], want)
+	}
+	sources, _ := env["sources"].([]any)
+	if len(sources) != 0 {
+		t.Errorf("sources = %v, want none: no calendar was consulted (P-05)", env["sources"])
+	}
+	warnings, _ := env["warnings"].([]any)
+	var gotAssumed bool
+	for _, w := range warnings {
+		obj, _ := w.(map[string]any)
+		if obj["code"] == "calendar_assumed" {
+			gotAssumed = true
+			if obj["message"] == "" {
+				t.Error("the calendar_assumed warning carries an empty message")
+			}
+		}
+	}
+	if !gotAssumed {
+		t.Errorf("warnings = %v, want one with code calendar_assumed (S5)", warnings)
+	}
+	if _, ok := env["meta"].(map[string]any)["data_as_of"]; ok {
+		t.Error("data_as_of is present: no snapshot backs a count no calendar backed (P-06)")
 	}
 }

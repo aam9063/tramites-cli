@@ -42,6 +42,7 @@ func TestHelpListsCalendarAndItsFlags(t *testing.T) {
 	help := buf.String()
 	for _, needle := range []string{
 		"calendar", "--year", "--scope", "--json",
+		"--assume-no-holidays",
 		"state, region:AN, region:AR, region:AS", "art. 30.6",
 		"calendar_missing", "non-working",
 	} {
@@ -240,5 +241,22 @@ func TestCalendarRequiresTheFlags(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "required flag") {
 		t.Errorf("error = %v, want the required-flags message", err)
+	}
+}
+
+// REF-08 (T5b): the calendar view lists the transcribed non-working days,
+// so --assume-no-holidays has nothing official to list and is refused as
+// a usage error that says why, not as an unknown flag.
+func TestCalendarRefusesAssumeNoHolidays(t *testing.T) {
+	_, err := runCalendar(t, "calendar", "--year", "2026", "--scope", "state", "--assume-no-holidays")
+	var e errs.Error
+	if !errIs(err, &e) || e.Type != errs.TypeUsage || e.ExitCode != errs.ExitUsage {
+		t.Fatalf("error = %v (%T), want usage/exit 2", err, err)
+	}
+	if !strings.Contains(e.Message, "nothing official to list") {
+		t.Errorf("message = %q, must say why the view refuses the flag", e.Message)
+	}
+	if !strings.Contains(e.Hint, "deadline --assume-no-holidays") {
+		t.Errorf("hint = %q, must point at the deadline command that does accept it", e.Hint)
 	}
 }

@@ -127,7 +127,7 @@ No he encontrado ninguna CLI ni servidor MCP que haga esto. Repite la búsqueda 
 | P-05 | **Procedencia visible.** `sources[]` en cada respuesta, con la cita exigida por cada fuente y `not_affiliated: true`. |
 | P-06 | **Frescura visible.** `meta.data_as_of` (fecha de la instantánea local) y advertencia si tiene más de 31 días. |
 | P-07 | **Plazos explicables.** Todo cálculo devuelve la regla aplicada, el día de inicio, cada día inhábil saltado con su motivo y fuente, y el vencimiento. Sin explicación, no hay resultado. |
-| P-08 | **Nunca inventar un calendario.** Si el plazo cruza un año o un ámbito sin calendario transcrito, error `calendar_missing` salvo `--assume-national-only`, que marca el resultado como `assumed`. |
+| P-08 | **Nunca inventar un calendario.** Si el plazo cruza un año o un ámbito sin calendario transcrito, error `calendar_missing` (código 4). La única salida explícita — nunca automática — es `deadline --assume-no-holidays`: cuenta solo con sábados y domingos y ningún festivo declarado, marca el resultado `provisional` y viaja siempre con el aviso `calendar_assumed`, igual en texto, `--json` y MCP (docs/plazos.md §3.6). El comando `calendar` no lo admite: esa vista lista días inhábiles transcritos; con el flag no habría nada oficial que listar, y lo rechaza con error `usage`. |
 | P-09 | **Sin asesoramiento.** Ningún texto dice "puedes recurrir", "te conviene" ni interpreta un caso concreto. |
 | P-10 | **Contrato estable.** JSON con `schema_version`; cambios en PR aparte. El MCP devuelve el mismo JSON que `--json`. |
 | P-11 | **Tests sin red.** Fixtures reales recortadas; la red solo en el job nocturno y en `make live`. |
@@ -202,8 +202,8 @@ Binario `tramites` (D-02). Comandos y flags en inglés, salida en español, como
 | `office search [--province] [--municipality] [--kind registro] [--unit <dir3>]` | Busca oficinas |
 | `office show <dir3>` | Ficha de la oficina |
 | `unit show <dir3>` · `unit tree <dir3>` | Unidad y su jerarquía |
-| `deadline --from <fecha> --amount <n> --unit business_days\|calendar_days\|months\|years\|hours --scope state[,region:XX] [--extra-inhabil fecha,...]` | Calcula un plazo y explica cada paso |
-| `calendar --year 2027 --scope state[,region:XX]` | Días inhábiles de un año y ámbito, con su fuente |
+| `deadline --from <fecha> --amount <n> --unit business_days\|calendar_days\|months\|years\|hours --scope state[,region:XX] [--extra-inhabil fecha,...] [--assume-no-holidays]` | Calcula un plazo y explica cada paso; con `--assume-no-holidays` cuenta solo fines de semana y marca el resultado `provisional` |
+| `calendar --year 2027 --scope state[,region:XX]` | Días inhábiles de un año y ámbito, con su fuente (`--assume-no-holidays` se rechaza aquí: no hay nada oficial que listar) |
 | `data update` · `data status` | Descarga las instantáneas de SIA y DIR3; estado y fecha de cada una |
 | `watch ...` | Recordatorios de plazo y cambios en trámites seguidos (v0.2) |
 | `mcp` | Servidor MCP por stdio (6.6) |

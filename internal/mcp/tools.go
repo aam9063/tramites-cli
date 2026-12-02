@@ -31,7 +31,7 @@ func RegisteredTools() []Tool {
 // deadlineTool mirrors `tramites deadline --json`.
 func deadlineTool() Tool {
 	const name = "calcular_plazo"
-	const description = `Calcula un plazo administrativo con los calendarios oficiales de días inhábiles y explica el cómputo: la regla, el día de inicio, cada día saltado con su motivo y su fuente, y el vencimiento. Responde con el mismo JSON que "tramites deadline --json". El resultado es orientativo: manda la notificación y el órgano. Sin calendario transcrito para ese año o ámbito devuelve el error calendar_missing en vez de suponer festivos; las fiestas locales solo entran si las añades en extra_inhabil.`
+	const description = `Calcula un plazo administrativo con los calendarios oficiales de días inhábiles y explica el cómputo: la regla, el día de inicio, cada día saltado con su motivo y su fuente, y el vencimiento. Responde con el mismo JSON que "tramites deadline --json". El resultado es orientativo: manda la notificación y el órgano. Sin calendario transcrito para ese año o ámbito devuelve el error calendar_missing en vez de suponer festivos; con assume_no_holidays=true (la única salida de emergencia, docs/plazos.md §3.6) cuenta solo con sábados y domingos y ningún festivo declarado, y el resultado sale provisional con el aviso calendar_assumed. Las fiestas locales solo entran si las añades en extra_inhabil.`
 	return Tool{
 		Name:        name,
 		Description: description,
@@ -42,20 +42,22 @@ func deadlineTool() Tool {
 }
 
 type deadlineInput struct {
-	From         string   `json:"from" jsonschema:"fecha civil YYYY-MM-DD de la notificación que inicia el plazo (art. 30.3: el cómputo empieza el día siguiente)"`
-	Amount       int      `json:"amount" jsonschema:"unidades a contar, al menos 1"`
-	Unit         string   `json:"unit" jsonschema:"unidad: business_days, calendar_days, months o years (hours se rechaza: necesita la hora y el minuto de la notificación)"`
-	Scope        []string `json:"scope" jsonschema:"territorio o territorios: state, region:AN, region:AR, region:AS (con dos rige el art. 30.6)"`
-	ExtraInhabil []string `json:"extra_inhabil,omitempty" jsonschema:"fiestas locales que añade el usuario, YYYY-MM-DD, marcadas como añadidas y nunca como dato oficial"`
+	From             string   `json:"from" jsonschema:"fecha civil YYYY-MM-DD de la notificación que inicia el plazo (art. 30.3: el cómputo empieza el día siguiente)"`
+	Amount           int      `json:"amount" jsonschema:"unidades a contar, al menos 1"`
+	Unit             string   `json:"unit" jsonschema:"unidad: business_days, calendar_days, months o years (hours se rechaza: necesita la hora y el minuto de la notificación)"`
+	Scope            []string `json:"scope" jsonschema:"territorio o territorios: state, region:AN, region:AR, region:AS (con dos rige el art. 30.6)"`
+	ExtraInhabil     []string `json:"extra_inhabil,omitempty" jsonschema:"fiestas locales que añade el usuario, YYYY-MM-DD, marcadas como añadidas y nunca como dato oficial"`
+	AssumeNoHolidays bool     `json:"assume_no_holidays,omitempty" jsonschema:"salida de emergencia (docs/plazos.md §3.6): true para computar solo con sábados y domingos y ningún festivo declarado aunque el calendario no esté transcrito; el resultado sale provisional con el aviso calendar_assumed. Con false (el valor por defecto) no cambia nada: un año o ámbito sin calendario sigue siendo calendar_missing"`
 }
 
 func deadlineHandler(_ context.Context, _ *sdk.CallToolRequest, in *deadlineInput) (*sdk.CallToolResult, any, error) {
 	res, err := app.Deadline(app.DeadlineInput{
-		From:            in.From,
-		Amount:          in.Amount,
-		Unit:            in.Unit,
-		Scopes:          in.Scope,
-		ExtraNonWorking: in.ExtraInhabil,
+		From:             in.From,
+		Amount:           in.Amount,
+		Unit:             in.Unit,
+		Scopes:           in.Scope,
+		ExtraNonWorking:  in.ExtraInhabil,
+		AssumeNoHolidays: in.AssumeNoHolidays,
 	})
 	if err != nil {
 		return errorResult(err), nil, nil

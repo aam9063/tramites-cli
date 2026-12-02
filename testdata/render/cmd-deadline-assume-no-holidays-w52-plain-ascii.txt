@@ -1,0 +1,71 @@
+Plazo - 17 días hábiles desde el mié 10 dic 2031 -
+Estado
+
+  Diciembre 2031
+  lu ma mi ju vi sá do
+   1  2  3  4  5  6  7
+   8  9 10o11*12*13-14-
+  15*16*17*18*19*20-21-
+  22*23*24*25*26*27-28-
+  29*30*31*
+
+  Enero 2032
+  lu ma mi ju vi sá do
+            1* 2# 3  4
+   5  6  7  8  9 10 11
+  12 13 14 15 16 17 18
+  19 20 21 22 23 24 25
+  26 27 28 29 30 31
+
+  o notificación   * día hábil contado
+  - fin de semana   # vencimiento
+
+  Vence:
+    viernes 2 de enero de 2032 (provisional)
+
+    Se cuenta desde el día siguiente a la
+    notificación (art. 30.3); el primer día hábil es
+    el jue 11 dic 2031.
+
+  Inhábiles saltados dentro del plazo:
+
+    Fecha   13 dic
+    Motivo  Fin de semana
+    Ámbito  Sin calendario consultado
+    Fuente  assume_no_holidays
+
+    Fecha   14 dic
+    Motivo  Fin de semana
+    Ámbito  Sin calendario consultado
+    Fuente  assume_no_holidays
+
+    Fecha   20 dic
+    Motivo  Fin de semana
+    Ámbito  Sin calendario consultado
+    Fuente  assume_no_holidays
+
+    Fecha   21 dic
+    Motivo  Fin de semana
+    Ámbito  Sin calendario consultado
+    Fuente  assume_no_holidays
+
+    Fecha   27 dic
+    Motivo  Fin de semana
+    Ámbito  Sin calendario consultado
+    Fuente  assume_no_holidays
+
+    Fecha   28 dic
+    Motivo  Fin de semana
+    Ámbito  Sin calendario consultado
+    Fuente  assume_no_holidays
+
+  Avisos:
+
+      calendar_assumed: the result is provisional:
+      only Saturdays and Sundays were counted as
+      non-working, and no declared holiday; no
+      non-working-day calendar is transcribed for
+      2031, 2032 in calendar:interested_party
+
+Orientativo. Manda lo que diga la notificación y el
+órgano. No es asesoramiento jurídico.

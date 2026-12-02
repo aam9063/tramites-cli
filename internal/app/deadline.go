@@ -37,6 +37,13 @@ type DeadlineInput struct {
 	// --extra-inhabil flag of §5.3). They are marked as user-added in
 	// every output and never presented as official data.
 	ExtraNonWorking []string
+	// AssumeNoHolidays is the emergency exit of REF-08
+	// (docs/plazos.md §3.6): with it the count takes no verdict from any
+	// calendar — Saturdays and Sundays and no declared holiday, for
+	// every year and scope — and the result is marked provisional as a
+	// whole, with the engine's own calendar_assumed warning. Without it
+	// nothing changes: a missing calendar stays calendar_missing.
+	AssumeNoHolidays bool
 }
 
 // motiveUserAdded names a user-added non-working day at the engine's
@@ -264,19 +271,22 @@ func Deadline(in DeadlineInput) (DeadlineResult, error) {
 	}
 
 	res := plazos.Compute(plazos.Input{
-		Trigger:      plazos.TriggerNotification,
-		OccurredOn:   from,
-		Amount:       in.Amount,
-		Unit:         unit,
-		Calendar:     wired[0].recorder,
-		BodyCalendar: secondCalendar(wired),
+		Trigger:          plazos.TriggerNotification,
+		OccurredOn:       from,
+		Amount:           in.Amount,
+		Unit:             unit,
+		Calendar:         wired[0].recorder,
+		BodyCalendar:     secondCalendar(wired),
+		AssumeNoHolidays: in.AssumeNoHolidays,
 	})
 
-	// Only the computed and calendar_missing statuses are reachable
-	// through this command: the trigger is fixed, the amount and date are
-	// validated above, and the hours unit is refused before the engine.
+	// Only the computed, computed_with_external_rule and provisional
+	// statuses are reachable through this command: the trigger is fixed,
+	// the amount and date are validated above, and the hours unit is
+	// refused before the engine. The provisional status is what the
+	// AssumeNoHolidays exit marks a successful walk with (REF-08).
 	switch res.Status {
-	case plazos.StatusComputed, plazos.StatusComputedWithExternalRule:
+	case plazos.StatusComputed, plazos.StatusComputedWithExternalRule, plazos.StatusProvisional:
 	case plazos.StatusCalendarMissing:
 		// The §6.3 envelope already carries the type, so the message stays
 		// the plain fact: which year and territory lack a transcription,
@@ -548,6 +558,16 @@ func loadCalendars() ([]loadedCalendar, error) {
 // the display queries the renderer and the envelope serve.
 func buildResult(in DeadlineInput, wired []wiredScope, loaded []loadedCalendar, res plazos.Result, from plazos.Date) DeadlineResult {
 	used := usedCalendars(wired, loaded)
+	// Under AssumeNoHolidays the count took no verdict from any calendar
+	// (the engine's coverage probe used them only to name what was
+	// missing), so no official source can be cited for the deadline and
+	// no snapshot stamps its data: the P-05 provenance names what the
+	// answer came from, and it came from nothing official — the weekend
+	// rows carry the assumed count's own source and the warnings state
+	// the missing coverage.
+	if in.AssumeNoHolidays {
+		used = nil
+	}
 	out := DeadlineResult{
 		Status:   string(res.Status),
 		Rule:     res.Rule,
@@ -673,6 +693,11 @@ func skippedRow(s plazos.SkippedDay, used []loadedCalendar, byURL map[string][]l
 		// scopes in the entry join both sides, residence first.
 		row.Reason = "Fin de semana"
 		row.Scope = joinLabels(calendarsForParts(s.Source, byURL))
+		if row.Scope == "" {
+			// The assumed count of REF-08: the verdict came from no
+			// calendar, so no territory can be named as the declarer.
+			row.Scope = "Sin calendario consultado"
+		}
 		row.Source = joinIdentifiers(partsOf(s.Source), used)
 	case plazos.MotiveHoliday:
 		// Declared non-working day: the transcribed reason text of the

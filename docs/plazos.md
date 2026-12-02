@@ -194,8 +194,8 @@ Cada regla se separa en tres bloques, como exige AGENTS.md §4:
 
 - La CLI no decide por sí sola qué días son festivos: los toma de los calendarios oficiales
   transcritos en `data/calendarios/` (SPIKE‑03, pendiente) o, si no los hay, lo marca como
-  `calendar_missing` (o `status: assumed` si aún se emite un resultado a falta de
-  año o ámbito), nunca inventa un festivo. Por eso los festivos de los casos de referencia
+  `calendar_missing`; con la salida explícita `--assume-no-holidays`, `provisional` con su aviso
+  (REF-08, §3.6). Nunca inventa un festivo. Por eso los festivos de los casos de referencia
   (§5) están declarados dentro de cada ficha con la etiqueta de calendario de prueba
   (`kind: "fixture"`).
 - Cada día no contado va con su motivo tal como aparece en `skipped[]`: `weekend` (sábado o

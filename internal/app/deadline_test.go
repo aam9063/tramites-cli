@@ -526,6 +526,73 @@ func TestDeadlineCalendarMissingIsTheManualExample(t *testing.T) {
 	}
 }
 
+// REF-08: the --assume-no-holidays emergency exit reaches the engine
+// through this use case and comes back marked provisional, never silent.
+// The entry is the plz38 reference case (docs/plazos.md §3.6): the
+// notification of 2031-12-10 crossing into 2032, a civil year no state
+// calendar of the binary covers.
+func TestDeadlineAssumeNoHolidaysComputesProvisional(t *testing.T) {
+	res, err := Deadline(DeadlineInput{
+		From:             "2031-12-10",
+		Amount:           17,
+		Unit:             "business_days",
+		Scopes:           []string{"state"},
+		AssumeNoHolidays: true,
+	})
+	if err != nil {
+		t.Fatalf("Deadline with the flag: %v", err)
+	}
+	if res.Status != "provisional" {
+		t.Errorf("status = %s, want provisional (REF-08 S3)", res.Status)
+	}
+	if want := "2032-01-02"; !res.HasDeadline || civil(res.Deadline) != want {
+		t.Errorf("deadline = %s, want %s (plz38)", civil(res.Deadline), want)
+	}
+	if len(res.Warnings) != 1 || !strings.Contains(res.Warnings[0], "calendar_assumed") {
+		t.Errorf("warnings = %v, want the engine's calendar_assumed one (S5)", res.Warnings)
+	}
+	for _, d := range []string{"2031-12-13", "2031-12-20", "2031-12-27", "2031-12-28"} {
+		if !containsDate(res.Skipped, d) {
+			t.Errorf("skipped = %v, must jump the non-countable day %s", rowDates(res.Skipped), d)
+		}
+	}
+	for _, row := range res.Skipped {
+		if row.Motive != "weekend" {
+			t.Errorf("skipped day %s carries motive %s, want weekend only: under the flag no declared holiday is subtracted", civil(row.Date), row.Motive)
+		}
+	}
+	// The count took no verdict from any calendar, so no official source
+	// may be cited for it and no snapshot can stamp its data (P-05, P-06).
+	if len(res.Sources) != 0 || res.DataAsOf != "" {
+		t.Errorf("sources = %v data_as_of = %q, want none: no calendar contributed a verdict", res.Sources, res.DataAsOf)
+	}
+}
+
+func containsDate(rows []SkippedRow, d string) bool {
+	for _, r := range rows {
+		if civil(r.Date) == d {
+			return true
+		}
+	}
+	return false
+}
+
+// Without the flag the same entry stays exactly the calendar_missing
+// failure it was before REF-08: the flag is the only exit and it never
+// changes a computation without being asked for.
+func TestDeadlineWithoutTheFlagStaysCalendarMissing(t *testing.T) {
+	_, err := Deadline(DeadlineInput{
+		From:   "2031-12-10",
+		Amount: 17,
+		Unit:   "business_days",
+		Scopes: []string{"state"},
+	})
+	var e errs.Error
+	if !errors.As(err, &e) || e.Type != errs.TypeCalendarMissing {
+		t.Fatalf("error = %v (%T), want typed calendar_missing", err, err)
+	}
+}
+
 // --- helpers ---
 
 func civil(t time.Time) string { return t.UTC().Format("2006-01-02") }
