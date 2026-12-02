@@ -35,9 +35,10 @@ func viewsFoot() []string {
 // add their names on arrival (TUI-03..TUI-05).
 const viewStart = "inicio"
 
-// statusNotReady answers a menu key for now: navigation is not in this
-// delivery (TUI-01 hands over the shell, the views are TUI-03..TUI-05).
-const statusNotReady = "vista todavía no disponible: se entrega con TUI-03 a TUI-05"
+// statusNotReady answers a menu key for now: the views are TUI-03 to
+// TUI-05 and this delivery is the shell. The line speaks to the person in
+// front of the terminal, so the ticket numbers stay here and out of it.
+const statusNotReady = "esa vista todavía no está disponible"
 
 // Model is the shell the views will inherit: width, the view named in
 // the title bar, the filters it carries and the status line under the
