@@ -35,9 +35,9 @@ func viewsFoot() []string {
 	return names
 }
 
-// viewStart names the opening screen in the title bar; the two data
-// views of this delivery name themselves under viewPlazos and
-// viewCalendario.
+// viewStart names the opening screen in the title bar; every data view
+// of this delivery names itself under viewPlazos, viewCalendario,
+// viewDatos and viewAyuda.
 const viewStart = "inicio"
 
 // statusNotReady answers a menu key whose view the source cannot feed
@@ -46,11 +46,13 @@ const viewStart = "inicio"
 // terminal, so the ticket numbers stay here and out of it.
 const statusNotReady = "esa vista todavía no está disponible"
 
-// The two data views this delivery carves out (S1): the deadline
-// calculator and the year's calendar.
+// The four views this delivery line carves out (S1, S2): the deadline
+// calculator, the year's calendar, the snapshot page and the help.
 const (
 	viewPlazos     = "Plazos"
 	viewCalendario = "Calendario"
+	viewDatos      = "Datos"
+	viewAyuda      = "Ayuda"
 )
 
 // Model is the shell the views live in: width, the view named in
@@ -65,15 +67,25 @@ type Model struct {
 	Filters []string // active filters, shown after the view
 	Status  string   // transient line under the menu
 
-	// The two use cases of internal/app the views consume, injected so
-	// the tests replace them (S5): New wires the real ones.
-	Deadline deadlineFn
-	Calendar calendarFn
+	// The four use cases of internal/app the views consume, injected so
+	// the tests replace them (S5, S6): New wires the real ones.
+	Deadline   deadlineFn
+	Calendar   calendarFn
+	DataStatus dataStatusFn
+	DataUpdate dataUpdateFn
 
 	// The per-view state. Each view keeps its own loading and error
 	// state (S5); the shell never computes a date of its own.
 	plazos     plazosView
 	calendario calendarView
+	datos      datosView
+
+	// seq is the request identity of the async answers that carry no
+	// other identity of their own (S6): the Datos view's status asks
+	// and confirmed downloads are tagged with it, and the counter never
+	// goes back, so an answer left in flight when a view reopened finds
+	// a request the model no longer waits for and is never installed.
+	seq int
 
 	// The year the Calendario view opens on: the current one. The app
 	// answers honestly when the transcribed calendars do not cover it
@@ -85,11 +97,13 @@ type Model struct {
 // the real use cases of internal/app behind the two data views.
 func New() Model {
 	return Model{
-		Width:    defaultOuter,
-		Name:     viewStart,
-		Deadline: app.Deadline,
-		Calendar: app.Calendar,
-		year:     time.Now().Year(),
+		Width:      defaultOuter,
+		Name:       viewStart,
+		Deadline:   app.Deadline,
+		Calendar:   app.Calendar,
+		DataStatus: app.DataStatus,
+		DataUpdate: app.DataUpdate,
+		year:       time.Now().Year(),
 	}
 }
 
@@ -116,12 +130,21 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case yearMsg:
 		m.answerYear(msg)
 		return m, nil
+	case dataStatusMsg:
+		m.answerDatosStatus(msg)
+		return m, nil
+	case dataUpdateMsg:
+		return m, m.answerDatosUpdate(msg)
 	case tea.KeyMsg:
 		switch m.Name {
 		case viewPlazos:
 			return m.updatePlazos(msg)
 		case viewCalendario:
 			return m.updateCalendario(msg)
+		case viewDatos:
+			return m.updateDatos(msg)
+		case viewAyuda:
+			return m.updateAyuda(msg)
 		}
 		switch msg.String() {
 		case "q", "esc", "ctrl+c":
@@ -132,7 +155,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "4":
 			cmd := m.openCalendario()
 			return m, cmd
-		case "1", "2", "5", "?":
+		case "5":
+			cmd := m.openDatos()
+			return m, cmd
+		case "?":
+			cmd := m.openAyuda()
+			return m, cmd
+		case "1", "2":
 			m.Status = statusNotReady
 			return m, nil
 		}
@@ -152,6 +181,10 @@ func (m Model) View() string {
 		body = plazosBody(m.plazos, inner, bodyRows(m.Height))
 	case viewCalendario:
 		body = calendarioBody(m.calendario, m.year, inner, bodyRows(m.Height))
+	case viewDatos:
+		body = datosBody(m.datos, inner, bodyRows(m.Height))
+	case viewAyuda:
+		body = ayudaBody(inner, bodyRows(m.Height))
 	default:
 		body = startMenuBody(m.Status, inner, bodyRows(m.Height))
 	}

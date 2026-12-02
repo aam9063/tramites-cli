@@ -11,12 +11,15 @@ import (
 // model answers (S5). The calls themselves are fields of the model, so
 // the tests substitute them and no test needs a terminal (ARCH-01).
 
-// deadlineFn and calendarFn are the shapes of the two use cases the
-// views consume. They live here so the injected fields and the command
-// builders name one type.
+// dataStatusFn and dataUpdateFn are the shapes of the two use cases the
+// Datos view consumes, injected so the tests substitute them and the
+// download is never the real one in a test (S6). The fetch builders of
+// the Plazos and Calendario views name their own types below.
 type (
-	deadlineFn func(app.DeadlineInput) (app.DeadlineResult, error)
-	calendarFn func(app.CalendarInput) (app.CalendarResult, error)
+	deadlineFn   func(app.DeadlineInput) (app.DeadlineResult, error)
+	calendarFn   func(app.CalendarInput) (app.CalendarResult, error)
+	dataStatusFn func(app.DataStatusInput) (app.DataResult, error)
+	dataUpdateFn func(app.DataUpdateInput) (app.DataResult, error)
 )
 
 // deadlineMsg carries the answer of a Deadline call: the token of the
@@ -48,6 +51,25 @@ type yearMsg struct {
 	err   error
 }
 
+// dataStatusMsg is the snapshot status the Datos view asked for (T1).
+// The seq it carries is the request identity: a stale answer for a
+// request the model has already left is dropped, never installed.
+type dataStatusMsg struct {
+	seq int
+	res app.DataResult
+	err error
+}
+
+// dataUpdateMsg is the answer of one download the person confirmed
+// (S6). It carries the same request identity as the status, so a
+// download left in flight when the view reopened is dropped by the
+// same rule.
+type dataUpdateMsg struct {
+	seq int
+	res app.DataResult
+	err error
+}
+
 // fetchDeadline runs the injected Deadline call and hands the answer
 // back as a message tagged with the token of the request it answers.
 func fetchDeadline(fn deadlineFn, in app.DeadlineInput, token deadlineToken) tea.Cmd {
@@ -71,5 +93,23 @@ func fetchYear(fn calendarFn, year int, scope string) tea.Cmd {
 	return func() tea.Msg {
 		res, err := fn(app.CalendarInput{Year: year, Scopes: []string{scope}})
 		return yearMsg{year: year, scope: scope, res: res, err: err}
+	}
+}
+
+// fetchDataStatus asks the snapshot status for the Datos view and hands
+// the answer back tagged with the request identity of the ask (T1).
+func fetchDataStatus(fn dataStatusFn, seq int) tea.Cmd {
+	return func() tea.Msg {
+		res, err := fn(app.DataStatusInput{})
+		return dataStatusMsg{seq: seq, res: res, err: err}
+	}
+}
+
+// fetchDataUpdate runs the download the person confirmed and hands the
+// answer back tagged with the request identity of the run (S6).
+func fetchDataUpdate(fn dataUpdateFn, seq int) tea.Cmd {
+	return func() tea.Msg {
+		res, err := fn(app.DataUpdateInput{})
+		return dataUpdateMsg{seq: seq, res: res, err: err}
 	}
 }

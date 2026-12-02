@@ -194,7 +194,7 @@ func TestModelKeys(t *testing.T) {
 			t.Errorf("key %q: Update returned a %T, want tui.Model", name, updated)
 		}
 	}
-	for _, name := range []string{"1", "2", "5", "?"} {
+	for _, name := range []string{"1", "2"} {
 		updated, _ := key(t, New(), name)
 		model := updated.(Model)
 		if model.Status == "" {
@@ -209,6 +209,7 @@ func TestModelKeys(t *testing.T) {
 	}{
 		{"3", viewPlazos},
 		{"4", viewCalendario},
+		{"5", viewDatos},
 	} {
 		updated, cmd := key(t, New(), entry.key)
 		model := updated.(Model)
@@ -221,6 +222,11 @@ func TestModelKeys(t *testing.T) {
 		if model.Status != "" {
 			t.Errorf("key %q: opening a view must clear the menu status, got %q", entry.key, model.Status)
 		}
+	}
+	// `?` opens the help on its own, with no ask behind it.
+	updated, _ := key(t, New(), "?")
+	if model := updated.(Model); model.Name != viewAyuda {
+		t.Errorf("key ? must open Ayuda, view = %q", model.Name)
 	}
 }
 

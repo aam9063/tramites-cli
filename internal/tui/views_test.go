@@ -160,6 +160,38 @@ func yearStub(in app.CalendarInput) app.CalendarResult {
 	return stubYear(in.Year, in.Scopes[0])
 }
 
+// countStatus counts the DataStatus calls its stub receives and answers
+// with fn or err.
+type countStatus struct {
+	calls int
+	fn    func(app.DataStatusInput) app.DataResult
+	err   error
+}
+
+func (c *countStatus) stub(in app.DataStatusInput) (app.DataResult, error) {
+	c.calls++
+	if c.err != nil {
+		return app.DataResult{}, c.err
+	}
+	return c.fn(in), nil
+}
+
+// countUpdate counts the DataUpdate calls its stub receives and answers
+// with fn or err; a test without one is not a test that may download.
+type countUpdate struct {
+	calls int
+	fn    func(app.DataUpdateInput) app.DataResult
+	err   error
+}
+
+func (c *countUpdate) stub(in app.DataUpdateInput) (app.DataResult, error) {
+	c.calls++
+	if c.err != nil {
+		return app.DataResult{}, c.err
+	}
+	return c.fn(in), nil
+}
+
 // openPlazosWithStub opens the Plazos view on a model whose app calls
 // are the stubs, and runs the view's month ask the way bubbletea would.
 func openPlazosWithStub(t *testing.T, d *countDeadline, c *countCalendar) (tea.Model, Model) {
@@ -244,7 +276,7 @@ func TestOpenViewsAndBack(t *testing.T) {
 }
 
 func TestNotReadyKeysStillAnswer(t *testing.T) {
-	for _, name := range []string{"1", "2", "5", "?"} {
+	for _, name := range []string{"1", "2"} {
 		updated, _ := key(t, New(), name)
 		model := updated.(Model)
 		if model.Status != statusNotReady {
@@ -575,6 +607,22 @@ func TestEveryScreenWidthInCells(t *testing.T) {
 		updated, cmd := press(t, m, "4")
 		return runCmd(t, updated, cmd)
 	}
+	datosMissing := func(t *testing.T) tea.Model {
+		status := &countStatus{err: errs.DataMissing(
+			"there is no local snapshot yet: nothing has been downloaded",
+			"Run `tramites data update` to download it.")}
+		mtea, _ := openDatosWithStub(t, status, &countUpdate{})
+		return mtea
+	}
+	datosLoaded := func(t *testing.T) tea.Model {
+		mtea, _ := openDatosWithStub(t, &countStatus{fn: stubStatus}, &countUpdate{})
+		return mtea
+	}
+	datosConfirm := func(t *testing.T) tea.Model {
+		mtea, _ := openDatosWithStub(t, &countStatus{fn: stubStatus}, &countUpdate{})
+		updated, _ := press(t, mtea, "u")
+		return updated
+	}
 
 	states := []state{
 		{"inicio", func(t *testing.T) tea.Model { return New() }},
@@ -593,6 +641,16 @@ func TestEveryScreenWidthInCells(t *testing.T) {
 		{"plazos calendar_missing", plazosFailure},
 		{"calendario resultado", calendarioResult},
 		{"calendario calendar_missing", calendarioFailure},
+		{"datos cargando", func(t *testing.T) tea.Model {
+			m := New()
+			m.DataStatus = (&countStatus{fn: stubStatus}).stub
+			updated, _ := press(t, m, "5")
+			return updated
+		}},
+		{"datos data_missing", datosMissing},
+		{"datos resultado", datosLoaded},
+		{"datos confirmación", datosConfirm},
+		{"ayuda", func(t *testing.T) tea.Model { return openedAyuda(t) }},
 	}
 	for _, st := range states {
 		t.Run(st.name, func(t *testing.T) {
