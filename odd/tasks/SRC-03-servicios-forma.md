@@ -41,3 +41,13 @@ cambio de la fuente.
 - **L2** (medición). Fichero descargado una vez hoy con User-Agent honesto y abierto por dentro:
   `B2=Cod.`, `C2=Servicio`, `B3=A(2)`, `C3=A(50)`, `B4=1`, `C4=Oficina de Registro`, 17 filas, una
   hoja `Catálogo Servicios Oficina`. El sha256 coincide con el registrado: mismo fichero.
+
+- **L3** (verificación y cierre). Medido sobre los bytes reales (`/tmp/dir3probe/servicios.xlsx`,
+  sha256 `7419b33a…d3b7176`, 9.459 bytes: el mismo fichero del 2026-11-30, `dimension` `B2:C18`,
+  17 `<row>`): el lector nuevo devuelve los **15 códigos** y ningún servicio fantasma; el lector
+  anterior sobre ese mismo fichero falla con `dir3: unexpected sheet header (source_changed): sheet
+  "Catálogo Servicios Oficina" row 1: got [], want ["Cod." "Servicio"]` — la S1 reproducida y
+  corregida. La celda del nombre del código 15 trae el código repetido y seis espacios
+  (`15      Oficina ORD`): las celdas se conservan literales, así que se publica tal cual y queda
+  dicho en `docs/fuentes.md`, no limpio. `make check` en `==> check: OK`, incluidas las fixtures de
+  `internal/source` y `internal/app`, que dibujaban la forma falsa y hubo que corregir con el lector.
