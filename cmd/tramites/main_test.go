@@ -190,3 +190,48 @@ func TestJSONRequestedScansTheRawCommandLine(t *testing.T) {
 		}
 	}
 }
+
+// TestShellGate pins the §5.4 TTY decision: the shell opens only when
+// there are no arguments and both streams are terminals (the detection
+// is this file's job; internal/tui receives its streams checked).
+func TestShellGate(t *testing.T) {
+	tests := []struct {
+		name          string
+		args          []string
+		inTTY, outTTY bool
+		want          bool
+	}{
+		{"terminal both ends", nil, true, true, true},
+		{"piped stdin", nil, false, true, false},
+		{"piped stdout", nil, true, false, false},
+		{"agent redirects both", nil, false, false, false},
+		{"arguments win", []string{"deadline"}, true, true, false},
+		{"help flag wins", []string{"--help"}, true, true, false},
+	}
+	for _, tt := range tests {
+		if got := shell(tt.args, tt.inTTY, tt.outTTY); got != tt.want {
+			t.Errorf("%s: shell(%v, %v, %v) = %v, want %v", tt.name, tt.args, tt.inTTY, tt.outTTY, got, tt.want)
+		}
+	}
+}
+
+// TestNoTTYPrintsHelpAndDrawsNothing replays run() without args in a
+// subprocess whose streams are pipes: the help of always, code 0, and
+// not one frame glyph: a pipe must never be drawn on (§5.4 S1).
+func TestNoTTYPrintsHelpAndDrawsNothing(t *testing.T) {
+	code, stdout, stderr := runProbe(t, "help")
+	if code != 0 {
+		t.Errorf("no-TTY exit code = %d, want 0", code)
+	}
+	if !strings.Contains(stdout, "Usage:") {
+		t.Errorf("no-TTY stdout missing the help usage, got: %q", stdout)
+	}
+	for _, glyph := range []string{"╭", "╰", "│▐█"} {
+		if strings.Contains(stdout, glyph) {
+			t.Errorf("no-TTY stdout must draw nothing, found %q in: %q", glyph, stdout)
+		}
+	}
+	if strings.Contains(stderr, "error:") {
+		t.Errorf("no-TTY stderr must carry no error diagnostic, got: %q", stderr)
+	}
+}
