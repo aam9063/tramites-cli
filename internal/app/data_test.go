@@ -135,15 +135,18 @@ func synthUGEPBook(t *testing.T, id string) []byte {
 	})
 }
 
-// servicesBook builds the service-code catalog with its recorded header
-// (the same shape the importer's own tests serve).
+// servicesBook builds the service-code catalog with its recorded shape
+// (docs/fuentes.md#dir3, verified 2026-12-01; the same shape the importer's
+// own tests serve): row 1 empty, header at B2/C2, column widths at B3/C3,
+// records from row 4.
 func servicesBook(t *testing.T) []byte {
 	t.Helper()
 	return buildBookBytes(t, "Catálogo Servicios Oficina", [][]string{
-		{"Cod.", "Servicio"},
 		{},
-		{"1", "Oficina de Registro"},
-		{"2", "Oficina de Información"},
+		{"", "Cod.", "Servicio"},
+		{"", "A(2)", "A(50)"},
+		{"", "1", "Oficina de Registro"},
+		{"", "2", "Oficina de Información"},
 	})
 }
 

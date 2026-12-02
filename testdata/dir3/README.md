@@ -8,7 +8,10 @@ procedencia de cada fichero, no la de la edición de este directorio.
 Cada fichero es un fragmento XML con el espacio de nombres real del XLSX de origen
 (`http://schemas.openxmlformats.org/spreadsheetml/2006/main`), la fila de cabecera
 (`r="2"`) y una sola fila de datos (`t="inlineStr"` igual que en el original, con el
-valor en texto en lugar del índice de `sharedStrings.xml`). Los nombres de campo son
+valor en texto en lugar del índice de `sharedStrings.xml`). En
+`oficina-servicios.xml`, entre la cabecera (fila 2) y el único registro
+(fila 4) va además la fila de anchos `A(2)`/`A(50)` (fila 3). Los nombres de
+campo son
 los literales leídos del XLSX; nada se ha renombrado ni normalizado.
 
 ## Procedencia
@@ -18,7 +21,7 @@ los literales leídos del XLSX; nada se ha renombrado ni normalizado.
 | `unidades-age.xlsx`     | `Listado Unidades AGE.xlsx` (downloaded 2026-11-30 19:06 GMT) | `https://administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/Listado%20Unidades%20AGE.xlsx?idIniciativa=238&idElemento=2741` | `Unidades AGE V+T` | header 2, datos 3-5 |
 | `unidad-organica.xml`   | `Listado Unidades AGE.xlsx` (1.255.373 bytes, sha256 `33e0970fe04ea3d00aa4e991f05848f989c5f9e200edda8b2ef34e50857a81b3`) descargado el 2026-11-30 08:25 GMT | `https://administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/Listado%20Unidades%20AGE.xlsx?idIniciativa=238&idElemento=2741` | `Unidades AGE V+T` | header 2, datos 5 (`E03168302`) |
 | `ugep-unidad.xml`       | `Listado UGEP AGE.xlsx` (110.471 bytes, sha256 `afa4c548b59ed6e5cbe933d524a5bbd85d99983b97964ad05836efcd3fdcaa16`) descargado el 2026-11-30 08:32 GMT | `https://administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/Listado%20UGEP%20AGE.xlsx?idIniciativa=238&idElemento=2888` | `UGEP AGE V` | header 2, datos 3 (`GE0013742`) |
-| `oficina-servicios.xml` | `Catalogo-de-Servicios-de-Oficinas.xlsx` (9.459 bytes, sha256 `7419b33aa6724679c409a40c313c6bab31af9031148c459b1c4debe83d3b7176`) descargado el 2026-11-30 08:33 GMT | `https://administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/Catalogo-de-Servicios-de-Oficinas.xlsx?idIniciativa=238&idElemento=2835` | `Catálogo Servicios Oficina` | header 1 fila 3 (`Oficina de Registro`) |
+| `oficina-servicios.xml` | `Catalogo-de-Servicios-de-Oficinas.xlsx` (9.459 bytes, sha256 `7419b33aa6724679c409a40c313c6bab31af9031148c459b1c4debe83d3b7176`) descargado el 2026-11-30 08:33 GMT | `https://administracionelectronica.gob.es/ctt/resources/Soluciones/238/Descargas/Catalogo-de-Servicios-de-Oficinas.xlsx?idIniciativa=238&idElemento=2835` | `Catálogo Servicios Oficina` | fila 1 vacía; cabecera 2 en B/C (`Cod.`/`Servicio`), anchos 3 en B/C (`A(2)`/`A(50)`), registro 4 en B/C (`Oficina de Registro`) |
 
 Descargas con HTTP 200, `User-Agent` `tramites-cli/0.0.0-spike
 (+https://github.com/aam9063/tramites-cli)`, `Content-Type: application/octet-stream`,
@@ -50,11 +53,19 @@ Descargas con HTTP 200, `User-Agent` `tramites-cli/0.0.0-spike
 - El catálogo de servicios **no tiene contenedor recortado**: la única
   descarga de cortesía de SRC-02a se gastó en el listado de unidades, que es
   el que trae las trampas (cabecera en fila 2, tres campos con el mismo
-  nombre, celdas vacías). Su forma exacta (cabecera `Cod.`/`Servicio` en fila
-  1, primera fila de datos en la 3, separada por una vacía) está registrada en
+  nombre, celdas vacías). Su forma exacta, verificada sobre los bytes del
+  fichero el **2026-12-01** (mismo sha256
+  `7419b33aa6724679c409a40c313c6bab31af9031148c459b1c4debe83d3b7176` que en
+  la descarga del 2026-11-30: la fuente no cambió), está registrada en
   `oficina-servicios.xml` y en los tests de `internal/source/dir3`, que
-  reproducen ese contenedor en memoria con los valores literales de
-  `docs/fuentes.md#dir3`.
+  reproducen esa hoja en memoria con los valores literales de
+  `docs/fuentes.md#dir3`: fila 1 vacía, cabecera `Cod.`/`Servicio` en
+  **B2/C2**, fila de anchos `A(2)`/`A(50)` en **B3/C3** (no es un registro:
+  leerla daría un servicio fantasma «A(2)») y primer registro `1` →
+  `Oficina de Registro` en **B4/C4**, 15 códigos en total. La lectura
+  anterior (cabecera en fila 1, primer registro en la fila 3) era errónea:
+  fue un error nuestro sobre el mismo fichero sin cambiar, corregido el
+  2026-12-01 (SRC-03).
 
 ## Qué no está aquí y por qué
 

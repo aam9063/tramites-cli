@@ -167,12 +167,26 @@ hojas `UGEP AGE V`, `Leyenda de campos`, `Catálogos de clasificación `):
 **`Catalogo-de-Servicios-de-Oficinas.xlsx`** (9.459 bytes, sha256
 `7419b33a…d3b7176`, 08:33 GMT; hoja única `Catálogo Servicios Oficina`):
 
+- **Forma real de la hoja** (verificada sobre los bytes del fichero el
+  2026-12-01, mismo sha256 `7419b33a…d3b7176` que el 2026-11-30): fila 1
+  vacía; cabecera `Cod.` / `Servicio` en **B2/C2** (la tabla empieza en la
+  columna B, la A está vacía); fila de anchos `A(2)` / `A(50)` en **B3/C3**
+  (no es un registro); primer registro `1` → `Oficina de Registro` en
+  **B4/C4**. La hoja declara `dimension` `B2:C18` y trae 17 `<row>` (de la 2 a
+  la 18): la fila 1 no existe en el XML. La lectura registrada el 2026-11-30
+  (cabecera en la fila 1, primer registro en la fila 3) era errónea: fue un
+  error nuestro, no un cambio de la fuente, y se corrigió el 2026-12-01
+  (SRC-03).
 - 15 códigos de servicio con cabecera `Cod.` / `Servicio`: 1 Oficina de
   Registro, 2 Oficina de Información, 3 Oficina de Tramitación, 4 Registro
   Virtual no Presencial, 5 Oficina Integrada en SIR, 6 Oficina Integrada en SIR
   (Envío), 7 Oficina Integrada en SIR (Recepción), 8 Oficina Integrada 060,
   9 Oficina de Correos, 10 Oficina de Extranjería, 11 Oficina de Violencia de
   Género, 12 Oficina Accesible, 13 Cl@ve, 14 REA, 15 Oficina ORD.
+- La celda del nombre del código 15 trae **el código repetido y seis espacios
+  delante**: `15      Oficina ORD` (19 bytes, medido el 2026-12-01). Las celdas
+  se conservan literales (`AGENTS.md` §9), así que el valor publicado es ese,
+  con el defecto de la fuente, nunca el nombre limpio.
 - Es **la única tabla de oficinas que existe en la descarga**: códigos de
   servicio, no oficinas.
 

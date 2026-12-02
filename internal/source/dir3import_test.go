@@ -110,11 +110,14 @@ func ugepBytes(t *testing.T) []byte {
 
 func servicesBytes(t *testing.T) []byte {
 	t.Helper()
+	// The genuine sheet shape (docs/fuentes.md#dir3, verified 2026-12-01):
+	// row 1 empty, header at B2/C2, column widths at B3/C3, records from row 4.
 	return buildBookBytes(t, "Catálogo Servicios Oficina", [][]string{
-		{"Cod.", "Servicio"},
 		{},
-		{"1", "Oficina de Registro"},
-		{"2", "Oficina de Información"},
+		{"", "Cod.", "Servicio"},
+		{"", "A(2)", "A(50)"},
+		{"", "1", "Oficina de Registro"},
+		{"", "2", "Oficina de Información"},
 	})
 }
 
